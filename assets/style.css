@@ -131,3 +131,4 @@ pre { background: #0f141d; color: #e6eaf2; padding: 12px; border-radius: 10px; o
 .lesson-nav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
 .donebar { text-align: center; }
 footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 0; }
+.week summary .badge { align-self: center; }
