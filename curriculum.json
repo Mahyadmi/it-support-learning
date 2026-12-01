@@ -12,7 +12,7 @@
   "lessons": [
     { "day": 1,  "week": 1, "slug": "day-01-cyber-essentials", "title": "Cyber Essentials: the 5 controls", "published": true },
     { "day": 2,  "week": 1, "slug": "day-02-m365-users-licences", "title": "Microsoft 365 admin centre: users and licences", "published": true },
-    { "day": 3,  "week": 1, "slug": "day-03-exchange-online", "title": "Exchange Online: shared mailboxes, groups and permissions", "published": false },
+    { "day": 3,  "week": 1, "slug": "day-03-exchange-online", "title": "Exchange Online: shared mailboxes, groups and permissions", "published": true },
     { "day": 4,  "week": 1, "slug": "day-04-teams-sharepoint", "title": "Teams and SharePoint: sites, sharing and permissions", "published": false },
     { "day": 5,  "week": 1, "slug": "day-05-mfa-phishing", "title": "MFA and phishing: protecting users", "published": false },
     { "day": 6,  "week": 2, "slug": "day-06-entra-vs-ad", "title": "Entra ID vs Active Directory (and hybrid)", "published": false },

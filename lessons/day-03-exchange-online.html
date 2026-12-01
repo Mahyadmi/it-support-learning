@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 3: Exchange Online – shared mailboxes, groups and permissions · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-03-exchange-online">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 1 · Day 3</p>
+      <h1>Exchange Online: shared mailboxes, groups and permissions</h1>
+      <div class="meta"><span class="badge">20 min read</span><span class="badge">Exchange Online</span><span class="badge">Daily 1st-line work</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Exchange Online is the email part of Microsoft 365. Three things cause most email tickets: <strong>shared mailboxes</strong> (one inbox a team works from, such as sales@), <strong>groups</strong> (one address that reaches many people) and <strong>permissions</strong> (who can read a mailbox and who can send from it).</p>
+      <p>Remember three permissions. <strong>Full Access</strong> lets you open and read. <strong>Send As</strong> lets you send as the mailbox. <strong>Send on Behalf</strong> sends with "on behalf of" in the From line. Full Access alone does <em>not</em> let you send.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: "Can I get access to sales@?"</h2>
+      <svg viewBox="0 0 360 692" role="img" aria-label="Flow for giving a user access to a shared mailbox in Exchange Online">
+<defs><marker id="a3" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Check the request</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Is it approved by the manager</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">or the mailbox owner?</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a3)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Pick the right tool</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">One inbox to work from? Shared.</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">Copy to everyone? A group.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a3)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Full Access = read</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Open the inbox, read, move</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">and delete. Cannot send.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a3)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Send As = send</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Mail shows only "sales@".</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">(Or Send on Behalf: "on behalf of")</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a3)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Wait, then restart Outlook</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Automapping adds the mailbox</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">to their folder list.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a3)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="543" r="15" fill="#2457d6"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Test with the user</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Can they see it? Can they send</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">from it using the From field?</text>
+<path d="M180 582 L180 598" stroke="#8a94a6" stroke-width="2" marker-end="url(#a3)"/>
+<rect x="10" y="606" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="643" r="15" fill="#1f8a4c"/><text x="38" y="648" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">7</text>
+<text x="64" y="632" font-size="16" font-weight="700" fill="#1b2333">Close the ticket</text>
+<text x="64" y="653" font-size="14" fill="#3a4357">Note who approved it and which</text>
+<text x="64" y="671" font-size="14" fill="#3a4357">permissions you gave.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <p>You will use two admin centres:</p>
+      <ul>
+        <li><strong>Microsoft 365 admin centre</strong> (admin.microsoft.com). Good for everyday jobs: create a shared mailbox, add members, block sign-in.</li>
+        <li><strong>Exchange admin centre</strong> (EAC, admin.exchange.microsoft.com). More detail: delegation, converting mailboxes, groups and mail settings.</li>
+      </ul>
+      <p>You need an Exchange admin role (or Global Admin) to manage mailboxes. Use the smallest role that does the job.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. Shared mailboxes</h2>
+      <p>A shared mailbox is one inbox that several people work from, such as info@, sales@ or accounts@. Everyone sees the same emails. Replies come from the shared address, not from a person.</p>
+      <h3>Facts to know</h3>
+      <ul>
+        <li>A shared mailbox normally needs <strong>no licence</strong>, up to <strong>50 GB</strong>.</li>
+        <li>It needs an <strong>Exchange Online Plan 2</strong> licence if it goes over 50 GB (up to 100 GB), or needs <strong>litigation hold</strong>. An <strong>in-place archive</strong> needs Plan 2, or Plan 1 with the Exchange Online Archiving add-on.</li>
+        <li>Each person who opens it needs their <strong>own licensed mailbox</strong>.</li>
+        <li>Microsoft says no more than <strong>25 people</strong> should use one shared mailbox. For more, use a Microsoft 365 group.</li>
+        <li>The shared mailbox has its own user account. <strong>Always block sign-in</strong> on that account. People get in through their own accounts.</li>
+        <li>Only people inside your organisation can use it.</li>
+      </ul>
+      <h3>Create a shared mailbox (Microsoft 365 admin centre)</h3>
+      <ol class="steps">
+        <li>Go to <strong>Teams &amp; groups → Shared mailboxes</strong>. (Select <em>Show all</em> if you can't see Teams &amp; groups.)</li>
+        <li>Select <strong>+ Add a shared mailbox</strong>. Enter a name. This sets the email address, which you can edit. Select <strong>Save changes</strong>.</li>
+        <li>Wait a few minutes. Under <em>Next steps</em>, select <strong>Add members to this mailbox</strong> → <strong>Add members</strong>. Pick the people and select <strong>Add</strong>.</li>
+        <li>Go to <strong>Users → Active users</strong>. Find the shared mailbox account (filter on <em>Unlicensed users</em> helps). Select <strong>Block sign-in</strong> → tick <em>Block the user from signing in</em> → <strong>Save changes</strong>.</li>
+      </ol>
+      <h3>Convert a leaver's mailbox to shared (Exchange admin centre)</h3>
+      <p>This is a very common leaver job. The manager keeps the old emails, and you can free up the licence.</p>
+      <ol class="steps">
+        <li>EAC → <strong>Recipients → Mailboxes</strong>. Select the leaver's mailbox.</li>
+        <li>In the <strong>More actions</strong> area, select <strong>Convert to shared mailbox</strong> → <strong>Confirm</strong>. You should see "Mailbox converted successfully".</li>
+        <li>Give the manager Full Access (see section 3).</li>
+        <li>Check the size first. If it's over 50 GB, or on litigation hold, or has an archive, it still needs a licence. Only then remove the licence in <strong>Users → Active users → Licenses and apps</strong>.</li>
+      </ol>
+      <p class="small">PowerShell: <code>Set-Mailbox -Identity j.smith -Type Shared</code></p>
+    </section>
+
+    <section class="card">
+      <h2>2. Groups: which one?</h2>
+      <p>A user says "I want one email address that reaches my whole team." Pick the right type of group. The EAC offers four under <strong>Recipients → Groups → Add a group</strong>.</p>
+      <table>
+        <tr><th>Type</th><th>Use it for</th></tr>
+        <tr><td>Microsoft 365 group</td><td>Team working together. Shared inbox, calendar, files, Planner, and can have a Team. Microsoft's recommended type.</td></tr>
+        <tr><td>Distribution list</td><td>Email to many people. Each member gets a copy in their own inbox. No shared files.</td></tr>
+        <tr><td>Dynamic distribution list</td><td>Members are worked out when mail is sent, from attributes such as department or office.</td></tr>
+        <tr><td>Mail-enabled security group</td><td>Gives access to resources (such as a SharePoint site) <em>and</em> can receive email.</td></tr>
+      </table>
+      <p class="small">Distribution lists and mail-enabled security groups block outside senders by default. In the group's <strong>Settings</strong> you can tick the option to allow external senders. You can upgrade a distribution list to a Microsoft 365 group, but you can't undo it.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Mailbox permissions</h2>
+      <table>
+        <tr><th>Permission</th><th>What it does</th></tr>
+        <tr><td>Full Access</td><td>Open the mailbox and read, move or delete items. Cannot send.</td></tr>
+        <tr><td>Send As</td><td>Send as the mailbox. The recipient sees only the mailbox address. Cannot read.</td></tr>
+        <tr><td>Send on Behalf</td><td>Sends with "Anna on behalf of Sales" in the From line. Replies go to the mailbox.</td></tr>
+      </table>
+      <p>If a user has both Send As and Send on Behalf, <strong>Send As wins</strong>.</p>
+      <h3>Give permissions in the Exchange admin centre</h3>
+      <ol class="steps">
+        <li>EAC → <strong>Recipients → Mailboxes</strong>. Select the mailbox.</li>
+        <li>Open the mailbox's delegation settings (<strong>Manage mailbox delegation</strong>).</li>
+        <li>Under Full Access or Send As, select <strong>Add</strong>, choose the user, and <strong>Save</strong>.</li>
+        <li>Send on Behalf for a <em>shared</em> mailbox can't be set in the EAC. Use PowerShell (below).</li>
+      </ol>
+      <h3>The same jobs in PowerShell</h3>
+      <p class="small">First install the ExchangeOnlineManagement module and run <code>Connect-ExchangeOnline</code>.</p>
+      <pre>Add-MailboxPermission -Identity sales@contoso.co.uk -User anna@contoso.co.uk -AccessRights FullAccess -InheritanceType All
+Add-RecipientPermission -Identity sales@contoso.co.uk -Trustee anna@contoso.co.uk -AccessRights SendAs
+Set-Mailbox -Identity sales@contoso.co.uk -GrantSendOnBehalfTo @{Add="anna@contoso.co.uk"}
+Get-MailboxPermission -Identity sales@contoso.co.uk</pre>
+      <h3>Automapping</h3>
+      <p>When you give someone Full Access, the mailbox appears in their Outlook <strong>automatically</strong> after they close and reopen it. This is called automapping. It only works when you give the permission to the <strong>person</strong>. If you give it to a security group, nothing appears and they must add it by hand. To stop automapping (for example for a manager with ten mailboxes), add <code>-AutoMapping $false</code>.</p>
+      <h3>How the user opens and sends from it</h3>
+      <ul>
+        <li><strong>New Outlook for Windows:</strong> restart and look under <em>Shared with me</em>. If it's not there, right-click their account name → <strong>Add shared folder or mailbox</strong> → type the address.</li>
+        <li><strong>Sending:</strong> New mail. If there's no From field, go to <strong>Options → Show From</strong>. Choose the shared address in From.</li>
+        <li>Automatic replies on a shared mailbox are set by an admin, not the user.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "The sales mailbox isn't in my Outlook"</h3>
+      <p><strong>Symptom:</strong> Anna was added to sales@ an hour ago. She can't see it.<br>
+      <strong>Cause:</strong> Outlook hasn't been restarted, or access was given through a security group, so automapping didn't happen.<br>
+      <strong>Fix:</strong> Check <code>Get-MailboxPermission</code> shows Anna by name. Ask her to close and reopen Outlook. If it was a group, add her directly or show her <em>Add shared folder or mailbox</em>. Test in Outlook on the web to rule out her PC.</p>
+      <h3>Ticket 2: "I get a bounce when I send from accounts@"</h3>
+      <p><strong>Symptom:</strong> The reply comes back with an error saying she doesn't have permission to send as that address.<br>
+      <strong>Cause:</strong> She has Full Access only. Full Access lets you read, not send.<br>
+      <strong>Fix:</strong> After approval, add <strong>Send As</strong>. Wait a little for it to take effect, then ask her to restart Outlook and try again.</p>
+      <h3>Ticket 3: "Customers say emails to support@ bounce"</h3>
+      <p><strong>Symptom:</strong> Staff can email support@ but outside customers get a non-delivery report.<br>
+      <strong>Cause:</strong> support@ is a distribution list that only accepts mail from inside the company.<br>
+      <strong>Fix:</strong> EAC → Recipients → Groups → select the list → Settings → allow external senders. Send a test from a personal email.</p>
+      <h3>Ticket 4: "We need a leaver's old emails, but the licence was removed last week"</h3>
+      <p><strong>Symptom:</strong> The manager asks for access to a leaver's mailbox. The licence has already gone.<br>
+      <strong>Cause:</strong> Someone removed the licence <em>before</em> converting the mailbox to shared. Microsoft keeps the data for about 30 days after a licence is removed, then it is deleted.<br>
+      <strong>Fix:</strong> Act fast and tell 2nd line. Re-assign the licence, convert the mailbox to shared, give the manager Full Access, then remove the licence. Next time: convert first, licence last.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Giving Full Access and expecting the user to send.</strong> They also need Send As or Send on Behalf.</li>
+        <li><strong>Leaving sign-in open on a shared mailbox.</strong> Anyone who guesses the password gets in. Block it.</li>
+        <li><strong>Removing a licence before converting a leaver's mailbox.</strong> Convert first, then remove.</li>
+        <li><strong>Not checking size.</strong> Over 50 GB, or on hold, means the shared mailbox still needs a licence.</li>
+        <li><strong>Granting access without approval.</strong> Mailboxes hold sensitive data. Get the owner's or manager's OK in the ticket.</li>
+        <li><strong>Using a distribution list when the team needs shared files.</strong> Use a Microsoft 365 group.</li>
+        <li><strong>Tip:</strong> test in Outlook on the web first. If it works there, the problem is the user's Outlook or PC, not the permission.</li>
+        <li><strong>Tip:</strong> changes are not always instant. Allow some time, then restart Outlook before you dig deeper.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Exchange Online</dt><dd>Microsoft's cloud email service in Microsoft 365.</dd>
+        <dt>Exchange admin centre (EAC)</dt><dd>The admin portal for mailboxes, groups and mail settings.</dd>
+        <dt>Shared mailbox</dt><dd>One inbox several people use. No licence up to 50 GB. Sign-in should be blocked.</dd>
+        <dt>Full Access</dt><dd>Open and read a mailbox. Does not allow sending.</dd>
+        <dt>Send As</dt><dd>Send mail that appears to come straight from the mailbox.</dd>
+        <dt>Send on Behalf</dt><dd>Send mail shown as "person on behalf of mailbox".</dd>
+        <dt>Automapping</dt><dd>Outlook adds a mailbox automatically when you get Full Access as a person.</dd>
+        <dt>Distribution list</dt><dd>One address that sends a copy to every member.</dd>
+        <dt>Microsoft 365 group</dt><dd>A group with a shared inbox, calendar, files and optionally a Team.</dd>
+        <dt>NDR</dt><dd>Non-delivery report. The bounce message that says an email failed.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"In nearly ten years of IT support at a manufacturer, I've seen how much a team depends on its shared inboxes. I'm now refreshing my skills on Exchange Online. When someone asks for access to a shared mailbox, I check it's approved, give Full Access to read and Send As to send, and remind them to restart Outlook so it appears. For a leaver, I convert the mailbox to shared before removing the licence, so the manager doesn't lose anything."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"What's the difference between Full Access and Send As?"</h3>
+      <p>Full Access lets you open and read the mailbox. Send As lets you send mail that looks like it came from that mailbox. You usually need both for a shared mailbox.</p>
+      <h3>"When would you use a shared mailbox and when a distribution list?"</h3>
+      <p>A shared mailbox when a team works from one inbox and replies as the team, like support@. A distribution list when everyone should get their own copy, like an all-staff list.</p>
+      <h3>"Does a shared mailbox need a licence?"</h3>
+      <p>Not usually. It needs one if it's over 50 GB, on litigation hold or needs an archive. The people using it need their own licences.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. A user has Full Access to sales@ but can't send from it. What's missing?</p>
+        <button class="opt">A licence on sales@</button><button class="opt" data-right>Send As (or Send on Behalf)</button><button class="opt">Global Admin rights</button>
+        <div class="why">Full Access lets you read the mailbox. Sending needs Send As or Send on Behalf.</div>
+      </div>
+      <div class="q">
+        <p>2. You gave Full Access to a security group. Members can't see the mailbox in Outlook. Why?</p>
+        <button class="opt">The mailbox needs a licence</button><button class="opt">Outlook must be reinstalled</button><button class="opt" data-right>Automapping doesn't work through groups</button>
+        <div class="why">Automapping only works when Full Access is given to a person. Group members must add the mailbox by hand.</div>
+      </div>
+      <div class="q">
+        <p>3. A leaver's mailbox is 30 GB with no hold or archive. What's the right order?</p>
+        <button class="opt">Remove the licence, then convert to shared</button><button class="opt" data-right>Convert to shared, then remove the licence</button><button class="opt">Delete the user, then restore the mailbox</button>
+        <div class="why">Convert first. Under 50 GB with no hold or archive, it can then run without a licence.</div>
+      </div>
+      <div class="q">
+        <p>4. Marketing wants one address that sends every member their own copy. No shared files needed. Which do you create?</p>
+        <button class="opt" data-right>A distribution list</button><button class="opt">A shared mailbox</button><button class="opt">A security group (not mail-enabled)</button>
+        <div class="why">A distribution list sends a copy to each member. A plain security group can't receive email.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (40 min)</h2>
+      <ol class="steps">
+        <li>Use your <strong>Microsoft 365 Business Premium trial</strong> from Day 2 (or start a new one).</li>
+        <li>Create a shared mailbox called <em>sales</em>. Add one test user as a member. Block sign-in on the sales account.</li>
+        <li>Sign in as the test user at outlook.office.com. Find sales@ and send a test email from it using the From field.</li>
+        <li>Create a distribution list called <em>allstaff</em> with both test users. Send it an email from a personal address. Does it bounce? Fix it.</li>
+        <li>Optional: on your own PC, run <code>Install-Module ExchangeOnlineManagement</code>, then <code>Connect-ExchangeOnline</code> and <code>Get-MailboxPermission -Identity sales</code>.</li>
+        <li>Convert your second test user's mailbox to shared, as if they had left.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/microsoft-365/admin/email/about-shared-mailboxes">Microsoft Learn – About shared mailboxes</a></li>
+        <li><a href="https://learn.microsoft.com/microsoft-365/admin/email/create-a-shared-mailbox">Microsoft Learn – Create a shared mailbox</a></li>
+        <li><a href="https://learn.microsoft.com/exchange/recipients-in-exchange-online/manage-user-mailboxes/convert-a-mailbox">Microsoft Learn – Convert a mailbox in Exchange Online</a></li>
+        <li><a href="https://learn.microsoft.com/exchange/recipients/mailbox-permissions">Microsoft Learn – Manage permissions for recipients</a></li>
+        <li><a href="https://learn.microsoft.com/microsoft-365/admin/create-groups/compare-groups">Microsoft Learn – Compare types of groups in Microsoft 365</a></li>
+        <li><a href="https://learn.microsoft.com/exchange/recipients-in-exchange-online/create-and-manage-groups">Microsoft Learn – Create and manage groups in the EAC</a></li>
+        <li><a href="https://learn.microsoft.com/microsoft-365/admin/add-users/remove-former-employee-step-6">Microsoft Learn – Remove a former employee's licence</a></li>
+        <li><a href="https://support.microsoft.com/office/d94a8e9e-21f1-4240-808b-de9c9c088afd">Microsoft Support – Open and use a shared mailbox in Outlook</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-02-m365-users-licences.html">← Day 2: Microsoft 365 users</a>
+      <a href="../">All lessons →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
