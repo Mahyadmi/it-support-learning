@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 4: Teams and SharePoint – sites, sharing and permissions · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-04-teams-sharepoint">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 1 · Day 4</p>
+      <h1>Teams and SharePoint: sites, sharing and permissions</h1>
+      <div class="meta"><span class="badge">20 min read</span><span class="badge">Teams + SharePoint</span><span class="badge">Daily 1st-line work</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Every team in Microsoft Teams sits on a <strong>Microsoft 365 group</strong>, and its files live in a <strong>SharePoint site</strong>. Team owners become site Owners. Team members become site Members. So "I can't open the file in Teams" is usually a SharePoint permission question.</p>
+      <p>Private and shared channels get <strong>their own site</strong>. Only channel members can open those files. Sharing with people outside the company is controlled by settings at two levels: the <strong>organisation</strong> and the <strong>site</strong>. A site can never be more open than the organisation.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: how a team is built</h2>
+      <svg viewBox="0 0 360 692" role="img" aria-label="How a Microsoft Teams team connects to a Microsoft 365 group and a SharePoint site, and how sharing is controlled">
+<defs><marker id="a4" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">You create a team</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Teams builds it on a</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">Microsoft 365 group.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a4)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">The group holds the people</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Owners and members are stored</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">in Entra ID, in the group.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a4)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">A SharePoint site is made</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Team owners → site Owners.</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">Team members → site Members.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a4)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Standard channel = folder</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Its Files tab is a folder in</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">the site's document library.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a4)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Private / shared channel</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Gets its own channel site.</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">Only channel members get in.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a4)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="543" r="15" fill="#2457d6"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Sharing outside the firm</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">The organisation setting is</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">the ceiling. Sites can't go higher.</text>
+<path d="M180 582 L180 598" stroke="#8a94a6" stroke-width="2" marker-end="url(#a4)"/>
+<rect x="10" y="606" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="643" r="15" fill="#1f8a4c"/><text x="38" y="648" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">7</text>
+<text x="64" y="632" font-size="16" font-weight="700" fill="#1b2333">Manage people in Teams</text>
+<text x="64" y="653" font-size="14" fill="#3a4357">Add them to the team, not</text>
+<text x="64" y="671" font-size="14" fill="#3a4357">straight to the site.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <p>You will use three admin centres. Each one shows a different side of the same team.</p>
+      <ul>
+        <li><strong>Teams admin centre</strong> (admin.teams.microsoft.com). Teams, owners, members, archive and delete, guest access, channel policies.</li>
+        <li><strong>SharePoint admin centre</strong>. Sites, storage, external sharing settings and deleted sites. Open it from the Microsoft 365 admin centre under <em>Admin centers → SharePoint</em>.</li>
+        <li><strong>Microsoft 365 admin centre</strong> (admin.microsoft.com). Groups: owners, members and deleted groups.</li>
+      </ul>
+      <p>Use the smallest role that does the job: <strong>Teams Administrator</strong> for Teams, <strong>SharePoint Administrator</strong> for sites, <strong>Groups Administrator</strong> for groups.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. How Teams and SharePoint fit together</h2>
+      <p>When someone creates a team, Microsoft 365 also creates a <strong>Microsoft 365 group</strong> and a <strong>SharePoint team site</strong>. Microsoft calls this a <em>Teams-connected site</em>. The group is the members list. The site is where the files are kept.</p>
+      <table>
+        <tr><th>In Teams</th><th>In SharePoint</th></tr>
+        <tr><td>Team owner</td><td>Site Owners group (Full Control)</td></tr>
+        <tr><td>Team member</td><td>Site Members group (Edit)</td></tr>
+        <tr><td>Standard channel</td><td>A folder in the parent site's document library</td></tr>
+        <tr><td>Private channel</td><td>Its own channel site. Only channel members can get in.</td></tr>
+        <tr><td>Shared channel</td><td>Its own channel site. Only channel members can get in.</td></tr>
+      </table>
+      <h3>Three channel types</h3>
+      <ul>
+        <li><strong>Standard:</strong> everyone in the team can see it.</li>
+        <li><strong>Private:</strong> only some team members. Guests can be added only if they are already in the team. Team owners who aren't channel members can't open the files.</li>
+        <li><strong>Shared:</strong> can include people who are <em>not</em> in the team, even people in another company. Outside people join through <strong>Microsoft Entra B2B direct connect</strong>, not as guests. Only team owners can create shared channels.</li>
+      </ul>
+      <p class="small">Microsoft has raised the private channel limit. Private channels now count towards the overall limit of 1,000 channels per team, instead of the old cap of 30.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. SharePoint permissions in plain English</h2>
+      <p>Every SharePoint site has three default groups:</p>
+      <table>
+        <tr><th>SharePoint group</th><th>Permission level</th><th>What they can do</th></tr>
+        <tr><td>Owners</td><td>Full Control</td><td>Everything, including managing who has access.</td></tr>
+        <tr><td>Members</td><td>Edit</td><td>Add, edit and delete files and list items.</td></tr>
+        <tr><td>Visitors</td><td>Read</td><td>View and download only.</td></tr>
+      </table>
+      <h3>Inheritance</h3>
+      <p>Libraries, folders and files <strong>inherit</strong> permissions from the site. When a user shares a single file with someone who has no access, SharePoint <strong>breaks inheritance</strong> on that file. Lots of broken inheritance makes access hard to follow. That is one reason Microsoft recommends managing team sites through the team or group.</p>
+      <h3>Give someone access to a site (site owner view)</h3>
+      <p>For a team site connected to a group:</p>
+      <ol class="steps">
+        <li>Open the site. Select the <strong>Settings</strong> gear → <strong>Site permissions</strong>.</li>
+        <li>Select <strong>Add members</strong>, then choose one:
+          <ul>
+            <li><strong>Add members to group</strong>: they join the Microsoft 365 group as <em>Member</em> or <em>Owner</em>. They get the team, calendar and files.</li>
+            <li><strong>Share site only</strong>: pick <em>Read</em>, <em>Edit</em> or <em>Full Control</em>. They get the site, but <strong>not</strong> the team in Teams.</li>
+          </ul>
+        </li>
+        <li>Select <strong>Save</strong> or <strong>Add</strong>.</li>
+      </ol>
+      <p class="small">Microsoft 365 groups have no "read only" role. If a user needs view-only access to a team site, add them as a site Visitor with <em>Share site only</em> → <em>Read</em>. For a communication site (no group), use <strong>Site permissions → Share site</strong>.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Managing teams in the Teams admin centre</h2>
+      <h3>Add a member or make someone an owner</h3>
+      <ol class="steps">
+        <li>Teams admin centre → <strong>Teams → Manage teams</strong>.</li>
+        <li>Select the team name.</li>
+        <li>Open the <strong>Members</strong> tab. Add the person, or change their role from Member to Owner.</li>
+      </ol>
+      <p class="small">You can do the same in the Microsoft 365 admin centre: <strong>Teams &amp; groups → Active teams &amp; groups</strong> → select the group → <strong>Membership</strong> tab → <em>Owners</em> or <em>Members</em> → <strong>Add</strong>.</p>
+      <h3>Archive or delete a team</h3>
+      <ul>
+        <li><strong>Archive</strong> (Manage teams → select team → <strong>Archive</strong>): the team becomes read-only. You can tick <em>Make the SharePoint site read-only for team members</em>. You can bring it back with <strong>Restore</strong>.</li>
+        <li><strong>Delete</strong>: removes the team, chats, files and channel sites. Archive first if you're not sure.</li>
+      </ul>
+      <h3>Restore a deleted team</h3>
+      <p>A deleted team is really a deleted Microsoft 365 group. It is kept for <strong>30 days</strong> (soft delete).</p>
+      <ol class="steps">
+        <li>Microsoft 365 admin centre → expand <strong>Teams &amp; groups</strong> (Microsoft's guide calls it <em>Groups</em>) → <strong>Deleted groups</strong>.</li>
+        <li>Select the group → <strong>Restore group</strong>.</li>
+        <li>Wait. It can take up to <strong>24 hours</strong> for the team, site and files to come back.</li>
+      </ol>
+      <p class="small">A deleted SharePoint site is kept for <strong>93 days</strong> (SharePoint admin centre → <strong>Deleted sites</strong> → select one site → <strong>Restore</strong>). For a group-connected site, restoring the site also restores the group, but the other group resources are only kept for 30 days. Act fast.</p>
+    </section>
+
+    <section class="card">
+      <h2>4. External sharing: the two-level rule</h2>
+      <p>There are four sharing levels, from most open to most closed:</p>
+      <table>
+        <tr><th>Level</th><th>What it allows</th></tr>
+        <tr><td>Anyone</td><td>Links that work with no sign-in. They can be forwarded freely.</td></tr>
+        <tr><td>New and existing guests</td><td>Share with outside people. They must sign in and are added to your directory as guests.</td></tr>
+        <tr><td>Existing guests</td><td>Only guests already in your directory.</td></tr>
+        <tr><td>Only people in your organisation</td><td>No external sharing.</td></tr>
+      </table>
+      <h3>Organisation level (the ceiling)</h3>
+      <ol class="steps">
+        <li>SharePoint admin centre → expand <strong>Policies</strong> → <strong>Sharing</strong>.</li>
+        <li>Under <strong>External sharing</strong>, set the level for SharePoint and for OneDrive. OneDrive can be the same or stricter, never more open.</li>
+        <li>Under <strong>File and folder links</strong>, pick the default link: <em>Specific people</em>, <em>Only people in your organization</em>, or <em>Anyone with the link</em>.</li>
+        <li>Select <strong>Save</strong>.</li>
+      </ol>
+      <h3>Site level (same or stricter)</h3>
+      <ol class="steps">
+        <li>SharePoint admin centre → <strong>Sites → Active sites</strong>. Select the site. (For a private or shared channel, use the link in the <em>Channel sites</em> column.)</li>
+        <li>On the <strong>Settings</strong> tab, select <strong>More sharing settings</strong>.</li>
+        <li>Pick the external sharing level. Optionally limit sharing to certain domains.</li>
+        <li>Select <strong>Save</strong>.</li>
+      </ol>
+      <h3>For guests in Teams, three switches must agree</h3>
+      <ul>
+        <li><strong>Teams:</strong> Teams admin centre → <strong>Users → Guest access</strong> → <em>On</em>.</li>
+        <li><strong>Microsoft 365 groups:</strong> group owners must be allowed to add people outside the organisation.</li>
+        <li><strong>Entra ID:</strong> external collaboration settings must allow the invite.</li>
+      </ul>
+      <p class="small">Teams-connected sites default to <em>New and existing guests</em> when group owners are allowed to add outside people. Otherwise they default to <em>Existing guests</em>.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "I can't see the Finance channel files, but I'm in the team"</h3>
+      <p><strong>Symptom:</strong> Sam is a member of the Finance team. He can't see the <em>Payroll</em> channel or its files.<br>
+      <strong>Cause:</strong> <em>Payroll</em> is a private channel. Being in the team is not enough. Private channels have their own site, and only channel members get in.<br>
+      <strong>Fix:</strong> Don't add Sam to the SharePoint site by hand; channel site permissions can't be managed there. Ask the private channel owner (with the manager's approval) to add him to the channel in Teams. Note the approval in the ticket.</p>
+      <h3>Ticket 2: "Our supplier can't open the link I sent"</h3>
+      <p><strong>Symptom:</strong> A buyer shares a drawing with a supplier. The supplier gets an access error.<br>
+      <strong>Cause:</strong> The site's sharing is set to <em>Only people in your organisation</em> or <em>Existing guests</em>, or the buyer sent a link that only works for staff.<br>
+      <strong>Fix:</strong> Check the site in <strong>Active sites → Settings → More sharing settings</strong>. If company policy allows it and the request is approved, set the site to <em>New and existing guests</em> (only if the organisation level allows it). Ask the buyer to re-share using a <em>Specific people</em> link to the supplier's email. If policy says no, escalate to 2nd line or the data owner. Don't turn on Anyone links to make the ticket go away.</p>
+      <h3>Ticket 3: "Someone deleted our project team"</h3>
+      <p><strong>Symptom:</strong> The team has gone from everyone's Teams list. Files are missing too.<br>
+      <strong>Cause:</strong> A team owner deleted it by mistake.<br>
+      <strong>Fix:</strong> Check how long ago. Within 30 days, go to the Microsoft 365 admin centre → <strong>Deleted groups</strong> → <strong>Restore group</strong>. Tell the users it can take up to 24 hours. Suggest the owner archives teams in future instead of deleting them.</p>
+      <h3>Ticket 4: "I gave her access to the site, but the team isn't in her Teams"</h3>
+      <p><strong>Symptom:</strong> A site owner shared the team site with Priya. She can open files in the browser but can't see the team in Teams.<br>
+      <strong>Cause:</strong> The owner used <em>Share site only</em>. That gives SharePoint access but doesn't add her to the Microsoft 365 group.<br>
+      <strong>Fix:</strong> If she needs the team, add her as a member in Teams (or <strong>Add members to group</strong>). If she only needs to read files, <em>Share site only</em> is right. Explain the difference to the owner.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Adding people straight to a team site.</strong> Manage access through the team. Otherwise access in Teams and SharePoint drifts apart.</li>
+        <li><strong>Expecting team owners to see private channels.</strong> They can't open the files unless they are channel members.</li>
+        <li><strong>Trying to fix a channel site in SharePoint.</strong> Private and shared channel site permissions are read-only in SharePoint. Fix them in Teams.</li>
+        <li><strong>Changing a site to be more open than the organisation.</strong> It won't work. Check the organisation level first.</li>
+        <li><strong>Deleting instead of archiving.</strong> Archive is reversible. Delete gives you 30 days.</li>
+        <li><strong>Turning on "Anyone" links to fix one ticket.</strong> Anyone links need no sign-in and can be forwarded. That is a data risk.</li>
+        <li><strong>Tip:</strong> open the file in the browser (SharePoint) first. If it fails there too, it's a permission issue, not the Teams app.</li>
+        <li><strong>Tip:</strong> for syncing a library to File Explorer, Microsoft recommends <strong>Add shortcut to My files</strong> over the older <em>Sync</em> button.</li>
+        <li><strong>Tip:</strong> membership changes can take a while to reach SharePoint. Give it time, then ask the user to sign out and back in.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Microsoft 365 group</dt><dd>The membership object behind a team. Stored in Entra ID.</dd>
+        <dt>Teams-connected site</dt><dd>The SharePoint team site created automatically for each team.</dd>
+        <dt>Channel site</dt><dd>A separate SharePoint site for a private or shared channel.</dd>
+        <dt>Private channel</dt><dd>A channel for some team members only. Has its own site.</dd>
+        <dt>Shared channel</dt><dd>A channel that can include people outside the team, even in other companies.</dd>
+        <dt>B2B direct connect</dt><dd>Entra ID feature that lets people from another company join shared channels without a guest account.</dd>
+        <dt>Guest</dt><dd>An outside person added to your directory, shown with #EXT# in their user name.</dd>
+        <dt>Owners / Members / Visitors</dt><dd>Default SharePoint groups: Full Control, Edit and Read.</dd>
+        <dt>Inheritance</dt><dd>Files and folders taking their permissions from the site above them.</dd>
+        <dt>Archive</dt><dd>Makes a team read-only. Can be reversed.</dd>
+        <dt>Soft delete</dt><dd>A deleted group is kept for 30 days and can be restored.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"Over nearly ten years in IT support at a manufacturer, I've learnt that 'I can't open this file' is really an access question, and that access should follow an approval. I'm now learning how Microsoft 365 handles this. Each team sits on a Microsoft 365 group with its own SharePoint site, and private channels have separate sites. So I'd check which channel the file is in, fix access in Teams rather than on the site, and check the organisation and site sharing settings before changing anything for external people."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"Where are files in Teams actually stored?"</h3>
+      <p>In SharePoint. Each team has a SharePoint site. Standard channel files are folders in its document library. Private and shared channels have their own sites. Files in one-to-one chats go to the sender's OneDrive.</p>
+      <h3>"A user can't open a file in a team they belong to. What do you check?"</h3>
+      <p>First, which channel it's in. If it's a private or shared channel, they must be a channel member. Then I'd try the file in the browser to rule out the Teams app, and check whether the file has unique permissions.</p>
+      <h3>"How would you let someone outside the company see a document?"</h3>
+      <p>Get approval first. Check the organisation sharing level in the SharePoint admin centre, then the site's level, which can't be more open. If both allow guests, share with a Specific people link to their email. I'd avoid Anyone links for business data.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. A team member can't see a channel's files. The channel has a padlock icon. Why?</p>
+        <button class="opt">The user needs a SharePoint licence</button><button class="opt" data-right>It's a private channel and they aren't a channel member</button><button class="opt">The team is archived</button>
+        <div class="why">Private channels have their own site. Only channel members can get in, even if they're in the team.</div>
+      </div>
+      <div class="q">
+        <p>2. The organisation sharing level is "Existing guests". Can you set one site to "Anyone"?</p>
+        <button class="opt">Yes, site settings override the organisation</button><button class="opt" data-right>No, a site can only be the same or stricter</button><button class="opt">Yes, if you're a Global Admin</button>
+        <div class="why">The organisation setting is the ceiling. Each site must be the same or more restrictive.</div>
+      </div>
+      <div class="q">
+        <p>3. A team was deleted 10 days ago. What's the fastest fix?</p>
+        <button class="opt">Recreate the team and ask users to re-upload files</button><button class="opt">It's gone for good after 7 days</button><button class="opt" data-right>Restore the Microsoft 365 group from Deleted groups</button>
+        <div class="why">Deleted groups are kept for 30 days. Restoring the group brings back the team and its site. It can take up to 24 hours.</div>
+      </div>
+      <div class="q">
+        <p>4. A manager needs read-only access to a team site but must not join the team. What do you use?</p>
+        <button class="opt">Add members to group → Member</button><button class="opt" data-right>Share site only → Read</button><button class="opt">Make them a team owner</button>
+        <div class="why">Microsoft 365 groups have no read-only role. "Share site only" with Read puts them in the site's Visitors group.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (40 min)</h2>
+      <ol class="steps">
+        <li>Use your <strong>Microsoft 365 Business Premium trial</strong> from Day 2 (or start a new one).</li>
+        <li>In Teams, create a team called <em>Projects</em> with one test user as a member. Add a standard channel <em>General docs</em> and a private channel <em>Managers</em>.</li>
+        <li>Upload a file to each channel. Open the team's SharePoint site. Find the <em>General docs</em> folder. Notice the <em>Managers</em> files aren't there.</li>
+        <li>Sign in as the test user (in a private browser window). Can they see the <em>Managers</em> channel? Add them to it and check again.</li>
+        <li>On the site, go to <strong>Settings → Site permissions</strong>. Look at Owners, Members and Visitors. Use <strong>Share site only → Read</strong> for a second test user.</li>
+        <li>In the SharePoint admin centre, open <strong>Policies → Sharing</strong>. Then open the <em>Projects</em> site under <strong>Active sites → Settings → More sharing settings</strong>. Compare the two levels.</li>
+        <li>In the Teams admin centre, archive the team, then restore it.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/sharepoint/teams-connected-sites">Microsoft Learn – Teams and SharePoint integration</a></li>
+        <li><a href="https://learn.microsoft.com/sharepoint/modern-experience-sharing-permissions">Microsoft Learn – Sharing and permissions in the SharePoint modern experience</a></li>
+        <li><a href="https://learn.microsoft.com/sharepoint/understanding-permission-levels">Microsoft Learn – Understanding permission levels in SharePoint</a></li>
+        <li><a href="https://learn.microsoft.com/sharepoint/turn-external-sharing-on-or-off">Microsoft Learn – Manage sharing settings for SharePoint and OneDrive</a></li>
+        <li><a href="https://learn.microsoft.com/sharepoint/change-external-sharing-site">Microsoft Learn – Change the sharing settings for a site</a></li>
+        <li><a href="https://learn.microsoft.com/microsoftteams/private-channels">Microsoft Learn – Private channels in Microsoft Teams</a></li>
+        <li><a href="https://learn.microsoft.com/microsoftteams/shared-channels">Microsoft Learn – Shared channels in Microsoft Teams</a></li>
+        <li><a href="https://learn.microsoft.com/microsoftteams/assign-roles-permissions">Microsoft Learn – Assign team owners and members</a></li>
+        <li><a href="https://learn.microsoft.com/microsoftteams/archive-or-delete-a-team">Microsoft Learn – Archive or delete a team</a></li>
+        <li><a href="https://learn.microsoft.com/microsoft-365/admin/create-groups/restore-deleted-group">Microsoft Learn – Restore a deleted Microsoft 365 group</a></li>
+        <li><a href="https://learn.microsoft.com/sharepoint/restore-deleted-site-collection">Microsoft Learn – Restore deleted sites</a></li>
+        <li><a href="https://learn.microsoft.com/microsoftteams/set-up-guests">Microsoft Learn – Turn guest access in Teams on or off</a></li>
+        <li><a href="https://support.microsoft.com/en-us/sharepoint/sharepoint-sharing-and-permissions/share-a-site">Microsoft Support – Share a site</a></li>
+        <li><a href="https://support.microsoft.com/en-us/onedrive/sync/documents-and-library/view-sharepoint-files-in-file-explorer">Microsoft Support – View SharePoint files in File Explorer</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-03-exchange-online.html">← Day 3: Exchange Online</a>
+      <a href="../">All lessons →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
