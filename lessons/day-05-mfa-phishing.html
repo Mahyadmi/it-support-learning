@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 5: MFA and phishing – protecting users · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-05-mfa-phishing">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 1 · Day 5</p>
+      <h1>MFA and phishing: protecting users</h1>
+      <div class="meta"><span class="badge">22 min read</span><span class="badge">Entra ID + Defender</span><span class="badge">Cyber security basics</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>Phishing</strong> tricks people into giving away a password, opening malware or paying a fake invoice. Filters stop most of it, but some always gets through. So users need an easy way to <strong>report</strong> it, and no fear of blame.</p>
+      <p><strong>Multi-factor authentication (MFA)</strong> means a stolen password alone is not enough. In Microsoft 365 you turn it on with <strong>security defaults</strong> (free) or <strong>Conditional Access</strong> (Entra ID P1, included in Business Premium). If an account is still compromised, you act fast: disable or reset, <strong>revoke sessions</strong>, re-register MFA and check for <strong>inbox rules</strong>.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: from phishing email to safe account</h2>
+      <svg viewBox="0 0 360 692" role="img" aria-label="How layers of defence protect a user from phishing: filtering, reporting, MFA, number matching and passkeys, and the response to a compromised account">
+<defs><marker id="a5" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">A phishing message arrives</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Email, text, call or QR code.</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">It wants a click, login or payment.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a5)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Filters catch most of it</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Microsoft 365 quarantines or</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">junks it. Some still gets through.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a5)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">The user spots and reports</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Outlook: Report → Report phishing.</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">IT sees it in the Defender portal.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a5)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Password stolen? MFA helps</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">The attacker also needs the</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">second factor on your phone.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a5)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Stronger MFA beats tricks</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Number matching stops blind</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">approvals. Passkeys beat fake sites.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a5)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="543" r="15" fill="#2457d6"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Account compromised? Act</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Disable or reset, revoke sessions,</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">re-register MFA, check rules.</text>
+<path d="M180 582 L180 598" stroke="#8a94a6" stroke-width="2" marker-end="url(#a5)"/>
+<rect x="10" y="606" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="643" r="15" fill="#1f8a4c"/><text x="38" y="648" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">7</text>
+<text x="64" y="632" font-size="16" font-weight="700" fill="#1b2333">Thank the user, learn</text>
+<text x="64" y="653" font-size="14" fill="#3a4357">No blame. Reports are your</text>
+<text x="64" y="671" font-size="14" fill="#3a4357">early warning system.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>Microsoft Entra admin centre</strong> (entra.microsoft.com). Security defaults, users' MFA methods, revoking sessions and sign-in logs.</li>
+        <li><strong>Microsoft Defender portal</strong> (security.microsoft.com). Quarantine, user-reported messages and email submissions.</li>
+        <li><strong>Exchange admin centre</strong> and <strong>Outlook on the web</strong>. Mailbox forwarding and inbox rules.</li>
+      </ul>
+      <p>Use the smallest role that does the job. <strong>Authentication Administrator</strong> can reset MFA methods for non-admin users. <strong>Security Administrator</strong> covers the Defender portal. Turning on security defaults needs at least <strong>Conditional Access Administrator</strong>.</p>
+      <p class="small">This lesson covers the basics. Day 8 goes deeper into MFA methods and self-service password reset. Day 9 covers Conditional Access.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. What MFA is and why it matters</h2>
+      <p>MFA asks for two or more different kinds of proof:</p>
+      <ul>
+        <li><strong>Something you know:</strong> a password or PIN.</li>
+        <li><strong>Something you have:</strong> a phone with the Authenticator app, or a security key.</li>
+        <li><strong>Something you are:</strong> a fingerprint or face.</li>
+      </ul>
+      <p>Passwords get phished, guessed and reused. With MFA, a stolen password is not enough on its own. The NCSC lists MFA as a key way to limit the damage from phishing. Cyber Essentials (v3.3, April 2026) says <strong>authentication to cloud services must always use MFA</strong>.</p>
+      <h3>Not all MFA is equal</h3>
+      <table>
+        <tr><th>Method</th><th>How strong?</th></tr>
+        <tr><td>Text message or voice call</td><td>Better than nothing. Codes can be phished or intercepted.</td></tr>
+        <tr><td>Authenticator push with <strong>number matching</strong></td><td>Good. The user must type the number shown on the sign-in screen.</td></tr>
+        <tr><td>Authenticator code (OATH TOTP)</td><td>Good. A six-digit code that changes every 30 seconds.</td></tr>
+        <tr><td>Passkeys (FIDO2), Windows Hello for Business</td><td>Best. <strong>Phishing-resistant</strong>: the key only works on the real Microsoft site, so a fake page can't use it.</td></tr>
+      </table>
+      <p class="small">Number matching is now on for all Authenticator push notifications, and users can't turn it off. Passkeys can be <em>device-bound</em> (Microsoft Authenticator, a security key) or <em>synced</em> (iCloud Keychain, Google Password Manager).</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Three ways to turn on MFA in Microsoft 365</h2>
+      <table>
+        <tr><th>Option</th><th>Licence</th><th>Notes</th></tr>
+        <tr><td><strong>Security defaults</strong></td><td>Free (Entra ID Free)</td><td>On or off. No exceptions. On by default for tenants created after October 2019.</td></tr>
+        <tr><td><strong>Conditional Access</strong></td><td>Entra ID P1 or P2 (Business Premium, E3 and E5 include P1 or P2)</td><td>Flexible rules: who, which apps, which locations, which devices.</td></tr>
+        <tr><td>Per-user MFA</td><td>Free</td><td>Legacy. Microsoft calls it "not recommended". A last resort.</td></tr>
+      </table>
+      <p>You can't run security defaults and Conditional Access together. Switch security defaults off before you build Conditional Access policies.</p>
+      <h3>What security defaults do</h3>
+      <ul>
+        <li>Every user must register for MFA with the <strong>Microsoft Authenticator app</strong>. There is no 14-day grace period any more.</li>
+        <li><strong>Admins</strong> (Global, Exchange, SharePoint, Helpdesk, User Administrator and more) must use MFA at <strong>every sign-in</strong>.</li>
+        <li>Other users are asked for MFA <strong>when Microsoft judges it necessary</strong>, for example a new device or location.</li>
+        <li><strong>Legacy authentication is blocked</strong>, including IMAP, POP3 and SMTP basic sign-in. Old apps and some scanners stop working.</li>
+        <li>MFA is required for Azure management (Azure portal, Azure PowerShell and CLI).</li>
+      </ul>
+      <h3>Turn on security defaults</h3>
+      <ol class="steps">
+        <li>Sign in to the <strong>Microsoft Entra admin centre</strong> as at least a Conditional Access Administrator.</li>
+        <li>Go to <strong>Entra ID → Overview → Properties</strong>.</li>
+        <li>Select <strong>Manage security defaults</strong>.</li>
+        <li>Set <strong>Security defaults</strong> to <strong>Enabled</strong>. Select <strong>Save</strong>.</li>
+        <li>Microsoft suggests revoking existing sessions afterwards, so signed-in users are made to register.</li>
+      </ol>
+      <h3>Mandatory MFA for admin portals</h3>
+      <p>Microsoft now <strong>requires MFA</strong> for anyone who signs in to the Azure portal, the Entra admin centre, the Intune admin centre and the Microsoft 365 admin centre. This rolled out from October 2024 (the Microsoft 365 admin centre from February 2025). It applies to every account that uses those portals, not only Global Admins.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Phishing: the kinds you will see</h2>
+      <table>
+        <tr><th>Type</th><th>What it looks like</th></tr>
+        <tr><td>Phishing</td><td>Mass email. "Your mailbox is full. Sign in here."</td></tr>
+        <tr><td>Spear phishing</td><td>Aimed at one person or team, using real names and projects.</td></tr>
+        <tr><td>Business email compromise (BEC)</td><td>A fake or hacked supplier or director asks for a payment or new bank details.</td></tr>
+        <tr><td>Smishing / vishing</td><td>The same trick by text message or phone call.</td></tr>
+        <tr><td>QR code phishing</td><td>A QR code in an email or poster that opens a fake login page on the phone.</td></tr>
+        <tr><td>MFA fatigue</td><td>The attacker has the password and sends prompt after prompt, hoping the user taps Approve.</td></tr>
+        <tr><td>Adversary-in-the-middle</td><td>A fake login page passes the real sign-in and MFA through, then steals the session. Phishing-resistant MFA stops this.</td></tr>
+      </table>
+      <h3>Signs to teach users</h3>
+      <ul>
+        <li><strong>Urgency or fear:</strong> "Within 24 hours", "your account will be closed".</li>
+        <li><strong>Authority:</strong> it claims to be from the boss, HMRC, the bank or IT.</li>
+        <li><strong>Something odd:</strong> a sender address that doesn't match the name, an unexpected attachment, a link that points somewhere else when you hover over it.</li>
+        <li><strong>A request to change payment details</strong> or to keep it secret.</li>
+      </ul>
+      <p>The NCSC says training helps but can't catch everything. So add a second check for risky requests: <strong>confirm bank detail changes by phone</strong>, using a number you already hold, never one in the email.</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Reporting phishing</h2>
+      <h3>How users report it in Outlook</h3>
+      <ol class="steps">
+        <li>Select the message.</li>
+        <li>Select <strong>Report</strong>, then <strong>Report phishing</strong> (or <strong>Report junk</strong>).</li>
+        <li>For good mail filtered by mistake: open Junk Email, select <strong>Report → Not junk</strong>.</li>
+      </ol>
+      <p class="small">The built-in Report button works in the new Outlook for Windows, Outlook on the web, current Outlook for Microsoft 365, Outlook for Mac, iOS and Android.</p>
+      <h3>Set where reports go (admin)</h3>
+      <ol class="steps">
+        <li>Microsoft Defender portal → <strong>Settings → Email &amp; collaboration → User reported settings</strong>.</li>
+        <li>Make sure <strong>Monitor reported messages in Outlook</strong> is ticked.</li>
+        <li>Choose <strong>Use the built-in Report button in Outlook</strong>.</li>
+        <li>Under <strong>Send reported items to</strong>, choose <em>Microsoft and my reporting mailbox</em>, <em>My reporting mailbox only</em> or <em>Microsoft only</em>. Select <strong>Save</strong>.</li>
+      </ol>
+      <h3>Review what users reported</h3>
+      <p>Defender portal → <strong>Submissions</strong> page → <strong>User reported</strong> tab. Check each one. Tell the user what you found. The NCSC says feedback keeps people reporting.</p>
+      <h3>Reporting to the NCSC (UK)</h3>
+      <ul>
+        <li>Suspicious emails: forward to <strong>report@phishing.gov.uk</strong> (the Suspicious Email Reporting Service).</li>
+        <li>Scam texts: forward free to <strong>7726</strong>.</li>
+        <li>Lost money or been hacked (England, Wales, Northern Ireland): <strong>Report Fraud</strong> at reportfraud.police.uk or 0300 123 2040. In Scotland, call Police Scotland on 101.</li>
+      </ul>
+      <p class="small">At work, follow the company's process first. Usually that's the Report button, so the security team sees it too.</p>
+    </section>
+
+    <section class="card">
+      <h2>5. Quarantine: when a real email is held</h2>
+      <p>Microsoft 365 holds suspicious mail in <strong>quarantine</strong>. Users may ask you to release something.</p>
+      <ol class="steps">
+        <li>Defender portal → <strong>Email &amp; collaboration → Review → Quarantine</strong> → <strong>Email</strong> tab.</li>
+        <li>Search for the sender or subject. Select the row to open the details.</li>
+        <li>Check the sender address, the links and the reason it was held.</li>
+        <li>If you're sure it's safe, select <strong>Release email</strong>. You can also submit it to Microsoft as a false positive.</li>
+        <li>Select <strong>Release message</strong>.</li>
+      </ol>
+      <p class="small">Never release a message marked as high-confidence phishing or malware just because the user is waiting for it. Check with the sender by phone, or escalate to 2nd line.</p>
+    </section>
+
+    <section class="card">
+      <h2>6. When an account is compromised</h2>
+      <p>Signs: the user's sent items show emails they didn't send, contacts get odd messages, new inbox rules move mail to RSS Subscriptions or Junk, or new external forwarding appears. Work through these steps. Speed matters.</p>
+      <ol class="steps">
+        <li><strong>Disable the account or reset the password.</strong> Entra admin centre → <strong>Entra ID → Users → All users</strong> → select the user. To disable: <em>Account status → Edit</em>, clear <strong>Account enabled</strong>, <strong>Save</strong>. Don't send the new password by email. For an account synced from Active Directory, reset the password in AD.</li>
+        <li><strong>Revoke sessions.</strong> On the user's <strong>Overview</strong> page, select <strong>Revoke sessions</strong>. Existing access tokens can still work for up to an hour.</li>
+        <li><strong>Reset MFA.</strong> Open the user → <strong>Authentication methods</strong>. Remove any method you don't recognise, or select <strong>Require re-register MFA</strong>.</li>
+        <li><strong>Check inbox rules and forwarding.</strong> Look in Outlook on the web (<em>Settings → Mail → Rules</em>) and on the mailbox in the Exchange admin centre. 2nd line can use <code>Get-InboxRule -Mailbox &lt;user&gt; -IncludeHidden</code> to catch hidden rules.</li>
+        <li><strong>Check app consents and admin roles.</strong> Remove anything that shouldn't be there.</li>
+        <li><strong>Read the logs.</strong> <strong>Entra ID → Monitoring &amp; health → Sign-in logs</strong>: odd countries, IP addresses and times. Use message trace in the Defender portal to see what was sent.</li>
+        <li><strong>Clean up.</strong> If the account sent spam, it may be on the <strong>Restricted entities</strong> page and blocked from sending. Re-enable the account, warn contacts who got phishing from it, and record everything in the ticket.</li>
+      </ol>
+      <p class="small">A password reset does not remove old app passwords. Delete them too, under <em>Entra ID → Users → Multifactor authentication → Manage user settings</em>.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "My phone keeps asking me to approve sign-ins I didn't start"</h3>
+      <p><strong>Symptom:</strong> Ellie gets several Authenticator prompts late in the evening. She hasn't tried to sign in.<br>
+      <strong>Cause:</strong> Someone has her password and is trying to wear her down (MFA fatigue).<br>
+      <strong>Fix:</strong> Tell her to deny every prompt and never type in a number she didn't ask for. Treat the password as stolen: reset it, select <strong>Revoke sessions</strong>, and check her <strong>Authentication methods</strong> for anything new. Look at the sign-in logs for failed MFA from unfamiliar places. Ask her where else she used that password. Thank her for reporting it.</p>
+      <h3>Ticket 2: "I clicked a link and typed my password. Then it went to a blank page"</h3>
+      <p><strong>Symptom:</strong> A user entered his Microsoft 365 password on a page that looked like the real sign-in page.<br>
+      <strong>Cause:</strong> A credential phishing page. It may have passed his MFA through and stolen the session.<br>
+      <strong>Fix:</strong> Treat it as a compromised account. Disable or reset, revoke sessions, require MFA re-registration, and check inbox rules and forwarding. Check sent items and the sign-in logs. Report the email with the Report button so the security team can block it for everyone. Escalate to 2nd line or security if you see sign-ins from the attacker.</p>
+      <h3>Ticket 3: "Our supplier has changed bank details. Can you confirm the email is genuine?"</h3>
+      <p><strong>Symptom:</strong> Accounts get an email from a known supplier asking to pay the next invoice into a new account.<br>
+      <strong>Cause:</strong> Possible business email compromise. The supplier's mailbox may be hacked, or the address may be a look-alike.<br>
+      <strong>Fix:</strong> Compare the sender address letter by letter. Tell accounts to <strong>phone the supplier on a number already on file</strong>, not one in the email, before changing anything. Report the message. If it's fake and came from the supplier's real address, tell the supplier their account may be compromised.</p>
+      <h3>Ticket 4: "New phone. Authenticator doesn't work and I can't sign in"</h3>
+      <p><strong>Symptom:</strong> The user moved to a new phone. Sign-in still sends the prompt to the old one, which has been wiped.<br>
+      <strong>Cause:</strong> The Authenticator registration was tied to the old phone.<br>
+      <strong>Fix:</strong> First check who you're talking to, using the company's ID check (call back on a known number or confirm with the manager). An attacker would love you to reset MFA for them. Then as Authentication Administrator, open the user → <strong>Authentication methods → Require re-register MFA</strong>. At next sign-in, they set up Authenticator on the new phone. Add a second method so this doesn't happen again.</p>
+      <h3>Ticket 5: "The scanner stopped emailing scans"</h3>
+      <p><strong>Symptom:</strong> Scan to email fails on the office printer, the same week MFA was rolled out.<br>
+      <strong>Cause:</strong> The printer sends with SMTP AUTH using basic authentication. Security defaults block that.<br>
+      <strong>Fix:</strong> Don't turn security defaults off. Escalate to 2nd line. Microsoft's printer guide lists supported options, such as OAuth if the device supports it, an SMTP relay connector, or direct send.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Resetting MFA on request without checking who's asking.</strong> That's exactly what a vishing caller wants. Always verify identity first.</li>
+        <li><strong>Only resetting the password.</strong> Existing sessions, app passwords and hidden inbox rules survive a reset. Revoke sessions and check rules too.</li>
+        <li><strong>Blaming the user.</strong> The NCSC says blame makes people hide mistakes. A quick report is worth more than a perfect click rate.</li>
+        <li><strong>Turning off security defaults to fix one old app.</strong> That removes MFA for everyone. Fix the app instead.</li>
+        <li><strong>Mixing per-user MFA with Conditional Access.</strong> Users covered by security defaults or Conditional Access should show per-user MFA as <em>Disabled</em>.</li>
+        <li><strong>Releasing quarantined mail without checking.</strong> Confirm with the sender first.</li>
+        <li><strong>Tip:</strong> in the sign-in log, open an entry and look at the authentication details. It shows whether MFA was asked for and whether it passed.</li>
+        <li><strong>Tip:</strong> Entra ID Free keeps sign-in logs for 7 days; P1 and P2 keep 30 days. Check the logs early.</li>
+        <li><strong>Tip:</strong> users can see and add their own methods at <strong>mysignins.microsoft.com/security-info</strong>.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>MFA</dt><dd>Multi-factor authentication. Two or more kinds of proof, such as a password plus a phone.</dd>
+        <dt>Security defaults</dt><dd>A free on/off switch in Entra ID that turns on MFA and blocks legacy sign-in.</dd>
+        <dt>Conditional Access</dt><dd>Entra ID P1 rules that decide when to require MFA or block access.</dd>
+        <dt>Legacy authentication</dt><dd>Old sign-in (IMAP, POP3, SMTP basic auth) that can't do MFA.</dd>
+        <dt>Number matching</dt><dd>The user types the number from the sign-in screen into Authenticator to approve.</dd>
+        <dt>MFA fatigue</dt><dd>Sending repeated prompts until the user approves one.</dd>
+        <dt>Phishing-resistant MFA</dt><dd>Methods like passkeys and Windows Hello for Business that only work on the real site.</dd>
+        <dt>Passkey (FIDO2)</dt><dd>A key pair stored on a device or security key, unlocked with a PIN or biometric.</dd>
+        <dt>BEC</dt><dd>Business email compromise. Fake or hijacked email used to steal money.</dd>
+        <dt>Quarantine</dt><dd>Where Microsoft 365 holds suspicious email for review.</dd>
+        <dt>Revoke sessions</dt><dd>Cancels a user's refresh tokens so every app must sign in again.</dd>
+        <dt>Inbox rule</dt><dd>A mailbox rule. Attackers use them to hide or forward mail.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"After nearly ten years in IT support at a manufacturer, I know users need a quick, no-blame way to ask 'Is this email real?'. I'm now studying cyber security and how Microsoft 365 protects users. I understand the layers: filtering, the Report button, MFA with number matching, and phishing-resistant methods like passkeys. If a user told me they'd typed their password into a fake page, I'd treat it as compromised straight away: reset or disable, revoke sessions, re-register MFA and check for inbox rules and forwarding, then escalate if needed."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"A user says they entered their password on a fake login page. What do you do?"</h3>
+      <p>Thank them for telling us quickly. Then reset the password or disable the account, revoke sessions, and make them re-register MFA. Check inbox rules, forwarding and sent items, and the sign-in logs. Report the email so it's blocked for others. Escalate to security if the attacker got in.</p>
+      <h3>"What's MFA fatigue and how do you stop it?"</h3>
+      <p>The attacker has the password and spams push prompts until someone approves. Number matching stops blind approvals because the user must type the number on the screen. Phishing-resistant methods like passkeys are stronger still. And the user should report unexpected prompts, because it means the password is known.</p>
+      <h3>"Security defaults or Conditional Access?"</h3>
+      <p>Security defaults are free and a good baseline for small firms, but they're all or nothing. Conditional Access needs Entra ID P1, which comes with Business Premium. It lets you set rules by user, app, location and device. You can't use both at once.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. A user gets Authenticator prompts they didn't start. What does it most likely mean?</p>
+        <button class="opt">The Authenticator app needs updating</button><button class="opt" data-right>Someone has their password and is trying to sign in</button><button class="opt">Security defaults have been turned off</button>
+        <div class="why">MFA prompts only appear after the right password. Unexpected prompts mean the password is known. Deny them, reset the password and revoke sessions.</div>
+      </div>
+      <div class="q">
+        <p>2. You reset a compromised user's password. What else must you do straight away?</p>
+        <button class="opt">Nothing, the reset logs the attacker out everywhere</button><button class="opt">Delete the mailbox</button><button class="opt" data-right>Revoke sessions, check MFA methods and look for inbox rules and forwarding</button>
+        <div class="why">Existing sessions, attacker-added MFA methods and hidden inbox rules can survive a password reset.</div>
+      </div>
+      <div class="q">
+        <p>3. Which MFA method is phishing-resistant?</p>
+        <button class="opt">A code sent by text message</button><button class="opt">An Authenticator push notification</button><button class="opt" data-right>A passkey (FIDO2)</button>
+        <div class="why">A passkey is tied to the real site, so it won't work on a fake login page. Codes and prompts can be relayed by an attacker.</div>
+      </div>
+      <div class="q">
+        <p>4. A small firm on Microsoft 365 Business Standard wants free, simple MFA for everyone. What do you suggest?</p>
+        <button class="opt">Conditional Access</button><button class="opt" data-right>Security defaults</button><button class="opt">Per-user MFA for each person</button>
+        <div class="why">Security defaults are free and cover all users. Conditional Access needs Entra ID P1, which Business Standard doesn't include. Per-user MFA is legacy.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (40 min)</h2>
+      <ol class="steps">
+        <li>Use your <strong>Microsoft 365 Business Premium trial</strong> from Day 2 (or start a new one).</li>
+        <li>In the Entra admin centre, go to <strong>Entra ID → Overview → Properties → Manage security defaults</strong>. Is it on? Read what it says. Leave it on.</li>
+        <li>Sign in as a test user in a private browser window. Register the free <strong>Microsoft Authenticator</strong> app on your phone. Notice the number matching prompt.</li>
+        <li>As admin, open the test user → <strong>Authentication methods</strong>. See the registered method. Select <strong>Require re-register MFA</strong>, then sign in as the user again.</li>
+        <li>On the user's Overview, select <strong>Revoke sessions</strong>. Then open <strong>Monitoring &amp; health → Sign-in logs</strong> and find the test user's sign-ins.</li>
+        <li>In the Defender portal, open <strong>Settings → Email &amp; collaboration → User reported settings</strong>. Check the built-in Report button is on.</li>
+        <li>Email the test user from a personal address. In Outlook on the web, use <strong>Report → Report phishing</strong>. Find it under <strong>Submissions → User reported</strong>.</li>
+        <li>Finish with the free NCSC <strong>Top Tips for Staff</strong> training (free, under 30 minutes).</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/entra/fundamentals/security-defaults">Microsoft Learn – Security defaults in Microsoft Entra ID</a></li>
+        <li><a href="https://learn.microsoft.com/microsoft-365/admin/security-and-compliance/set-up-multi-factor-authentication">Microsoft Learn – Set up multifactor authentication for Microsoft 365</a></li>
+        <li><a href="https://learn.microsoft.com/entra/identity/authentication/concept-mandatory-multifactor-authentication">Microsoft Learn – Mandatory MFA for Azure and admin portals</a></li>
+        <li><a href="https://learn.microsoft.com/entra/identity/authentication/how-to-mfa-number-match">Microsoft Learn – How number matching works in Authenticator</a></li>
+        <li><a href="https://learn.microsoft.com/entra/identity/authentication/concept-authentication-passkeys-fido2">Microsoft Learn – Passkeys (FIDO2) in Microsoft Entra ID</a></li>
+        <li><a href="https://learn.microsoft.com/entra/identity/authentication/howto-mfa-userdevicesettings">Microsoft Learn – Manage a user's authentication methods</a></li>
+        <li><a href="https://learn.microsoft.com/entra/identity/users/users-revoke-access">Microsoft Learn – Revoke user access in an emergency</a></li>
+        <li><a href="https://learn.microsoft.com/entra/identity/monitoring-health/concept-sign-ins">Microsoft Learn – Sign-in logs in Microsoft Entra ID</a></li>
+        <li><a href="https://learn.microsoft.com/defender-office-365/responding-to-a-compromised-email-account">Microsoft Learn – Respond to a compromised email account</a></li>
+        <li><a href="https://learn.microsoft.com/defender-office-365/submissions-outlook-report-messages">Microsoft Learn – Report phishing and suspicious emails in Outlook</a></li>
+        <li><a href="https://learn.microsoft.com/defender-office-365/submissions-user-reported-messages-custom-mailbox">Microsoft Learn – User reported message settings</a></li>
+        <li><a href="https://learn.microsoft.com/defender-office-365/quarantine-admin-manage-messages-files">Microsoft Learn – Manage quarantined messages as an admin</a></li>
+        <li><a href="https://learn.microsoft.com/exchange/mail-flow-best-practices/how-to-set-up-a-multifunction-device-or-application-to-send-email-using-microsoft-365-or-office-365">Microsoft Learn – Set up a printer or app to send email with Microsoft 365</a></li>
+        <li><a href="https://www.ncsc.gov.uk/guidance/phishing">NCSC – Phishing attacks: defending your organisation</a></li>
+        <li><a href="https://www.ncsc.gov.uk/collection/phishing-scams/report-scam-email">NCSC – Report a scam email</a></li>
+        <li><a href="https://www.ncsc.gov.uk/collection/phishing-scams/report-scam-text-message">NCSC – Report a scam text message</a></li>
+        <li><a href="https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf">NCSC – Cyber Essentials: Requirements for IT Infrastructure v3.3</a></li>
+        <li><a href="https://www.ncsc.gov.uk/information/top-tips-for-staff">NCSC – Top Tips for Staff</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-04-teams-sharepoint.html">← Day 4: Teams and SharePoint</a>
+      <a href="../">All lessons →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
