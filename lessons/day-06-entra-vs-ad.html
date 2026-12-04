@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 6: Entra ID vs Active Directory (and hybrid) · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-06-entra-vs-ad">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 2 · Day 6</p>
+      <h1>Entra ID vs Active Directory (and hybrid)</h1>
+      <div class="meta"><span class="badge">22 min read</span><span class="badge">Entra ID + AD DS</span><span class="badge">Hybrid identity</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>Active Directory (AD DS)</strong> lives on servers in the office. It signs people in to domain PCs, file shares and printers, using <strong>Kerberos</strong> and <strong>Group Policy</strong>. <strong>Microsoft Entra ID</strong> lives in the cloud. It signs people in to Microsoft 365 and web apps, with <strong>MFA</strong> and <strong>Conditional Access</strong>. Entra ID is <em>not</em> "AD in the cloud": it has no OUs and no Group Policy.</p>
+      <p>Most UK firms are <strong>hybrid</strong>. Users are created in AD and copied to Entra ID by <strong>Entra Connect Sync</strong> or <strong>Cloud Sync</strong>. The golden rule for support: <strong>a synced user is edited in AD, not in the cloud</strong>. Then you wait for the next sync, or ask 2nd line to force one.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: one user, two directories</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="How hybrid identity works: users are created in Active Directory, copied to Entra ID by a sync tool, signed in by password hash sync, pass-through or federation, on domain, hybrid or Entra joined devices, and reach both cloud and office resources">
+<defs><marker id="a6" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Active Directory (office)</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Users, groups, PCs, OUs, GPOs.</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">Runs on domain controllers.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a6)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">A sync tool copies them up</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Connect Sync (every 30 min)</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">or Cloud Sync (every 2 min).</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a6)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Microsoft Entra ID (cloud)</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Same user, now in the cloud.</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">Licences, MFA, Conditional Access.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a6)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Who checks the password?</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">PHS: the cloud. PTA: an agent</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">asks AD. Federation: AD FS.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a6)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">The device joins one or both</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Domain joined, hybrid joined</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">or Entra joined.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a6)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">One identity, everywhere</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Same name and password for</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">file shares and Microsoft 365.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>Active Directory Users and Computers (ADUC)</strong> or <strong>Active Directory Administrative Center</strong>. On a domain controller, or on your PC with RSAT. Synced users are created and edited here.</li>
+        <li><strong>Microsoft Entra admin centre</strong> (entra.microsoft.com). Users, groups, devices, sign-in logs and sync health.</li>
+        <li><strong>Microsoft 365 admin centre</strong> (admin.microsoft.com). Licences, and a quick view of directory sync status.</li>
+        <li><strong>The Entra Connect server.</strong> A Windows server in the office that runs the sync. Usually 2nd line only.</li>
+      </ul>
+      <p>Roles to know: <strong>Hybrid Identity Administrator</strong> manages Entra Connect and Cloud Sync. <strong>Cloud Device Administrator</strong> manages devices in Entra ID. In AD, 1st line is usually given delegated rights on certain OUs, not Domain Admin.</p>
+      <p class="small">This lesson is the big picture. Day 7 covers Entra users and groups. Days 11–15 go deep into AD and Group Policy.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. Active Directory: the office directory</h2>
+      <p><strong>Active Directory Domain Services (AD DS)</strong> has been in Windows Server since 2000. It runs on <strong>domain controllers (DCs)</strong>. These are servers that hold a copy of the directory and check passwords.</p>
+      <ul>
+        <li><strong>Structure:</strong> a <strong>forest</strong> holds one or more <strong>domains</strong> (for example <code>corp.contoso.co.uk</code>). Inside, objects sit in <strong>organisational units (OUs)</strong>, such as <em>Leeds\Users</em>.</li>
+        <li><strong>Objects:</strong> users, groups, computers, printers.</li>
+        <li><strong>Sign-in:</strong> <strong>Kerberos</strong> (and older NTLM). Apps can also query it with <strong>LDAP</strong>.</li>
+        <li><strong>Control of PCs:</strong> <strong>Group Policy</strong> pushes settings to domain-joined Windows PCs. For example, drive maps, the screensaver lock and password rules.</li>
+        <li><strong>Depends on DNS.</strong> PCs find DCs through DNS. Bad DNS breaks logons. (Day 13 covers this.)</li>
+      </ul>
+      <p>AD is great inside the network. It was never built for phones, SaaS apps or people working from home without a VPN.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Microsoft Entra ID: the cloud directory</h2>
+      <p><strong>Microsoft Entra ID</strong> (formerly Azure Active Directory) is Microsoft's cloud identity service. Every Microsoft 365 tenant has one. When you added users on Day 2, you were really adding them to Entra ID.</p>
+      <ul>
+        <li><strong>Structure:</strong> one flat <strong>tenant</strong>. No forests, domains or OUs. You can use <strong>administrative units</strong> to delegate admin rights for a subset of users.</li>
+        <li><strong>Sign-in:</strong> web protocols such as <strong>OAuth 2.0, OpenID Connect and SAML</strong>. These work over the internet, from anywhere.</li>
+        <li><strong>Security:</strong> MFA, passwordless (passkeys, Windows Hello for Business), <strong>Conditional Access</strong> and smart lockout.</li>
+        <li><strong>Control of devices:</strong> no Group Policy. Devices join Entra ID and are managed by <strong>Intune</strong> (Week 4).</li>
+        <li><strong>Apps:</strong> thousands of SaaS apps can use Entra ID for single sign-on.</li>
+      </ul>
+      <h3>Licences</h3>
+      <table>
+        <tr><th>Edition</th><th>Comes with</th><th>Adds</th></tr>
+        <tr><td>Entra ID Free</td><td>Any Microsoft 365 subscription</td><td>Users, groups, security defaults, Entra Connect</td></tr>
+        <tr><td>Entra ID P1</td><td>Business Premium, E3</td><td>Conditional Access, dynamic groups, SSPR with password writeback, Connect Health</td></tr>
+        <tr><td>Entra ID P2</td><td>E5</td><td>ID Protection (risky sign-ins, leaked credentials), PIM</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>3. Side by side</h2>
+      <table>
+        <tr><th></th><th>Active Directory</th><th>Entra ID</th></tr>
+        <tr><td>Where</td><td>Your servers (DCs)</td><td>Microsoft's cloud</td></tr>
+        <tr><td>Layout</td><td>Forest, domains, OUs</td><td>Flat tenant, admin units</td></tr>
+        <tr><td>Sign-in</td><td>Kerberos, NTLM, LDAP</td><td>OAuth, OpenID Connect, SAML</td></tr>
+        <tr><td>Device settings</td><td>Group Policy</td><td>Intune</td></tr>
+        <tr><td>Access rules</td><td>Network location, groups</td><td>Conditional Access</td></tr>
+        <tr><td>Passwords</td><td>Length, expiry, complexity</td><td>Plus banned passwords, smart lockout, MFA, passwordless</td></tr>
+        <tr><td>Admin rights</td><td>Delegation on OUs and groups</td><td>Built-in roles (RBAC), PIM</td></tr>
+        <tr><td>Best for</td><td>File shares, printers, old apps</td><td>Microsoft 365, SaaS, remote work</td></tr>
+      </table>
+      <p class="small">Need real "domain" features (LDAP, Kerberos, Group Policy) for old apps in Azure? <strong>Microsoft Entra Domain Services</strong> is a paid, Microsoft-managed domain. It is a different product from Entra ID.</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Hybrid: keeping both in step</h2>
+      <p><strong>Hybrid identity</strong> means one person has one account that exists in both places. AD is the <strong>source of authority</strong>. Entra ID holds a copy.</p>
+      <h3>The two sync tools</h3>
+      <table>
+        <tr><th></th><th>Entra Connect Sync</th><th>Entra Cloud Sync</th></tr>
+        <tr><td>What runs on-site</td><td>A full sync server with a database</td><td>A light provisioning agent; settings live in the cloud</td></tr>
+        <tr><td>How often</td><td>Every 30 minutes by default (password hashes about every 2 minutes)</td><td>Every 2 minutes</td></tr>
+        <tr><td>Only this one does</td><td>Pass-through auth and AD FS set-up, advanced sync rules, very large directories</td><td>Disconnected forests (mergers), several active agents for failover, cloud groups provisioned to AD</td></tr>
+      </table>
+      <p>Microsoft says new sync features are built mainly on Cloud Sync, and calls it the recommended path for most organisations. Many firms still run Connect Sync. Azure AD Connect <strong>V1 is retired</strong>; anything still on V1 must be upgraded to V2.</p>
+      <h3>How to tell a user is synced</h3>
+      <ul>
+        <li><strong>Entra admin centre → Entra ID → Users → All users.</strong> The <strong>On-premises sync enabled</strong> column says <strong>Yes</strong>. On the user's Properties you also see the last sync time.</li>
+        <li><strong>Microsoft 365 admin centre</strong>: most fields (name, job title, department) can't be edited. You change them in AD.</li>
+        <li>Licences, MFA methods and revoking sessions <strong>are</strong> done in the cloud, even for synced users.</li>
+      </ul>
+      <h3>Check sync health</h3>
+      <ol class="steps">
+        <li>Microsoft 365 admin centre → home page → <strong>DirSync Status</strong>. Or <strong>Users → Active users → … (more) → Directory synchronization → Go to DirSync management</strong>.</li>
+        <li>Read <strong>Latest directory sync</strong> and <strong>Last Password Sync</strong>. A warning appears if either is more than three days old.</li>
+        <li>For object errors, open <strong>Microsoft Entra Connect Health</strong> in the Entra admin centre (aka.ms/aadconnecthealth) → <strong>Microsoft Entra Connect Sync</strong> → sync errors. Connect Health needs Entra ID P1.</li>
+      </ol>
+      <h3>Force a sync (2nd line, on the Connect server)</h3>
+      <ol class="steps">
+        <li>Open PowerShell as administrator on the Entra Connect server. If needed, run <code>Import-Module ADSync</code>.</li>
+        <li>Run <code>Get-ADSyncScheduler</code>. Check <strong>SyncCycleEnabled</strong> is True, <strong>StagingModeEnabled</strong> is False, and note the next run time.</li>
+        <li>Run <code>Get-ADSyncConnectorRunStatus</code>. An empty result means no sync is running.</li>
+        <li>Run <code>Start-ADSyncSyncCycle -PolicyType Delta</code>. This sends recent changes now.</li>
+        <li>Only use <code>-PolicyType Initial</code> (a full sync) after filtering or rule changes. It can take a long time.</li>
+      </ol>
+      <p class="small">A server in <strong>staging mode</strong> imports but never exports. If a "sync server" shows changes that never reach the cloud, check you're on the active one.</p>
+    </section>
+
+    <section class="card">
+      <h2>5. Who checks the password?</h2>
+      <table>
+        <tr><th>Method</th><th>How it works</th><th>If the office is down</th></tr>
+        <tr><td><strong>Password hash sync (PHS)</strong></td><td>A hash of the AD password hash is synced. Entra ID checks it in the cloud.</td><td>Cloud sign-in still works.</td></tr>
+        <tr><td><strong>Pass-through auth (PTA)</strong></td><td>Agents on-site check the password with AD in real time. Microsoft suggests three agents.</td><td>Cloud sign-in fails, unless you manually switch to PHS.</td></tr>
+        <tr><td><strong>Federation (AD FS)</strong></td><td>Entra ID hands sign-in to your own AD FS servers.</td><td>Cloud sign-in fails.</td></tr>
+      </table>
+      <p>Microsoft recommends turning on <strong>PHS whatever method you use</strong>. It's the backup if on-site servers fail (for example after ransomware), and it powers the <strong>leaked credentials</strong> report in ID Protection.</p>
+      <p>One trade-off: with PHS, a <strong>disabled</strong> AD account can stay active in the cloud for up to 30 minutes, until the next sync. PTA and AD FS check account state in real time.</p>
+      <h3>Seamless SSO</h3>
+      <p>With PHS or PTA, <strong>Seamless SSO</strong> signs users in to Microsoft 365 automatically on domain-joined PCs on the office network. It's free. Windows 10 and 11 PCs that are <strong>hybrid joined or Entra joined</strong> don't need it. They use a <strong>Primary Refresh Token (PRT)</strong> instead.</p>
+    </section>
+
+    <section class="card">
+      <h2>6. Devices: three kinds of "joined"</h2>
+      <table>
+        <tr><th>State</th><th>Typical device</th><th>Managed by</th></tr>
+        <tr><td><strong>Entra registered</strong></td><td>Personal phone or home PC with a work account added</td><td>Light app-level management</td></tr>
+        <tr><td><strong>Entra joined</strong></td><td>New company laptop signed in with a work account</td><td>Intune</td></tr>
+        <tr><td><strong>Hybrid joined</strong></td><td>Older company PC joined to AD <em>and</em> registered in Entra ID</td><td>Group Policy, Intune, or both</td></tr>
+      </table>
+      <p>Microsoft says <strong>Entra join should be the default for new and reset devices</strong>. Hybrid join is for existing domain PCs. It "shouldn't be long term". Hybrid joined PCs still need line of sight to a DC for first sign-in.</p>
+      <h3>Check a PC's join state</h3>
+      <ol class="steps">
+        <li>On the PC, open PowerShell or Command Prompt and run <code>dsregcmd /status</code>.</li>
+        <li>Under <strong>Device State</strong>: <strong>AzureAdJoined : YES</strong> and <strong>DomainJoined : YES</strong> means hybrid joined. AzureAdJoined YES with DomainJoined NO means Entra joined.</li>
+        <li>Note the <strong>DeviceId</strong>.</li>
+        <li>In the Entra admin centre (as at least Cloud Device Administrator): <strong>Entra ID → Devices → All devices</strong>. Search for the PC. Check the <strong>Join type</strong>, and the <strong>Registered</strong> column. <strong>Pending</strong> means hybrid join hasn't finished.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>7. Everyday hybrid tasks</h2>
+      <h3>New starter (hybrid)</h3>
+      <ol class="steps">
+        <li>Create the user in ADUC, in an OU that <strong>is in sync scope</strong>. Ask 2nd line which OUs sync if you're not sure.</li>
+        <li>Set the <strong>UPN suffix</strong> to the company's real email domain (for example <code>@contoso.co.uk</code>), not <code>.local</code>.</li>
+        <li>Fill in the email (mail) attribute if your firm uses it, and add the AD groups.</li>
+        <li>Wait for the next sync (or ask for a delta sync). Check the user appears in the Entra admin centre.</li>
+        <li>Assign the licence in the Microsoft 365 admin centre, or let a licensing group do it.</li>
+      </ol>
+      <h3>Leaver (hybrid)</h3>
+      <ol class="steps">
+        <li>Disable the account in AD, and reset the password if your process says so.</li>
+        <li>Ask 2nd line for a delta sync, so the cloud account is disabled quickly.</li>
+        <li>In the Entra admin centre, open the user and select <strong>Revoke sessions</strong>.</li>
+        <li>Then follow the mailbox and licence steps from your leaver checklist (Day 10).</li>
+      </ol>
+      <h3>Password reset</h3>
+      <p>Reset it in AD as normal. With PHS, the new password usually works in Microsoft 365 within a few minutes. With <strong>SSPR and password writeback</strong> (Entra ID P1), users reset their own password online and it is written back to AD.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "I can't change Sam's job title in the Microsoft 365 admin centre"</h3>
+      <p><strong>Symptom:</strong> HR asks for a new job title. In the admin centre, the field won't save or is greyed out.<br>
+      <strong>Cause:</strong> Sam is synced from AD. AD is the source of authority, so the cloud copy is read-only for these fields.<br>
+      <strong>Fix:</strong> Open Sam in ADUC → <strong>Properties → Organization</strong> tab. Change the job title there. It appears in Microsoft 365 after the next sync (up to 30 minutes with Connect Sync). Tell HR when to expect it.</p>
+      <h3>Ticket 2: "The new starter can't sign in to Outlook or Teams"</h3>
+      <p><strong>Symptom:</strong> An account was made in AD this morning. The user can log on to the PC but not Microsoft 365. The user isn't in the Entra admin centre.<br>
+      <strong>Cause:</strong> The account was created in an OU that isn't synced, for example a default <em>Users</em> container. Or the UPN ends in <code>.local</code>, so the cloud sign-in name is wrong.<br>
+      <strong>Fix:</strong> Move the user to the right OU. Set the UPN suffix to the company domain. Ask 2nd line for a delta sync. When the user appears in Entra ID, assign a licence. Allow time for the mailbox to be created.</p>
+      <h3>Ticket 3: "My new password works on the PC but not on my phone's Outlook"</h3>
+      <p><strong>Symptom:</strong> The user changed their password on the PC. Outlook on the phone keeps asking and rejects the new one.<br>
+      <strong>Cause:</strong> The new password hasn't reached Entra ID yet. Usually this is just a few minutes. If it lasts for hours, password hash sync may have stopped.<br>
+      <strong>Fix:</strong> Ask the user to wait a few minutes and try again. If it still fails, check <strong>DirSync Status</strong> in the Microsoft 365 admin centre. If <strong>Last Password Sync</strong> is old, escalate to 2nd line to check the Entra Connect server.</p>
+      <h3>Ticket 4: "I'm blocked from Microsoft 365 on my work laptop: device not compliant or not hybrid joined"</h3>
+      <p><strong>Symptom:</strong> A Conditional Access policy needs a hybrid joined device. The user gets a "you can't get there from here" style message.<br>
+      <strong>Cause:</strong> <code>dsregcmd /status</code> shows <strong>DomainJoined : YES</strong> but <strong>AzureAdJoined : NO</strong>. In the Entra admin centre, the PC shows <strong>Pending</strong>. Often the computer's OU isn't in sync scope, or the PC hasn't reached a DC since the change.<br>
+      <strong>Fix:</strong> Check the PC can reach a DC (office network or the company's remote access). Restart and sign in again. If it stays Pending, escalate with the <code>dsregcmd /status</code> output and the DeviceId. 2nd line checks the OU is synced.</p>
+      <h3>Ticket 5: Sync error "AttributeValueMustBeUnique" for a new user</h3>
+      <p><strong>Symptom:</strong> Connect Health shows a sync error. The new user never appears in Entra ID.<br>
+      <strong>Cause:</strong> Another object already has the same email address in <strong>proxyAddresses</strong> or the same UPN. For example, a leaver's old account still holds <code>smtp:j.smith@contoso.co.uk</code>.<br>
+      <strong>Fix:</strong> Find which object holds the duplicate value. Remove it from the object that shouldn't have it, in the directory where it was created (usually AD). Let the next sync run. Record which account owned the address in the ticket.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Editing a synced user in the cloud.</strong> It won't stick. Make the change in AD.</li>
+        <li><strong>Creating a cloud-only user with the same name as an AD user.</strong> You end up with two accounts, or a matching error later. Ask whether the firm is hybrid before you create anyone.</li>
+        <li><strong>Deleting a synced user in the cloud.</strong> Sync puts it back. Disable or move it out of sync scope in AD instead.</li>
+        <li><strong>Forgetting the cloud side for leavers.</strong> Disabling in AD isn't instant in Microsoft 365. Sync, then revoke sessions.</li>
+        <li><strong>Expecting Group Policy on Entra joined laptops.</strong> GPOs only reach domain-joined PCs. Entra joined PCs get settings from Intune.</li>
+        <li><strong>Running a full sync to fix one user.</strong> Use a delta sync. A full sync is slow and rarely needed.</li>
+        <li><strong>Tip:</strong> <code>whoami /upn</code> on a PC shows the user's sign-in name. Compare it with their Microsoft 365 sign-in.</li>
+        <li><strong>Tip:</strong> <code>dsregcmd /status</code> also shows <strong>AzureAdPrt : YES</strong> under SSO State when cloud single sign-on is working.</li>
+        <li><strong>Tip (2nd line):</strong> since July 2026, Entra ID blocks sync from <strong>hard matching</strong> an AD user onto a cloud account that holds, or is eligible for, a privileged admin role. This protects admin accounts from takeover. Expect an <em>InvalidHardMatch</em> error if you try.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>AD DS</dt><dd>Active Directory Domain Services. The on-premises directory on domain controllers.</dd>
+        <dt>Domain controller (DC)</dt><dd>A server that holds the AD database and checks sign-ins.</dd>
+        <dt>OU</dt><dd>Organisational unit. A folder in AD for users and computers, used for Group Policy and delegation.</dd>
+        <dt>Kerberos</dt><dd>The ticket-based sign-in protocol AD uses inside the network.</dd>
+        <dt>Microsoft Entra ID</dt><dd>Microsoft's cloud identity service, formerly Azure AD.</dd>
+        <dt>Tenant</dt><dd>Your organisation's own instance of Entra ID and Microsoft 365.</dd>
+        <dt>Hybrid identity</dt><dd>One account that exists in AD and Entra ID, kept in step by sync.</dd>
+        <dt>Source of authority</dt><dd>The directory where an object is managed. For synced users, that's AD.</dd>
+        <dt>Entra Connect Sync</dt><dd>The classic sync server that copies AD objects to Entra ID.</dd>
+        <dt>Entra Cloud Sync</dt><dd>The newer, lighter sync. Agents on-site, settings in the cloud.</dd>
+        <dt>PHS</dt><dd>Password hash synchronisation. Entra ID checks passwords in the cloud.</dd>
+        <dt>PTA</dt><dd>Pass-through authentication. On-site agents check passwords against AD.</dd>
+        <dt>Hybrid joined</dt><dd>A PC joined to AD and also registered in Entra ID.</dd>
+        <dt>Entra joined</dt><dd>A PC joined only to Entra ID, managed by Intune.</dd>
+        <dt>UPN</dt><dd>User principal name, like an email address. The name people sign in with.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I've worked in IT support at a manufacturer for nearly ten years, and I'm refreshing my Active Directory knowledge now. I'm newer to Entra ID, so I've been studying how the two fit together. As I understand it, in a hybrid setup the user lives in AD and is synced to Entra ID, so I'd change things like job titles in AD and let the sync carry them up. Licences, MFA and revoking sessions happen in the cloud. If something doesn't appear in Microsoft 365, my first checks are whether the user is in a synced OU and whether the sync is healthy."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"What's the difference between Active Directory and Entra ID?"</h3>
+      <p>AD runs on domain controllers in the office. It uses Kerberos and LDAP and controls PCs with Group Policy. Entra ID is Microsoft's cloud identity service. It uses web protocols like OAuth and SAML and adds MFA and Conditional Access. Entra ID has no OUs or Group Policy; Intune manages its devices. Most firms run both and sync them.</p>
+      <h3>"HR changed a user's surname in Microsoft 365 but it keeps changing back. Why?"</h3>
+      <p>The user is probably synced from AD. AD is the source of authority, so each sync overwrites the cloud value. I'd make the change in AD and let it sync. I'd check by looking at "On-premises sync enabled" on the user in the Entra admin centre.</p>
+      <h3>"What's password hash sync, and why does Microsoft recommend it?"</h3>
+      <p>Entra Connect syncs a hash of the AD password hash, so Entra ID can check sign-ins in the cloud. Sign-in still works if the office servers are down. It also lets ID Protection warn about leaked credentials. Microsoft recommends turning it on even if you use pass-through or federation.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. A user is synced from AD. Where do you change their department?</p>
+        <button class="opt">Microsoft 365 admin centre</button><button class="opt">Entra admin centre</button><button class="opt" data-right>Active Directory, then let it sync</button>
+        <div class="why">AD is the source of authority for synced users. Cloud edits are blocked or get overwritten at the next sync.</div>
+      </div>
+      <div class="q">
+        <p>2. How often does Entra Connect Sync run by default?</p>
+        <button class="opt">Every 2 minutes</button><button class="opt" data-right>Every 30 minutes</button><button class="opt">Once a day</button>
+        <div class="why">The default cycle is 30 minutes. Password hashes sync more often, about every 2 minutes. Cloud Sync runs every 2 minutes.</div>
+      </div>
+      <div class="q">
+        <p>3. <code>dsregcmd /status</code> shows AzureAdJoined YES and DomainJoined YES. What is the PC?</p>
+        <button class="opt">Entra registered</button><button class="opt">Entra joined only</button><button class="opt" data-right>Hybrid joined</button>
+        <div class="why">Joined to AD and to Entra ID at the same time is hybrid joined.</div>
+      </div>
+      <div class="q">
+        <p>4. Which sign-in method still works for Microsoft 365 if every on-site server is down?</p>
+        <button class="opt" data-right>Password hash sync</button><button class="opt">Pass-through authentication</button><button class="opt">Federation with AD FS</button>
+        <div class="why">With PHS, Entra ID checks the password in the cloud. PTA and AD FS need on-site servers to answer.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <ol class="steps">
+        <li>On your own Windows PC, run <code>dsregcmd /status</code>. Read the Device State. A home PC is usually not joined. If you've added a work or school account, you may see <strong>WorkplaceJoined : YES</strong> (that's "registered").</li>
+        <li>Run <code>whoami /upn</code>. On a home PC with a local account it fails. On a domain or Entra joined PC it shows the sign-in name.</li>
+        <li>In your <strong>Microsoft 365 Business Premium trial</strong>, open the Entra admin centre → <strong>Entra ID → Users → All users</strong>. Add the <strong>On-premises sync enabled</strong> column. Every user is cloud-only for now.</li>
+        <li>Open <strong>Entra ID → Devices → All devices</strong>. Look at the Join type column (it may be empty).</li>
+        <li>In the Microsoft 365 admin centre, find <strong>Directory synchronization</strong> under <strong>Users → Active users → …</strong>. Read what it offers.</li>
+        <li><strong>Optional, if you have time:</strong> install the free <strong>Windows Server evaluation</strong> in VirtualBox and add the AD DS role (we'll do this properly in Week 3). Then open <strong>Active Directory Users and Computers</strong>. Create an OU called <em>Synced Users</em> and a test user inside it. Open <strong>Active Directory Domains and Trusts</strong>, right-click the top item, choose <strong>Properties</strong> and add a UPN suffix that matches your trial's domain.</li>
+        <li><strong>Stretch goal:</strong> read Microsoft's Cloud Sync install guide (in Sources). Note the prerequisites before you try it: an outbound internet connection, a Hybrid Identity Administrator account and a gMSA on the server.</li>
+        <li>Write a one-paragraph note in your own words: "How I'd tell if a user is synced, and where I'd change their details."</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/entra/fundamentals/compare">Microsoft Learn – Compare Active Directory to Microsoft Entra ID</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/whatis-azure-ad-connect">Microsoft Learn – What is Microsoft Entra Connect?</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/hybrid/cloud-sync/what-is-cloud-sync">Microsoft Learn – What is Microsoft Entra Cloud Sync?</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/hybrid/cloud-sync/connect-to-cloud-sync-decision-guide">Microsoft Learn – Connect Sync to Cloud Sync decision guide</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-sync-feature-scheduler">Microsoft Learn – Entra Connect Sync: Scheduler</a></li>
+        <li><a href="https://learn.microsoft.com/azure/active-directory/hybrid/choose-ad-authn">Microsoft Learn – Choose the right authentication method for hybrid identity</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-sso">Microsoft Learn – Microsoft Entra seamless single sign-on</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/solutions/cloud-native-endpoints/entra-join-types">Microsoft Learn – Entra join vs hybrid join for cloud-native endpoints</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/devices/how-to-hybrid-join-verify">Microsoft Learn – Verify Microsoft Entra hybrid joined devices</a></li>
+        <li><a href="https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd">Microsoft Learn – Troubleshoot devices with dsregcmd</a></li>
+        <li><a href="https://learn.microsoft.com/id-ID/microsoft-365/enterprise/view-directory-synchronization-status?view=o365-worldwide">Microsoft Learn – View directory synchronization status in Microsoft 365</a></li>
+        <li><a href="https://learn.microsoft.com/en-gb/entra/identity/hybrid/connect/tshoot-connect-object-not-syncing">Microsoft Learn – Troubleshoot an object that is not synchronising</a></li>
+        <li><a href="https://learn.microsoft.com/en-gb/entra/identity/hybrid/connect/tshoot-connect-sync-errors">Microsoft Learn – Understanding errors during Entra synchronisation</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/authentication/tutorial-enable-sspr-writeback">Microsoft Learn – Enable password writeback</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/hybrid/user-source-of-authority-overview">Microsoft Learn – User source of authority overview</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-05-mfa-phishing.html">← Day 5: MFA and phishing</a>
+      <a href="../">All lessons →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
