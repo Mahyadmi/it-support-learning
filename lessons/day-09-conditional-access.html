@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 9: Conditional Access basics · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-09-conditional-access">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 2 · Day 9</p>
+      <h1>Conditional Access basics</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Entra ID P1</span><span class="badge">Policies + sign-in logs</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>Conditional Access</strong> is the rule engine in Microsoft Entra ID. Each policy is an <em>if–then</em> statement: <strong>if</strong> this user opens this app from here, on this device, <strong>then</strong> block them, or let them in only after MFA, or only on a compliant device. Microsoft describes it as <strong>signals → decision → enforcement</strong>. It needs <strong>Entra ID P1</strong>, which is in Microsoft 365 Business Premium.</p>
+      <p>Security defaults are a free on/off switch. Conditional Access is the customisable version, and you must switch security defaults off to use it. Build every new policy in <strong>report-only</strong> mode first, always exclude your <strong>emergency access accounts</strong>, and troubleshoot with the <strong>What If</strong> tool and the <strong>Conditional Access</strong> tab in the sign-in logs.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: what happens at every sign-in</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="How Conditional Access works: the user passes the first factor, signals such as user, app, location, device and risk are collected, matching policies are found, a decision is made to block or grant with controls such as MFA, session controls are applied, and the result is written to the sign-in logs">
+<defs><marker id="a9" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">The user signs in</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Password or passkey first.</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">CA runs after the first factor.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a9)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Signals are collected</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Who, which app, where from,</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">device, platform, risk.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a9)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Matching policies found</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Every assignment must match:</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">users AND app AND network.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a9)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">A decision is made</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Block, or grant with controls:</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">MFA, compliant device, more.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a9)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Session controls apply</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">How often to sign in again,</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">stay signed in, app limits.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a9)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Logged for you to check</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Sign-in logs → Conditional</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">Access tab shows each result.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>Microsoft Entra admin centre</strong> (entra.microsoft.com) → <strong>Entra ID → Conditional Access</strong>. Here you find <strong>Policies</strong>, <strong>Named locations</strong>, <strong>Create new policy from templates</strong> and the <strong>What If</strong> tool.</li>
+        <li><strong>Entra ID → Monitoring &amp; health → Sign-in logs</strong>. Every sign-in shows which policies applied and what they decided. This is where most tickets are solved.</li>
+        <li><strong>Entra ID → Overview → Properties → Manage security defaults</strong>. The on/off switch for security defaults.</li>
+        <li><strong>Microsoft Intune admin centre</strong> (intune.microsoft.com). Compliance policies live here. A "require compliant device" policy depends on them (Day 17).</li>
+      </ul>
+      <h3>Admin roles you'll meet</h3>
+      <table>
+        <tr><th>Role</th><th>What it lets you do</th></tr>
+        <tr><td>Reports Reader</td><td>Read the sign-in logs. Enough for most 1st line checks.</td></tr>
+        <tr><td>Security Reader</td><td>View Conditional Access policies and policy impact, without changing them.</td></tr>
+        <tr><td>Conditional Access Administrator</td><td>Create and edit policies and named locations. Turn security defaults on or off.</td></tr>
+        <tr><td>Global Administrator</td><td>Held permanently by the emergency access accounts. Not for daily work.</td></tr>
+      </table>
+      <p class="small">As 1st line, you'll usually <em>read</em> policies and logs, then escalate changes. A bad policy can lock out the whole company, so changes go through change control.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. What Conditional Access is</h2>
+      <p>Microsoft calls Conditional Access its <strong>Zero Trust policy engine</strong>. It brings <strong>signals</strong> together, makes a <strong>decision</strong>, and <strong>enforces</strong> your organisation's rules.</p>
+      <table>
+        <tr><th>Stage</th><th>What it means</th><th>Examples</th></tr>
+        <tr><td><strong>Signals</strong></td><td>Facts about this sign-in</td><td>User or group, the app, IP address or country, device platform, device compliance, sign-in risk</td></tr>
+        <tr><td><strong>Decision</strong></td><td>Block, or grant with conditions</td><td>Block access; grant if MFA is done; grant if the device is compliant</td></tr>
+        <tr><td><strong>Enforcement</strong></td><td>The user sees the result</td><td>An MFA prompt, a "blocked" page, or access as normal</td></tr>
+      </table>
+      <ul>
+        <li><strong>It runs after the first factor.</strong> The password (or other first factor) is checked first, then Conditional Access decides. It is not a defence against things like denial-of-service attacks.</li>
+        <li><strong>Licence:</strong> Entra ID P1. Microsoft 365 Business Premium includes it. Policies that use <strong>user risk</strong> or <strong>sign-in risk</strong> need Entra ID Protection, which is an <strong>Entra ID P2</strong> feature.</li>
+        <li><strong>If the licence lapses</strong>, policies aren't deleted or switched off. You can view and delete them, but not edit them.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>2. Security defaults or Conditional Access?</h2>
+      <p>Day 5 covered security defaults. Here is how the two compare.</p>
+      <table>
+        <tr><th></th><th>Security defaults</th><th>Conditional Access</th></tr>
+        <tr><td>Licence</td><td>Free, for everyone</td><td>Entra ID P1 (or P2)</td></tr>
+        <tr><td>Settings</td><td>On or off. No exceptions</td><td>Fully customisable</td></tr>
+        <tr><td>What you get</td><td>MFA registration for all, MFA for admins and "when necessary", legacy authentication blocked, device code flow blocked</td><td>Whatever your policies say: per group, per app, per location, per device</td></tr>
+        <tr><td>Best for</td><td>Small firms without P1</td><td>Firms with Business Premium, E3 or E5</td></tr>
+      </table>
+      <p>Microsoft says that if you have P1 or P2, security defaults are probably not right for you. But <strong>organisations that replace security defaults with Conditional Access must disable security defaults</strong>.</p>
+      <h3>Switch security defaults off (only when your CA policies are ready)</h3>
+      <ol class="steps">
+        <li>Sign in as at least a <strong>Conditional Access Administrator</strong>.</li>
+        <li>Go to <strong>Entra ID → Overview → Properties</strong>.</li>
+        <li>Select <strong>Manage security defaults</strong>.</li>
+        <li>Set <strong>Security defaults</strong> to <strong>Disabled (not recommended)</strong> and <strong>Save</strong>.</li>
+        <li>Turn on your Conditional Access policies straight away. Between these two steps, nobody is protected.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>3. The parts of a policy</h2>
+      <p>A policy has two halves: <strong>Assignments</strong> (who and when) and <strong>Access controls</strong> (what happens).</p>
+      <table>
+        <tr><th>Part</th><th>What you choose</th></tr>
+        <tr><td><strong>Users</strong></td><td>Include: all users, groups, directory roles, guests. Exclude: emergency accounts, sync accounts, exception groups. Exclude always wins.</td></tr>
+        <tr><td><strong>Target resources</strong></td><td><strong>Resources (formerly cloud apps)</strong> such as "All resources" or just Exchange Online. Also <strong>user actions</strong>, such as registering security info, and <strong>authentication context</strong>.</td></tr>
+        <tr><td><strong>Network</strong></td><td>IP ranges and countries (named locations). Used to be called the Locations condition.</td></tr>
+        <tr><td><strong>Conditions</strong></td><td>User risk, sign-in risk, insider risk, device platforms, client apps, filter for devices, authentication flows.</td></tr>
+        <tr><td><strong>Grant</strong></td><td>Block access, or grant access with one or more controls.</td></tr>
+        <tr><td><strong>Session</strong></td><td>Limits on the session after access is granted.</td></tr>
+      </table>
+      <h3>The logic</h3>
+      <ul>
+        <li>All <strong>assignments</strong> are combined with <strong>AND</strong>. The policy only applies if the user, the resource, the network and every configured condition all match.</li>
+        <li>If <strong>several policies</strong> apply, <strong>all</strong> of them must be satisfied. One policy that blocks is enough to block.</li>
+        <li>With several <strong>grant controls</strong>, you choose <strong>Require all the selected controls</strong> (the default) or <strong>Require one of the selected controls</strong>. For example: "compliant device <em>or</em> hybrid joined device".</li>
+      </ul>
+      <h3>Conditions worth knowing</h3>
+      <table>
+        <tr><th>Condition</th><th>What it checks</th></tr>
+        <tr><td>Device platforms</td><td>Android, iOS, Windows, macOS, Linux. Read from the browser's user agent, which can be faked, so pair it with a device control.</td></tr>
+        <tr><td>Client apps</td><td><strong>Browser</strong> and <strong>Mobile apps and desktop clients</strong> (modern), or <strong>Exchange ActiveSync clients</strong> and <strong>Other clients</strong> (legacy, such as POP, IMAP and SMTP). New policies apply to all client apps unless you configure this.</td></tr>
+        <tr><td>Filter for devices</td><td>A rule on device properties, such as <code>trustType</code> or <code>isCompliant</code>. Replaces the old "device state" condition.</td></tr>
+        <tr><td>User risk / sign-in risk</td><td>How likely the account or this sign-in is compromised. Needs P2.</td></tr>
+      </table>
+      <h3>Grant controls</h3>
+      <ul>
+        <li><strong>Require multifactor authentication</strong>, or the stronger <strong>Require authentication strength</strong> (for example, phishing-resistant MFA only).</li>
+        <li><strong>Require device to be marked as compliant (Intune)</strong>. The device must be registered in Entra ID and enrolled in Intune.</li>
+        <li><strong>Require Microsoft Entra hybrid joined device</strong>. Domain-joined Windows PCs that are also registered in Entra ID (Day 6).</li>
+        <li><strong>Require app protection policy</strong>. For phones using Intune app protection. Microsoft is retiring <strong>Require approved client app</strong>, so new policies should use app protection instead.</li>
+        <li><strong>Require password change</strong> and <strong>Require terms of use</strong>.</li>
+      </ul>
+      <h3>Session controls</h3>
+      <p><strong>Sign-in frequency</strong> (how long before the user must sign in again) and <strong>Persistent browser session</strong> (whether "stay signed in" survives closing the browser) are the ones you'll meet. The others, such as <strong>Use app enforced restrictions</strong>, <strong>Use Conditional Access App Control</strong>, <strong>Customize continuous access evaluation</strong> and <strong>Disable resilience defaults</strong>, are for 2nd or 3rd line.</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Build your first policy: MFA for all users</h2>
+      <p>This is Microsoft's recommended baseline: all users, all resources, MFA required.</p>
+      <ol class="steps">
+        <li>Sign in to the Entra admin centre as at least a <strong>Conditional Access Administrator</strong>.</li>
+        <li>Go to <strong>Entra ID → Conditional Access → Policies</strong> and select <strong>New policy</strong>.</li>
+        <li>Give it a clear name, using your naming standard, for example <em>CA001-AllUsers-<wbr>AllResources-<wbr>RequireMFA</em>.</li>
+        <li>Under <strong>Assignments</strong>, select <strong>Users or workload identities</strong>. <strong>Include</strong>: <strong>All users</strong>. <strong>Exclude</strong>: <strong>Users and groups</strong> → your emergency access accounts. If you use Entra Connect or Cloud Sync, also exclude <strong>Directory roles → Directory Synchronization Accounts</strong>.</li>
+        <li>Under <strong>Target resources → Resources (formerly cloud apps) → Include</strong>, select <strong>All resources (formerly 'All cloud apps')</strong>.</li>
+        <li>Under <strong>Access controls → Grant</strong>, select <strong>Grant access</strong>, tick <strong>Require authentication strength</strong>, choose <strong>Multifactor authentication strength</strong>, then <strong>Select</strong>.</li>
+        <li>Set <strong>Enable policy</strong> to <strong>Report-only</strong> and select <strong>Create</strong>.</li>
+        <li>Check the results (section 5). When you're happy, change <strong>Enable policy</strong> to <strong>On</strong>.</li>
+      </ol>
+      <p class="small">If your firm uses external authentication methods, use <strong>Require multifactor authentication</strong> instead. Authentication strength doesn't support them yet.</p>
+    </section>
+
+    <section class="card">
+      <h2>5. Report-only mode: test before you enforce</h2>
+      <p>A report-only policy is evaluated at every sign-in, but <strong>never enforced</strong>. Nobody is prompted for MFA or blocked. You simply see what <em>would</em> have happened.</p>
+      <table>
+        <tr><th>Result</th><th>Meaning</th></tr>
+        <tr><td>Report-only: Success</td><td>The policy matched, and the user already met its controls.</td></tr>
+        <tr><td>Report-only: Failure</td><td>The policy matched, and the controls were not met. If it were on, this sign-in would fail.</td></tr>
+        <tr><td>Report-only: User action required</td><td>The policy matched. The user would have had to do something, such as MFA.</td></tr>
+        <tr><td>Report-only: Not applied</td><td>The policy didn't match. For example, the user is excluded.</td></tr>
+      </table>
+      <h3>Where to see the results</h3>
+      <ul>
+        <li><strong>Sign-in logs</strong>: open a sign-in and select the <strong>Report-only</strong> tab.</li>
+        <li><strong>Policy impact</strong> (preview): a summary of how a policy affects interactive sign-ins over the last 24 hours, 7 days or month. Needs at least Security Reader.</li>
+      </ul>
+      <p class="small">Catch: a report-only policy that checks device compliance can still make <strong>Mac, iOS and Android</strong> users pick a device certificate when they sign in. Microsoft suggests excluding those platforms from report-only compliance policies.</p>
+    </section>
+
+    <section class="card">
+      <h2>6. Templates and Microsoft-managed policies</h2>
+      <h3>Templates</h3>
+      <ol class="steps">
+        <li>Go to <strong>Entra ID → Conditional Access → Create new policy from templates</strong>.</li>
+        <li>Templates are grouped into categories: <strong>Secure foundation</strong>, <strong>Zero Trust</strong>, <strong>Remote work</strong>, <strong>Protect administrator</strong>, <strong>Emerging threats</strong> and <strong>AI Agents</strong>. Select <strong>Show more</strong> to see all of them.</li>
+        <li>Pick one, such as <strong>Block legacy authentication</strong> or <strong>Require multifactor authentication for all users</strong>, review it and create it.</li>
+      </ol>
+      <p>Template policies are created in <strong>report-only</strong> mode. They exclude <strong>only the admin who created them</strong>. Edit each one afterwards to exclude your emergency access group.</p>
+      <h3>Microsoft-managed policies</h3>
+      <p>In tenants without security defaults, Microsoft may create policies for you. In the <strong>Policies</strong> list they show <strong>Microsoft</strong> in the <strong>Created by</strong> column. Examples:</p>
+      <ul>
+        <li><strong>Multifactor authentication for admins accessing Microsoft Admin portals</strong></li>
+        <li><strong>Multifactor authentication for per-user multifactor authentication users</strong></li>
+        <li><strong>Block legacy authentication</strong> and <strong>Block device code flow</strong></li>
+        <li><strong>Multifactor authentication and reauthentication for risky sign-ins</strong> (P2 tenants)</li>
+      </ul>
+      <p>They start in <strong>report-only</strong>. Microsoft turns them on <strong>no less than 30 days</strong> later, after emailing admins and posting in the Message centre about <strong>2 weeks</strong> before. You can exclude users, change the state to On or Off, or <strong>Duplicate</strong> one to customise it. You <strong>can't rename or delete</strong> them.</p>
+    </section>
+
+    <section class="card">
+      <h2>7. Named locations</h2>
+      <p>A named location is a list of IP ranges or countries that policies can include or exclude. For example: "skip extra prompts in the office", or "block sign-ins from countries where we have no staff".</p>
+      <ol class="steps">
+        <li>Go to <strong>Entra ID → Conditional Access → Named locations</strong> (needs at least Conditional Access Administrator).</li>
+        <li><strong>IP ranges:</strong> give it a <strong>Name</strong>, add your office's <strong>public</strong> IP ranges in CIDR form, and optionally tick <strong>Mark as trusted location</strong>.</li>
+        <li><strong>Countries:</strong> give it a <strong>Name</strong>, choose <strong>Determine location by IP address</strong>, add the countries, and decide whether to tick <strong>Include unknown countries/regions</strong>.</li>
+        <li>In a policy, open <strong>Network</strong>, set <strong>Configure</strong> to <strong>Yes</strong>, then choose <strong>Any network or location</strong>, <strong>All trusted networks and locations</strong> or <strong>Selected networks and locations</strong>.</li>
+      </ol>
+      <ul>
+        <li>Use the <strong>public</strong> IP your office uses to reach the internet (for example 198.51.100.3), not a PC's internal address like 10.55.99.3.</li>
+        <li>Limits: up to <strong>195</strong> IP-based named locations, <strong>2,000</strong> IP ranges each, and masks must be larger than /8.</li>
+        <li>A trusted location can't be deleted until you untick "trusted".</li>
+      </ul>
+      <p class="small">Location is a weak signal on its own: home broadband and phones change IP all the time. Use it alongside MFA and device checks, never instead of them.</p>
+    </section>
+
+    <section class="card">
+      <h2>8. Emergency access ("break-glass") accounts</h2>
+      <p>One wrong policy can lock every admin out. Emergency access accounts are your way back in. Microsoft's advice:</p>
+      <ul>
+        <li>Have <strong>two or more</strong>.</li>
+        <li><strong>Cloud-only</strong>, on the <code>*.onmicrosoft.com</code> domain. Not synced from AD and not federated.</li>
+        <li>Give them <strong>Global Administrator</strong> as a permanent (active, not eligible) assignment.</li>
+        <li>Protect them with a <strong>passkey (FIDO2)</strong>, or certificate-based authentication if you already have a PKI. This meets Microsoft's mandatory MFA for admin portals. Don't use the same methods as your other admin accounts.</li>
+        <li>Put them in a group such as <em>EmergencyAccess</em> and <strong>exclude that group</strong> from every policy that blocks or restricts sign-in. Report-only policies don't need the exclusion.</li>
+        <li><strong>Alert on every use.</strong> Nobody should sign in with them on a normal day.</li>
+        <li><strong>Test them at least every 90 days</strong>, and after IT staff changes.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>9. Three common policies</h2>
+      <table>
+        <tr><th>Policy</th><th>Assignments</th><th>Grant</th></tr>
+        <tr><td>Require MFA for all users</td><td>All users (exclude emergency and sync accounts) · All resources</td><td>Require authentication strength: Multifactor authentication strength</td></tr>
+        <tr><td>Block legacy authentication</td><td>All users (exclude emergency accounts) · All resources · Client apps: <strong>Exchange ActiveSync clients</strong> and <strong>Other clients</strong> only</td><td>Block access</td></tr>
+        <tr><td>Require compliant device</td><td>All users (exclude emergency and sync accounts) · All resources</td><td>Require device to be marked as compliant</td></tr>
+      </table>
+      <h3>Block legacy authentication: steps</h3>
+      <ol class="steps">
+        <li>First, find who still uses it: <strong>Monitoring &amp; health → Sign-in logs</strong>, add a <strong>Client app</strong> filter, and check the <strong>User sign-ins (non-interactive)</strong> tab too.</li>
+        <li><strong>Entra ID → Conditional Access → Policies → New policy</strong>. Name it.</li>
+        <li><strong>Users</strong>: include <strong>All users</strong>; exclude emergency accounts and any account that genuinely must still use legacy authentication (agreed and documented).</li>
+        <li><strong>Target resources</strong>: <strong>All resources (formerly 'All cloud apps')</strong>.</li>
+        <li><strong>Conditions → Client apps</strong>: <strong>Configure</strong> = <strong>Yes</strong>. Tick only <strong>Exchange ActiveSync clients</strong> and <strong>Other clients</strong>. <strong>Done</strong>.</li>
+        <li><strong>Grant</strong>: <strong>Block access</strong> → <strong>Select</strong>. Set <strong>Report-only</strong>, <strong>Create</strong>, review, then switch <strong>On</strong>.</li>
+      </ol>
+      <p>Legacy protocols can't do MFA, so attackers love them. Blocking them is one of the biggest wins in Microsoft 365.</p>
+      <h3>Require compliant device: things to know</h3>
+      <ul>
+        <li>Create an <strong>Intune compliance policy</strong> first, and make sure at least one device is compliant. Without that, the policy won't work as intended.</li>
+        <li>It does <strong>not block Intune enrolment</strong>, so new laptops can still enrol and become compliant.</li>
+        <li>On iOS, Android, macOS and some non-Microsoft browsers, users are asked to pick a <strong>device certificate</strong> the first time. Tell them to accept it.</li>
+        <li>Edge <strong>InPrivate</strong> windows on Windows count as non-compliant.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>10. Troubleshooting: sign-in logs and What If</h2>
+      <h3>Read the sign-in log (start here)</h3>
+      <ol class="steps">
+        <li>Sign in as at least <strong>Reports Reader</strong>. Go to <strong>Entra ID → Monitoring &amp; health → Sign-in logs</strong>.</li>
+        <li>Filter by <strong>Username</strong> and <strong>Date</strong>. Add the <strong>Conditional Access</strong> filter and pick failures only. If the user gave you a Correlation ID, filter on that.</li>
+        <li>Open the sign-in and select the <strong>Conditional Access</strong> tab. Each policy shows <strong>Success</strong>, <strong>Failure</strong>, <strong>Not Applied</strong> or <strong>Disabled</strong>.</li>
+        <li>Select the <strong>Policy Name</strong> to see its settings. Use the ellipsis (…) next to it to see which assignments and conditions matched.</li>
+        <li>Check the <strong>Device Info</strong>, <strong>Location</strong> and <strong>Authentication Details</strong> tabs. For more help, use <strong>Basic info → Troubleshoot Event</strong>.</li>
+      </ol>
+      <p>On the user's error page, <strong>More Details</strong> shows a Request ID, Correlation ID and time. Ask for a screenshot of it in the ticket.</p>
+      <h3>Error codes you'll see (with an <code>AADSTS</code> prefix)</h3>
+      <table>
+        <tr><th>Code</th><th>Name</th><th>Plain English</th></tr>
+        <tr><td>53000</td><td>Device<wbr>Not<wbr>Compliant</td><td>The policy wants a compliant device. This one isn't.</td></tr>
+        <tr><td>53001</td><td>Device<wbr>Not<wbr>Domain<wbr>Joined</td><td>The policy wants a hybrid joined device.</td></tr>
+        <tr><td>53003</td><td>Blocked<wbr>By<wbr>Conditional<wbr>Access</td><td>A policy blocked this sign-in outright.</td></tr>
+        <tr><td>53004</td><td>Proof<wbr>Up<wbr>Blocked<wbr>Due<wbr>To<wbr>Risk</td><td>MFA registration was blocked because of risk.</td></tr>
+      </table>
+      <h3>What If: test a sign-in without the user</h3>
+      <ol class="steps">
+        <li>Go to <strong>Entra ID → Conditional Access → Policies → What If</strong>.</li>
+        <li>Fill in the required fields: the <strong>identity</strong> (user), the <strong>target resource</strong>, the <strong>device platform</strong> and the <strong>client app</strong>. Add location or risk if relevant.</li>
+        <li>Select <strong>What If</strong>. You get <strong>Policies that will apply</strong> (with the controls needed) and <strong>policies that won't apply</strong>, each with the first condition that wasn't met.</li>
+      </ol>
+      <p class="small">What If only checks policies that are On or in report-only. For apps, use the specific app: groups of apps such as "Office 365" don't give a match.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "I'm abroad visiting a supplier and Outlook says I'm blocked"</h3>
+      <p><strong>Symptom:</strong> A buyer is in Turkey for a week. Every Microsoft 365 sign-in fails with error <strong>AADSTS53003</strong>.<br>
+      <strong>Cause:</strong> The sign-in log's <strong>Conditional Access</strong> tab shows <strong>Failure</strong> on a policy that blocks sign-ins from outside an "Allowed countries" named location.<br>
+      <strong>Fix:</strong> Don't edit the policy yourself. Follow the travel-exception process: the manager approves, then a Conditional Access admin adds the user to the exception group or adds the country for the travel dates. Record the end date in the ticket and remove the exception when they're back. Next time, ask for travel requests before the trip.</p>
+      <h3>Ticket 2: "The mail app on my phone stopped syncing"</h3>
+      <p><strong>Symptom:</strong> After the new "Block legacy authentication" policy went on, a few users say their phone's built-in mail app stopped working. Outlook on the same phone is fine. Some got a single email explaining what to do.<br>
+      <strong>Cause:</strong> Their mail app uses <strong>Exchange ActiveSync</strong>, which the policy blocks. Report-only had shown these sign-ins, but nobody followed them up.<br>
+      <strong>Fix:</strong> Help the user install <strong>Outlook</strong> for iOS or Android and sign in, and remove the old mail account. Use the sign-in logs (Client app filter) to find everyone else still on ActiveSync and contact them before they call.</p>
+      <h3>Ticket 3: "Teams says my laptop isn't compliant"</h3>
+      <p><strong>Symptom:</strong> One user can't open Teams or Outlook on their work laptop. Error <strong>AADSTS53000</strong>.<br>
+      <strong>Cause:</strong> The "Require compliant device" policy applied. In the Intune admin centre, the device shows <strong>Not compliant</strong>, for example because BitLocker is off or Windows is out of date.<br>
+      <strong>Fix:</strong> Fix the setting that failed (Day 17 shows where to see it), then sync the device and ask the user to try again. If the laptop isn't in Intune at all, check it was enrolled properly (Day 16). Never "fix" it by excluding the user from the policy.</p>
+      <h3>Ticket 4: "Everyone in the office is getting MFA prompts again"</h3>
+      <p><strong>Symptom:</strong> The policy should skip MFA in the office, but all office staff are prompted.<br>
+      <strong>Cause:</strong> The named location was created with the office's <strong>internal</strong> range (192.168.1.0/24), or the office's public IP changed after a broadband change.<br>
+      <strong>Fix:</strong> Check a sign-in's <strong>Location</strong> tab for the real public IP. Ask the network team or ISP to confirm the office's public range, then a CA admin updates the named location. Note the change in the ticket.</p>
+      <h3>Ticket 5: "Mac users keep being asked to choose a certificate"</h3>
+      <p><strong>Symptom:</strong> Since yesterday, Mac users see a certificate prompt in the browser at every sign-in. Nothing is blocked.<br>
+      <strong>Cause:</strong> A new "require compliant device" policy was created in <strong>report-only</strong>. Even in report-only, compliance checks can prompt macOS, iOS and Android users for a device certificate.<br>
+      <strong>Fix:</strong> Escalate to the CA admin with the policy name. Microsoft's advice is to exclude Mac, iOS and Android platforms from report-only policies that check compliance. Tell users it's expected and safe to choose the certificate in the meantime.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Forgetting the emergency access accounts.</strong> Exclude the emergency access group from every policy that blocks or restricts. Templates don't do it for you.</li>
+        <li><strong>Turning a policy straight On.</strong> Use report-only first and read the results.</li>
+        <li><strong>Turning security defaults off and stopping there.</strong> Enable your Conditional Access policies at once.</li>
+        <li><strong>Blocking legacy authentication without checking the logs.</strong> Old scanners, printers and phone mail apps break. Find them first.</li>
+        <li><strong>Requiring compliant devices before Intune is ready.</strong> No compliance policy means nobody is compliant.</li>
+        <li><strong>Using private IP addresses</strong> in named locations. Conditional Access only sees the public IP.</li>
+        <li><strong>Excluding a user "just for now"</strong> and never removing it. Use an exception group with an owner and an end date.</li>
+        <li><strong>Tip:</strong> "Policy is On but the user isn't prompted"? Check the user isn't excluded, the app is in scope and the policy is <strong>On</strong> (not report-only). Then run <strong>What If</strong>.</li>
+        <li><strong>Tip:</strong> the sign-in log is the truth. Read the <strong>Conditional Access</strong> tab before you guess.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Conditional Access (CA)</dt><dd>Entra ID's policy engine: if these conditions, then block or grant with controls. Needs Entra ID P1.</dd>
+        <dt>Signals</dt><dd>Facts about a sign-in: user, app, IP location, device, platform, risk.</dd>
+        <dt>Assignments</dt><dd>Who and what the policy targets: users, target resources, network and conditions.</dd>
+        <dt>Grant control</dt><dd>What the user must do to get in, such as MFA or a compliant device. Or Block.</dd>
+        <dt>Session control</dt><dd>A limit after sign-in, such as sign-in frequency.</dd>
+        <dt>Report-only</dt><dd>A policy state that evaluates and logs, but never enforces.</dd>
+        <dt>Security defaults</dt><dd>Free, on/off baseline protection. Must be off to use Conditional Access.</dd>
+        <dt>Named location</dt><dd>A saved list of public IP ranges or countries. Can be marked as trusted.</dd>
+        <dt>Legacy authentication</dt><dd>Old protocols such as POP, IMAP, SMTP AUTH and ActiveSync basic sign-in that can't do MFA.</dd>
+        <dt>Authentication strength</dt><dd>A grant control that says which MFA methods count, such as phishing-resistant only.</dd>
+        <dt>Emergency access account</dt><dd>A cloud-only Global Administrator account, excluded from blocking policies, for when everything else fails.</dd>
+        <dt>What If tool</dt><dd>Simulates a sign-in and lists which policies would apply.</dd>
+        <dt>Microsoft-managed policy</dt><dd>A policy Microsoft creates in your tenant. You can exclude users and change its state, but not delete it.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"In nearly ten years of IT support, a lot of my tickets were people who couldn't get into something, so I like having a clear way to find out why. I'm new to Entra ID, so I've been studying Conditional Access in a Microsoft 365 trial tenant. I understand it as signals, a decision, then enforcement: for example, require MFA for everyone, block legacy authentication, and require a compliant device. When a user is blocked, I'd open their sign-in log, read the Conditional Access tab to see which policy failed, and use the What If tool before escalating with the details."</blockquote>
+      <p class="small">Only say "in a trial tenant" once you've done today's hands-on task. Until then, say "I've been studying Conditional Access".</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"What's the difference between security defaults and Conditional Access?"</h3>
+      <p>Security defaults are free and all-or-nothing: MFA registration for everyone, MFA for admins, and legacy authentication blocked. Conditional Access needs Entra ID P1 and lets you build your own rules, per group, app, location and device. You have to turn security defaults off to use Conditional Access, so the policies must be ready first.</p>
+      <h3>"A user says they're blocked from Microsoft 365. How would you troubleshoot?"</h3>
+      <p>I'd get the error code and time, then open their sign-in in the Entra sign-in logs and read the Conditional Access tab to see which policy failed and why. Common causes are a non-compliant device, a blocked country, or a legacy app. I'd use What If to confirm, fix the root cause, and escalate any policy change rather than excluding the user myself.</p>
+      <h3>"Why would you use report-only mode?"</h3>
+      <p>Because a policy affects everyone at once. Report-only shows who would have been prompted or blocked, without stopping anyone working. I'd check the results in the sign-in logs, fix any surprises, like old devices using legacy authentication, and then switch the policy on.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. Which licence do you need to use Conditional Access?</p>
+        <button class="opt">Entra ID Free</button><button class="opt" data-right>Entra ID P1 (for example, in Business Premium)</button><button class="opt">Only Microsoft 365 E5</button>
+        <div class="why">Conditional Access needs Entra ID P1. Business Premium includes it. Risk-based conditions need P2.</div>
+      </div>
+      <div class="q">
+        <p>2. You've built a new policy. What's the safest next step?</p>
+        <button class="opt">Turn it On for All users straight away</button><button class="opt" data-right>Set it to Report-only and check the sign-in logs</button><button class="opt">Turn security defaults back on as well</button>
+        <div class="why">Report-only evaluates the policy without enforcing it, so you can see who would be affected before switching it On.</div>
+      </div>
+      <div class="q">
+        <p>3. A user is blocked. Where do you see which policy did it?</p>
+        <button class="opt">Microsoft 365 admin centre → Billing</button><button class="opt">The user's Authentication methods page</button><button class="opt" data-right>Sign-in logs → the sign-in → Conditional Access tab</button>
+        <div class="why">The Conditional Access tab of the sign-in event lists each policy and its result: Success, Failure, Not Applied or Disabled.</div>
+      </div>
+      <div class="q">
+        <p>4. What should every blocking policy exclude?</p>
+        <button class="opt">All guests</button><button class="opt" data-right>The emergency access (break-glass) accounts</button><button class="opt">Everyone in IT</button>
+        <div class="why">Emergency access accounts are your way back in if a policy locks out every admin. Exclude them (ideally as a group) from policies that block or restrict.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <ol class="steps">
+        <li>Use your <strong>Microsoft 365 Business Premium trial</strong> (it includes Entra ID P1). Create a test user, <em>ca.test</em>, and a security group <em>CA-Pilot</em> with them in it.</li>
+        <li>Create a cloud-only user <em>breakglass1</em> on your <code>onmicrosoft.com</code> domain and a group <em>EmergencyAccess</em> containing them. In a real firm this account would be a Global Administrator with a passkey; in your trial, a plain user is fine for practice.</li>
+        <li>Go to <strong>Entra ID → Overview → Properties → Manage security defaults</strong> and note the setting. If it's on, have your policies ready in the next step before you set it to <strong>Disabled (not recommended)</strong>.</li>
+        <li>Go to <strong>Entra ID → Conditional Access → Policies</strong>. Look for any policy with <strong>Microsoft</strong> in the <strong>Created by</strong> column and read it.</li>
+        <li>Open <strong>Create new policy from templates</strong>. Create <strong>Require multifactor authentication for all users</strong> and <strong>Block legacy authentication</strong>. Edit both to exclude <em>EmergencyAccess</em>. Leave them in <strong>Report-only</strong>.</li>
+        <li>Go to <strong>Named locations</strong> and create a countries location called <em>UK</em>, determined by IP address, with United Kingdom.</li>
+        <li>In a private browser window, sign in to <code>office.com</code> as <em>ca.test</em>. Then open <strong>Monitoring &amp; health → Sign-in logs</strong>, find the sign-in, and read the <strong>Conditional Access</strong> and <strong>Report-only</strong> tabs.</li>
+        <li>Run <strong>What If</strong> for <em>ca.test</em>, target resource Office 365 Exchange Online, platform Windows, client app Browser. Then run it for <em>breakglass1</em> and compare.</li>
+        <li>Select the MFA policy and use <strong>Duplicate</strong>. Scope the copy to <em>CA-Pilot</em> only, exclude <em>EmergencyAccess</em>, and set it <strong>On</strong>. Sign in as <em>ca.test</em> again and register Authenticator when asked.</li>
+        <li>Write two sentences: "How I'd find out why a user is blocked, and why I'd never switch a new policy straight on."</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview">Microsoft Learn – What is Conditional Access?</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-conditional-access-policies">Microsoft Learn – Building a Conditional Access policy</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-conditional-access-conditions">Microsoft Learn – Conditions in Conditional Access policy</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-conditional-access-grant">Microsoft Learn – Grant controls in Conditional Access policy</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-assignment-network">Microsoft Learn – Network assignment and named locations</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-conditional-access-report-only">Microsoft Learn – Conditional Access report-only mode</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/managed-policies">Microsoft Learn – Microsoft-managed Conditional Access policies</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-conditional-access-policy-common">Microsoft Learn – Conditional Access templates</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-mfa-strength">Microsoft Learn – Require MFA for all users</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-block-legacy-authentication">Microsoft Learn – Block legacy authentication</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-device-compliance">Microsoft Learn – Require a compliant device</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/what-if-tool">Microsoft Learn – The What If tool</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/troubleshoot-conditional-access">Microsoft Learn – Troubleshoot sign-in problems with Conditional Access</a></li>
+        <li><a href="https://learn.microsoft.com/en-au/entra/identity/monitoring-health/concept-sign-in-log-activity-details">Microsoft Learn – Sign-in log activity details</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/fundamentals/security-defaults">Microsoft Learn – Security defaults in Microsoft Entra ID</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access">Microsoft Learn – Manage emergency access accounts</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-08-mfa-sspr.html">← Day 8: MFA methods and SSPR</a>
+      <a href="day-10-joiners-movers-leavers.html">Day 10: Joiners, movers and leavers →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
