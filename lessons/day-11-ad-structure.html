@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 11: Active Directory structure: domains, OUs and objects · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-11-ad-structure">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 3 · Day 11</p>
+      <h1>Active Directory structure: domains, OUs and objects</h1>
+      <div class="meta"><span class="badge">22 min read</span><span class="badge">Active Directory</span><span class="badge">Windows Server 2025</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>Active Directory (AD)</strong> is a tidy filing system for a company's users, computers and groups. The top is the <strong>forest</strong>. A forest holds one or more <strong>domains</strong>, such as <code>corp.contoso.co.uk</code>. Each domain runs on <strong>domain controllers (DCs)</strong>, servers that hold a copy of the directory and check passwords.</p>
+      <p>Inside a domain you sort things into <strong>organisational units (OUs)</strong>, like folders. OUs matter because you can <strong>link Group Policy</strong> to them and <strong>delegate</strong> jobs (like password resets) on them. The built-in <em>Users</em> and <em>Computers</em> folders are <strong>containers</strong>, not OUs, and can't do either.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: from forest down to one user</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="Active Directory structure from the top down: a forest is the security boundary, it holds trees and domains, each domain runs on domain controllers, inside a domain objects are sorted into OUs, OUs hold users, computers and groups, and Group Policy and delegation are applied to OUs">
+<defs><marker id="a11" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Forest</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">The security boundary. One</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">schema, shared by every domain.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a11)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Trees and domains</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Most firms: one domain, such</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">as corp.contoso.co.uk</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a11)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Domain controllers</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Each holds a copy of the domain.</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">They replicate changes.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a11)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">OUs (folders you create)</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">For example Leeds → Users,</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">Leeds → Laptops, Leeds → Groups.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a11)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Objects</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Users, computers, groups,</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">contacts, printers, accounts.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a11)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Policy and rights on OUs</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Link GPOs and delegate tasks</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">to an OU, not to a container.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>Active Directory Users and Computers (ADUC)</strong>, <code>dsa.msc</code>. The classic console. Most 1st line AD work happens here.</li>
+        <li><strong>Active Directory Administrative Center (ADAC)</strong>, <code>dsac.exe</code>. The newer console. It adds the AD Recycle Bin, fine-grained password policies and a PowerShell History Viewer that shows the command behind each click.</li>
+        <li><strong>Active Directory Domains and Trusts</strong> (<code>domain.msc</code>) and <strong>Active Directory Sites and Services</strong> (<code>dssite.msc</code>). 2nd and 3rd line tools for trusts, UPN suffixes, sites and replication.</li>
+        <li><strong>PowerShell</strong>: the <code>ActiveDirectory</code> module, for example <code>Get-ADDomain</code> and <code>Get-ADOrganizationalUnit</code>. Day 24 goes deeper.</li>
+      </ul>
+      <p>On a server they're under <strong>Server Manager → Tools</strong>. On a Windows 11 Pro or Enterprise PC, install the free <strong>Remote Server Administration Tools (RSAT)</strong>: <strong>Settings → System → Optional features → View features</strong>, then search for <em>Active Directory Domain Services and Lightweight Directory Services Tools</em>. Work from your PC, not by remoting onto a DC.</p>
+      <h3>Who can do what (built-in groups)</h3>
+      <table>
+        <tr><th>Group</th><th>What it can do</th></tr>
+        <tr><td>Enterprise Admins</td><td>Everything, in every domain of the forest. Should be empty day to day.</td></tr>
+        <tr><td>Domain Admins</td><td>Everything in one domain, including DCs. Not for helpdesk accounts.</td></tr>
+        <tr><td>Account Operators</td><td>Create, change and delete most user accounts. Old-fashioned and powerful (it can even log on to DCs); many firms leave it empty and use delegation instead.</td></tr>
+        <tr><td>A delegated helpdesk group</td><td>Only what was delegated on certain OUs, such as "reset passwords". This is the modern way.</td></tr>
+      </table>
+      <p class="small">Use the smallest rights that do the job. If your helpdesk account can log on to a DC, ask why.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. Forests, trees and domains</h2>
+      <ul>
+        <li><strong>Forest.</strong> The whole AD installation. Microsoft calls it the <strong>security boundary</strong>. Every domain in it shares one <strong>schema</strong> (the list of object types and attributes) and one <strong>configuration</strong>, and they all trust each other automatically (two-way, transitive trusts).</li>
+        <li><strong>Domain.</strong> A unit of administration and replication. It has its own users, computers, groups, password policy and Domain Admins. Its name is a DNS name, such as <code>corp.contoso.co.uk</code>, plus a short <strong>NetBIOS name</strong>, such as <code>CORP</code>. That's why you see <code>CORP\sam.patel</code>.</li>
+        <li><strong>Tree.</strong> Domains that share a DNS name. <code>corp.contoso.co.uk</code> with a child <code>leeds.corp.contoso.co.uk</code> is one tree. A second tree in the same forest might be <code>fabrikam.com</code>.</li>
+        <li><strong>Trust.</strong> Lets users from one domain use resources in another. Inside a forest these are automatic. Trusts to other forests are set up by hand (3rd line).</li>
+      </ul>
+      <p>Most small and medium firms have <strong>one forest with one domain</strong>. That's the simplest and the most common. Several domains usually mean history: a merger, or an old design.</p>
+      <h3>Functional levels</h3>
+      <p>The <strong>domain and forest functional level</strong> decides which AD features can be used. It can only be as high as the <strong>oldest DC</strong> allows. <strong>Windows Server 2025</strong> adds a new functional level, which unlocks an optional bigger (32k page) database. New forests must be at least Windows Server 2016 level. As 1st line you just need to know where to look: <strong>Active Directory Domains and Trusts</strong> → right-click the domain → <strong>Properties</strong>, or <code>Get-ADDomain</code> and <code>Get-ADForest</code>.</p>
+      <h3>Choosing a domain name</h3>
+      <p>Good practice is a subdomain of a domain the company really owns, such as <code>corp.contoso.co.uk</code> or <code>ad.contoso.co.uk</code>. You'll still meet old domains ending in <code>.local</code>. They work, but you can't buy public certificates for them, and they need extra steps for Microsoft 365 sign-in (a UPN suffix, as on Day 6). Renaming a domain is hard, so it's chosen once.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Domain controllers, the global catalog and FSMO roles</h2>
+      <p>A <strong>domain controller</strong> runs the <strong>Active Directory Domain Services (AD DS)</strong> role. It stores the directory in a database (<code>NTDS.dit</code>) and shares the <strong>SYSVOL</strong> folder, which holds Group Policy files and logon scripts. Every domain should have <strong>at least two DCs</strong>, so one can fail or be patched.</p>
+      <ul>
+        <li><strong>Multi-master.</strong> You can make most changes on any DC. Replication copies them to the others, usually within seconds in one site and on a schedule between sites. This is why a change sometimes "isn't there yet" in a branch office.</li>
+        <li><strong>Global catalog (GC).</strong> A DC that also keeps a partial copy of every object in the forest. Needed for logons in multi-domain forests and for universal group membership. In most firms every DC is a GC.</li>
+        <li><strong>Sites.</strong> In <strong>Sites and Services</strong>, sites map IP subnets to locations, so a PC in Leeds uses the Leeds DC. A missing subnet can make PCs log on slowly over the WAN.</li>
+        <li><strong>DNS.</strong> DCs usually run DNS too. PCs find DCs through DNS records. Day 13 covers this in detail.</li>
+        <li><strong>Read-only DC (RODC).</strong> A DC with a read-only copy, for branch offices with poor physical security.</li>
+      </ul>
+      <h3>FSMO roles (in brief)</h3>
+      <p>A few jobs are too risky to do on every DC at once. One DC holds each of these <strong>Flexible Single Master Operation (FSMO)</strong> roles:</p>
+      <table>
+        <tr><th>Role</th><th>Scope</th><th>What it does</th></tr>
+        <tr><td>Schema master</td><td>Forest</td><td>The only DC that can change the schema (for example when Exchange is installed).</td></tr>
+        <tr><td>Domain naming master</td><td>Forest</td><td>Adds and removes domains in the forest.</td></tr>
+        <tr><td>RID master</td><td>Domain</td><td>Hands out blocks of IDs so every DC can create users, groups and computers with unique SIDs.</td></tr>
+        <tr><td>PDC emulator</td><td>Domain</td><td>Gets password changes first, handles <strong>account lockouts</strong>, and in the root domain is the forest's <strong>time source</strong>. The busiest role.</td></tr>
+        <tr><td>Infrastructure master</td><td>Domain</td><td>Keeps references to objects in other domains up to date.</td></tr>
+      </table>
+      <p>To see who holds them, run <code>netdom query fsmo</code> on a server or a PC with RSAT. Why 1st line cares: the <strong>PDC emulator</strong> is where you search for lockout events (Day 12), and time problems on the PDC break Kerberos logons. Moving roles is a 3rd line change.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. OUs vs containers</h2>
+      <p>When you open ADUC, you'll see two kinds of folder. They look almost the same but behave differently.</p>
+      <table>
+        <tr><th></th><th>Container (CN=)</th><th>OU (OU=)</th></tr>
+        <tr><td>Icon</td><td>Plain folder</td><td>Folder with a small "book" on it</td></tr>
+        <tr><td>Examples</td><td>Users, Computers, Builtin, Managed Service Accounts</td><td>Domain Controllers (built-in), plus every OU you create</td></tr>
+        <tr><td>Link a GPO?</td><td>No</td><td>Yes</td></tr>
+        <tr><td>Create your own?</td><td>No, not in ADUC</td><td>Yes</td></tr>
+        <tr><td>Nest inside?</td><td>No new ones</td><td>Yes, OUs inside OUs</td></tr>
+      </table>
+      <p>New computers joined to the domain land in <strong>Computers</strong> by default, and some tools put new users in <strong>Users</strong>. Because these are containers, <strong>no GPO except domain-level ones reaches them</strong>. Many firms change the default with <code>redircmp</code> and <code>redirusr</code> (Domain Admin task) so new objects land in an OU instead.</p>
+      <h3>A typical OU design</h3>
+      <p>Design OUs for <strong>Group Policy</strong> and <strong>delegation</strong>, not to copy the org chart. A common pattern:</p>
+      <ul>
+        <li><code>Contoso</code> (top OU, so your objects are separate from the built-in ones)
+          <ul>
+            <li><code>Leeds</code> → <code>Users</code>, <code>Laptops</code>, <code>Desktops</code>, <code>Groups</code></li>
+            <li><code>London</code> → the same sub-OUs</li>
+            <li><code>Servers</code>, <code>Service Accounts</code>, <code>Admin Accounts</code></li>
+            <li><code>Disabled</code> (leavers waiting for deletion)</li>
+          </ul>
+        </li>
+      </ul>
+      <p>Keep <strong>users and computers in separate OUs</strong>. Most GPO settings are either user or computer settings, so this keeps policy simple (Day 14).</p>
+      <h3>Create an OU in ADUC</h3>
+      <ol class="steps">
+        <li>Open <strong>Active Directory Users and Computers</strong>.</li>
+        <li>Right-click the domain (or a parent OU) → <strong>New → Organizational Unit</strong>.</li>
+        <li>Type a name. Leave <strong>Protect container from accidental deletion</strong> ticked. It's on by default.</li>
+        <li>Select <strong>OK</strong>.</li>
+      </ol>
+      <p class="small">To delete or move a protected OU, first turn on <strong>View → Advanced Features</strong>, open the OU's <strong>Properties → Object</strong> tab and untick the protection. That extra step is deliberate. Deleting an OU deletes everything inside it.</p>
+      <h3>Move objects between OUs</h3>
+      <p>Drag and drop works, but is easy to do by accident. Safer: right-click the object → <strong>Move…</strong> → pick the OU → <strong>OK</strong>. Moving a PC or user into a new OU changes which GPOs it gets at the next refresh.</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Object types and how they're named</h2>
+      <table>
+        <tr><th>Object</th><th>What it is</th></tr>
+        <tr><td><strong>User</strong></td><td>A person (or a service) who signs in. Has a password, a SID and a logon name.</td></tr>
+        <tr><td><strong>Computer</strong></td><td>A domain-joined PC or server. It has its own account and password, which it changes itself (Day 13).</td></tr>
+        <tr><td><strong>Group</strong></td><td>A list of users, computers or other groups. Used for permissions (security groups) or email (distribution groups). Day 12 covers scopes.</td></tr>
+        <tr><td><strong>Contact</strong></td><td>An external person with an email address. Can't sign in. Shows in the address book.</td></tr>
+        <tr><td><strong>Organisational unit</strong></td><td>A folder for other objects. Holds GPO links and delegation.</td></tr>
+        <tr><td><strong>Shared folder / printer</strong></td><td>A published pointer to a share or printer, so users can search for it.</td></tr>
+        <tr><td><strong>Managed service account</strong></td><td>A service account whose password Windows changes automatically (gMSA). Windows Server 2025 adds <strong>delegated MSAs (dMSA)</strong> to replace old service accounts.</td></tr>
+        <tr><td><strong>inetOrgPerson</strong></td><td>A user type for compatibility with other directories. Rare in practice.</td></tr>
+      </table>
+      <h3>Names you'll see for one user</h3>
+      <ul>
+        <li><strong>Display name:</strong> Sam Patel</li>
+        <li><strong>sAMAccountName</strong> (pre-Windows 2000 name): <code>sam.patel</code>, used as <code>CORP\sam.patel</code></li>
+        <li><strong>UPN</strong> (user logon name): <code>sam.patel@contoso.co.uk</code></li>
+        <li><strong>Distinguished name (DN):</strong> <code>CN=Sam Patel,OU=Users,<wbr/>OU=Leeds,OU=Contoso,<wbr/>DC=corp,DC=contoso,<wbr/>DC=co,DC=uk</code></li>
+        <li><strong>SID:</strong> a unique security ID. Never reused, even if you recreate the same name.</li>
+      </ul>
+      <p>The DN is the object's full path, read from the object up to the domain. You'll need it for scripts, <code>Add-Computer -OUPath</code> and some apps. The easy way to copy it: turn on <strong>View → Advanced Features</strong>, open the object → <strong>Attribute Editor</strong> tab → <strong>distinguishedName</strong> → <strong>View</strong>.</p>
+      <p class="small">Why the SID matters: if someone deletes a user and recreates them with the same name, it's a new SID. Their old permissions, group memberships and home folder rights are gone. That's why you restore (from the AD Recycle Bin, Day 12) rather than recreate.</p>
+    </section>
+
+    <section class="card">
+      <h2>5. Delegation: letting the helpdesk do just enough</h2>
+      <p>Instead of making helpdesk staff Domain Admins, you <strong>delegate</strong> specific tasks on specific OUs to a group, such as <em>GG-Helpdesk-L1</em>. The rights flow down to everything inside that OU.</p>
+      <h3>Delegate password resets on an OU</h3>
+      <ol class="steps">
+        <li>Sign in as a Domain Admin (or someone already allowed to delegate). Open <strong>ADUC</strong>.</li>
+        <li>Select the OU, such as <em>Contoso → Leeds → Users</em>. On the <strong>Action</strong> menu (or right-click), choose <strong>Delegate Control…</strong>.</li>
+        <li><strong>Next</strong>. On <strong>Users or Groups</strong>, <strong>Add</strong> the helpdesk group (never single people). <strong>Next</strong>.</li>
+        <li>On <strong>Tasks to Delegate</strong>, tick <strong>Reset user passwords and force password change at next logon</strong>. <strong>Next</strong>.</li>
+        <li>Check the summary and select <strong>Finish</strong>.</li>
+      </ol>
+      <p>Other common tasks in the wizard include <em>Create, delete, and manage user accounts</em>, <em>Modify the membership of a group</em>, <em>Join a computer to a domain</em> and <em>Manage Group Policy links</em>. You can also build a custom task for a single attribute.</p>
+      <ul>
+        <li><strong>Unlocking</strong> is a separate right (write access to the user's <code>lockoutTime</code> attribute). If the helpdesk can reset passwords but not unlock, that's usually a missing custom delegation. Ask 2nd line.</li>
+        <li>The wizard only <strong>adds</strong> permissions. To review or remove them: <strong>View → Advanced Features</strong>, then OU → <strong>Properties → Security → Advanced</strong>.</li>
+        <li>Delegation doesn't work on accounts in protected groups (Domain Admins and similar). Their permissions are reset automatically. That's by design: the helpdesk shouldn't reset an admin's password.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "The new laptop isn't getting the Wi-Fi and BitLocker settings"</h3>
+      <p><strong>Symptom:</strong> A laptop was joined to the domain yesterday. Other Leeds laptops get the company Wi-Fi profile; this one doesn't.<br>
+      <strong>Cause:</strong> It's sitting in the default <strong>Computers</strong> container. That's a container, not an OU, so the GPOs linked to <em>Leeds → Laptops</em> don't reach it.<br>
+      <strong>Fix:</strong> In ADUC, right-click the computer → <strong>Move…</strong> → <em>Contoso → Leeds → Laptops</em>. On the laptop, run <code>gpupdate /force</code> and restart. Note in the ticket that the build process should join straight to the right OU (Day 13 shows how).</p>
+      <h3>Ticket 2: "I can't find the user in ADUC"</h3>
+      <p><strong>Symptom:</strong> A colleague says Priya's account doesn't exist. She can still sign in.<br>
+      <strong>Cause:</strong> They were browsing one OU. Priya's account is in another OU, or in a different domain of the forest.<br>
+      <strong>Fix:</strong> In ADUC, right-click the domain → <strong>Find…</strong>, type her name, <strong>Find Now</strong>. To see where she lives, turn on <strong>View → Advanced Features</strong> and open her <strong>Object</strong> tab, which shows the full path. In ADAC, use <strong>Global Search</strong>. If the forest has several domains, change <strong>In:</strong> to <em>Entire Directory</em>.</p>
+      <h3>Ticket 3: "Delete is greyed out / access denied when removing an old OU"</h3>
+      <p><strong>Symptom:</strong> A tidy-up job. The OU <em>Old-Contractors</em> won't delete: "You do not have sufficient privileges…or this object is protected from accidental deletion".<br>
+      <strong>Cause:</strong> <strong>Protect from accidental deletion</strong> is on, as it is by default for new OUs.<br>
+      <strong>Fix:</strong> Stop and check first: is it really empty, and is this approved? Then <strong>View → Advanced Features</strong> → OU <strong>Properties → Object</strong> → untick protection → delete. If anything inside is still in use, move it out first. Log the change.</p>
+      <h3>Ticket 4: "Change made in head office isn't showing at the Bristol site"</h3>
+      <p><strong>Symptom:</strong> You added a user to a group on the London DC. Ten minutes later, the Bristol DC doesn't show it.<br>
+      <strong>Cause:</strong> Replication between sites runs on a schedule (every 180 minutes by default, often set shorter), not instantly.<br>
+      <strong>Fix:</strong> Wait for replication, or make the change on the DC in the user's site next time. In ADUC, right-click the domain → <strong>Change Domain Controller…</strong> to pick one. If changes never arrive, escalate as a possible replication fault (2nd line uses <code>repadmin /replsummary</code>).</p>
+      <h3>Ticket 5: "The helpdesk can reset passwords but can't unlock accounts"</h3>
+      <p><strong>Symptom:</strong> A new 1st line analyst can reset passwords in the Leeds OU. The <strong>Unlock account</strong> box is greyed out.<br>
+      <strong>Cause:</strong> The delegation only gave <em>Reset user passwords</em>. Unlocking needs write access to <code>lockoutTime</code>.<br>
+      <strong>Fix:</strong> Raise it with 2nd line. They add a custom delegation to the helpdesk group on that OU. Meanwhile, a colleague with the right can unlock the user.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Thinking Users and Computers are OUs.</strong> They're containers. No OU-level GPO reaches them.</li>
+        <li><strong>Building OUs like the org chart.</strong> Design for policy and delegation. Fewer, flatter OUs are easier to support.</li>
+        <li><strong>Mixing users and computers in one OU.</strong> It makes GPO filtering harder.</li>
+        <li><strong>Turning off deletion protection and forgetting to turn it back on.</strong> One wrong click deletes the OU and everything in it.</li>
+        <li><strong>Recreating a deleted user with the same name.</strong> It gets a new SID, so old permissions don't come back. Restore instead.</li>
+        <li><strong>Giving the helpdesk Domain Admin "just for now".</strong> Delegate on the right OUs instead.</li>
+        <li><strong>Delegating to a person, not a group.</strong> When they leave, you're editing permissions on every OU.</li>
+        <li><strong>Tip:</strong> turn on <strong>View → Advanced Features</strong> in ADUC. You get the <strong>Attribute Editor</strong>, <strong>Object</strong> and <strong>Security</strong> tabs.</li>
+        <li><strong>Tip:</strong> the title bar of ADUC shows which DC you're connected to. If something looks out of date, check that first.</li>
+        <li><strong>Tip:</strong> <code>netdom query fsmo</code> tells you which DC is the PDC emulator. Write it down. You'll need it for lockouts.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>AD DS</dt><dd>Active Directory Domain Services, the server role that makes a server a domain controller.</dd>
+        <dt>Forest</dt><dd>The whole AD installation and its security boundary. One schema, automatic trusts between its domains.</dd>
+        <dt>Tree</dt><dd>Domains in a forest that share a DNS name, such as a parent and its child domain.</dd>
+        <dt>Domain</dt><dd>A unit of administration and replication, named with a DNS name like <code>corp.contoso.co.uk</code>.</dd>
+        <dt>Domain controller (DC)</dt><dd>A server holding a writable copy of the domain. Checks passwords and serves Group Policy.</dd>
+        <dt>Global catalog</dt><dd>A DC that also holds a partial copy of every object in the forest.</dd>
+        <dt>FSMO roles</dt><dd>Five special jobs held by one DC each: schema master, domain naming master, RID master, PDC emulator, infrastructure master.</dd>
+        <dt>PDC emulator</dt><dd>The FSMO role that processes lockouts and urgent password changes, and is the time source.</dd>
+        <dt>Organisational unit (OU)</dt><dd>A folder you create in a domain. You can link GPOs to it and delegate rights on it.</dd>
+        <dt>Container</dt><dd>A built-in folder, such as Users or Computers. No GPO links, can't create your own.</dd>
+        <dt>Distinguished name (DN)</dt><dd>An object's full path, such as <code>CN=Sam Patel,OU=Users,DC=corp,…</code></dd>
+        <dt>SID</dt><dd>Security identifier. Unique and never reused, even if the name is.</dd>
+        <dt>Delegation</dt><dd>Giving a group specific rights on an OU, without making them admins.</dd>
+        <dt>Functional level</dt><dd>A domain or forest setting that decides which AD features can be used.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I've used Active Directory Users and Computers for years in support, for new starters, password resets and moving PCs. I've been refreshing how it hangs together in a Windows Server 2025 lab: forest, domains, DCs, and why OUs matter. The big lesson is that GPOs and delegation work on OUs, not the default Users and Computers containers. So a machine left in Computers won't get its policies. And I'd always prefer delegating the helpdesk on an OU over handing out Domain Admin."</blockquote>
+      <p class="small">Only mention the lab once you've built it in this week's hands-on tasks.</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"What's the difference between an OU and a container?"</h3>
+      <p>Both hold objects, but only an OU can have Group Policy linked to it and be used for delegation. The built-in Users and Computers folders are containers, so OU-level policies don't apply to anything in them. That's why new PCs should be moved, or joined straight into, the right OU.</p>
+      <h3>"What are FSMO roles? Which one matters most for the service desk?"</h3>
+      <p>They're five jobs that only one DC can do at a time: schema master and domain naming master for the forest, and RID master, PDC emulator and infrastructure master for each domain. For support, the PDC emulator matters most. It processes account lockouts and urgent password changes, and it's the time source. So it's where I'd look for lockout events.</p>
+      <h3>"How would you let the helpdesk reset passwords without making them Domain Admins?"</h3>
+      <p>Create a helpdesk security group. Then on the user OUs, run the Delegation of Control Wizard and give that group "Reset user passwords and force password change at next logon". If they also need to unlock accounts, add a custom permission for the lockout attribute. That way they only get what they need, only where they need it.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. A new PC is in the default Computers folder and isn't getting a GPO linked to the Laptops OU. Why?</p>
+        <button class="opt">The GPO needs 24 hours to apply</button><button class="opt" data-right>Computers is a container, so OU-linked GPOs don't reach it</button><button class="opt">The PC needs a Domain Admin to sign in first</button>
+        <div class="why">Built-in containers like Users and Computers can't have GPOs linked. Move the PC into the right OU and refresh policy.</div>
+      </div>
+      <div class="q">
+        <p>2. Which FSMO role processes account lockouts?</p>
+        <button class="opt">Schema master</button><button class="opt">RID master</button><button class="opt" data-right>PDC emulator</button>
+        <div class="why">The PDC emulator gets urgent password changes and processes lockouts. It's where you search for lockout events.</div>
+      </div>
+      <div class="q">
+        <p>3. What is Microsoft's security boundary in Active Directory?</p>
+        <button class="opt" data-right>The forest</button><button class="opt">The OU</button><button class="opt">The domain controller</button>
+        <div class="why">Domains in a forest trust each other automatically and share one schema. The forest is the security boundary.</div>
+      </div>
+      <div class="q">
+        <p>4. A user was deleted and recreated with the same name. Why can't they open their old folders?</p>
+        <button class="opt">The password is different</button><button class="opt" data-right>The new account has a new SID</button><button class="opt">The OU was renamed</button>
+        <div class="why">Permissions are tied to the SID, not the name. A recreated account gets a new SID. Restore deleted accounts instead.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <ol class="steps">
+        <li>Download the free <strong>Windows Server 2025 evaluation</strong> ISO from the Microsoft Evaluation Center. Create a VirtualBox VM (2 CPUs, 4 GB RAM, 60 GB disk) and install <strong>Windows Server 2025 Standard (Desktop Experience)</strong>.</li>
+        <li>Rename the server (for example <em>DC01</em>), give it a <strong>static IP</strong>, and set its DNS server to its own IP. Restart.</li>
+        <li>In <strong>Server Manager → Manage → Add Roles and Features</strong>, add <strong>Active Directory Domain Services</strong>. Then select the flag → <strong>Promote this server to a domain controller</strong> → <strong>Add a new forest</strong>, root domain name <code>corp.contoso.com</code> (a lab name; don't use one you don't own on the internet). Accept the DNS server option. Restart.</li>
+        <li>Open <strong>ADUC</strong> and turn on <strong>View → Advanced Features</strong>. Spot the containers (plain icons) and the <strong>Domain Controllers</strong> OU.</li>
+        <li>Create an OU structure: <em>Contoso → Leeds → Users</em>, <em>Laptops</em>, <em>Groups</em>, plus <em>Contoso → Disabled</em>.</li>
+        <li>Create two test users in <em>Leeds → Users</em>. Open one and find its <strong>distinguishedName</strong> in the <strong>Attribute Editor</strong>.</li>
+        <li>Try to delete the <em>Disabled</em> OU. Note the error, then find the protection setting on the <strong>Object</strong> tab. Leave it on.</li>
+        <li>Open PowerShell and run <code>netdom query fsmo</code>, <code>Get-ADDomain</code> and <code>Get-ADForest</code>. Note the functional levels and which DC holds each role.</li>
+        <li>Create a group <em>GG-Helpdesk</em> and use <strong>Delegate Control…</strong> on <em>Leeds → Users</em> to give it password resets. Then look at the OU's <strong>Security → Advanced</strong> tab to see what was added.</li>
+        <li>Take a VirtualBox snapshot called <em>Day 11 done</em>. You'll build on this lab on Days 12 to 15.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/appendix-a--reviewing-key-ad-ds-terms">Microsoft Learn – Reviewing key AD DS terms (forest, domain, functional level)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-fsmo-roles">Microsoft Learn – Flexible Single Master Operations roles</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/find-servers-holding-fsmo-role">Microsoft Learn – Find servers that hold FSMO roles</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025">Microsoft Learn – What's new in Windows Server 2025</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/redirect-users-computers-containers">Microsoft Learn – Redirect the Users and Computers containers</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/delegating-administration-of-default-containers-and-ous">Microsoft Learn – Delegating administration of default containers and OUs</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegation-control-wizard">Microsoft Learn – Delegation of Control in AD DS</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups">Microsoft Learn – Active Directory security groups (default groups)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/install-remote-server-administration-tools">Microsoft Learn – Install Remote Server Administration Tools</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/introduction-to-active-directory-administrative-center-enhancements--level-100-">Microsoft Learn – Active Directory Administrative Center</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-10-joiners-movers-leavers.html">← Day 10: Joiners, movers and leavers</a>
+      <a href="day-12-aduc-tasks.html">Day 12: Everyday AD tasks →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

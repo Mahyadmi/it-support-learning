@@ -20,7 +20,7 @@
     { "day": 8,  "week": 2, "slug": "day-08-mfa-sspr", "title": "MFA methods and self-service password reset", "published": true },
     { "day": 9,  "week": 2, "slug": "day-09-conditional-access", "title": "Conditional Access basics", "published": true },
     { "day": 10, "week": 2, "slug": "day-10-joiners-movers-leavers", "title": "Joiners, movers and leavers", "published": true },
-    { "day": 11, "week": 3, "slug": "day-11-ad-structure", "title": "Active Directory structure: domains, OUs and objects", "published": false },
+    { "day": 11, "week": 3, "slug": "day-11-ad-structure", "title": "Active Directory structure: domains, OUs and objects", "published": true },
     { "day": 12, "week": 3, "slug": "day-12-aduc-tasks", "title": "Everyday AD tasks: reset, unlock, groups", "published": false },
     { "day": 13, "week": 3, "slug": "day-13-domain-join-dns", "title": "Joining a PC to the domain, and why DNS matters", "published": false },
     { "day": 14, "week": 3, "slug": "day-14-group-policy", "title": "Group Policy basics", "published": false },
