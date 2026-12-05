@@ -30,7 +30,7 @@
     { "day": 18, "week": 4, "slug": "day-18-app-deployment", "title": "Deploying apps with Intune", "published": true },
     { "day": 19, "week": 4, "slug": "day-19-autopilot", "title": "Windows Autopilot: new laptops without imaging", "published": true },
     { "day": 20, "week": 4, "slug": "day-20-wipe-bitlocker-defender", "title": "Remote wipe, BitLocker and Defender", "published": true },
-    { "day": 21, "week": 5, "slug": "day-21-itil-basics", "title": "ITIL: incident, request, problem, change", "published": false },
+    { "day": 21, "week": 5, "slug": "day-21-itil-basics", "title": "ITIL: incident, request, problem, change", "published": true },
     { "day": 22, "week": 5, "slug": "day-22-priority-sla-tickets", "title": "Priorities, SLAs and good ticket notes", "published": false },
     { "day": 23, "week": 5, "slug": "day-23-powershell-basics", "title": "PowerShell basics for support", "published": false },
     { "day": 24, "week": 5, "slug": "day-24-powershell-ad", "title": "PowerShell for Active Directory", "published": false },
