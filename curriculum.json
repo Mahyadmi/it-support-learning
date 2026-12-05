@@ -23,7 +23,7 @@
     { "day": 11, "week": 3, "slug": "day-11-ad-structure", "title": "Active Directory structure: domains, OUs and objects", "published": true },
     { "day": 12, "week": 3, "slug": "day-12-aduc-tasks", "title": "Everyday AD tasks: reset, unlock, groups", "published": true },
     { "day": 13, "week": 3, "slug": "day-13-domain-join-dns", "title": "Joining a PC to the domain, and why DNS matters", "published": true },
-    { "day": 14, "week": 3, "slug": "day-14-group-policy", "title": "Group Policy basics", "published": false },
+    { "day": 14, "week": 3, "slug": "day-14-group-policy", "title": "Group Policy basics", "published": true },
     { "day": 15, "week": 3, "slug": "day-15-gpo-troubleshooting", "title": "Troubleshooting Group Policy: gpupdate and gpresult", "published": false },
     { "day": 16, "week": 4, "slug": "day-16-intune-overview", "title": "Intune overview and device enrolment", "published": false },
     { "day": 17, "week": 4, "slug": "day-17-compliance-config", "title": "Compliance and configuration profiles", "published": false },
