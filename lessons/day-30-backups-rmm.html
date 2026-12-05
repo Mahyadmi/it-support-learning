@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 30: Backups, restores and RMM tools · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-30-backups-rmm">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 6 · Day 30</p>
+      <h1>Backups, restores and RMM tools</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Backup + recovery</span><span class="badge">RMM security</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A <strong>backup</strong> is only worth something if you can <strong>restore</strong> from it. Keep several copies in different places, and keep at least one <strong>offline</strong> or <strong>unchangeable</strong>, so ransomware can't reach them all. Agree how much data the business can lose (<strong>RPO</strong>) and how fast it must be back (<strong>RTO</strong>). Then <strong>test restores</strong>.</p>
+      <p>Microsoft 365 gives you recycle bins, version history and <strong>Restore your OneDrive</strong>, but your data is still <em>your</em> responsibility. A restore ticket needs care: check who's asking, what exactly, from when, and where it should go. <strong>RMM tools</strong> let IT monitor, patch and remotely control every device, which makes them a prize for attackers. Protect them with MFA and tight access.</p>
+      <p>This is the last lesson. <strong>You've finished the six-week course.</strong> The hands-on task ends with a short review plan.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: a restore request, start to finish</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="A restore request from start to finish: the request comes in, you verify the requester is allowed the data, agree the scope and the version, pick the right restore tool, restore to a safe place so nothing newer is overwritten, then the user confirms and you record what was restored">
+<defs><marker id="a30" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">The request comes in</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Which file, folder or mailbox,</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">and who is asking for it?</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a30)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Verify the requester</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Owner, or approved by one?</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">Check before you restore data.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a30)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Agree scope and version</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">What exactly, and the last good</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">copy from before the problem.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a30)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Pick the right tool</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Recycle bin, version history,</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">Restore OneDrive, then backup.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a30)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Restore to a safe place</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">A copy or new location first,</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">so newer work isn't overwritten.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a30)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Confirm and record</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">User checks it opens. Note what,</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">from when, where, and who OK'd it.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>OneDrive and SharePoint in the browser.</strong> <strong>Recycle bin</strong>, <strong>Version history</strong> and <strong>Settings → Restore OneDrive</strong>. Users can do most of this themselves.</li>
+        <li><strong>SharePoint admin centre.</strong> Deleted sites can be restored for 93 days (SharePoint or Global admin).</li>
+        <li><strong>Outlook / Outlook on the web.</strong> <strong>Recover Deleted Items</strong>. Exchange Online PowerShell for retention settings (Day 25).</li>
+        <li><strong>Microsoft 365 admin centre → Settings.</strong> Where <strong>Microsoft 365 Backup</strong> is set up, if your company pays for it.</li>
+        <li><strong>On a Windows PC.</strong> <strong>Control Panel → System and Security → File History</strong>, and <strong>Restore previous versions</strong> in File Explorer.</li>
+        <li><strong>Your company's backup product and RMM console.</strong> Every vendor looks different. Learn where restore jobs, alerts and remote sessions live in yours.</li>
+      </ul>
+      <h3>Who usually does what</h3>
+      <table>
+        <tr><th>Task</th><th>Who</th></tr>
+        <tr><td>Recycle bin and version restores, Restore your OneDrive with the user</td><td>1st line (or the user)</td></tr>
+        <tr><td>Second-stage recycle bin, restoring for another person</td><td>1st / 2nd line, with approval</td></tr>
+        <tr><td>Restores from the backup product, deleted sites, whole mailboxes</td><td>2nd line</td></tr>
+        <tr><td>Backup policies, retention, RMM scripts and policies</td><td>2nd / 3rd line, through change control (Day 21)</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>1. Backup basics</h2>
+      <h3>The 3-2-1 rule, plus one offline</h3>
+      <ul>
+        <li><strong>3</strong> copies of your data,</li>
+        <li>on <strong>2</strong> different devices,</li>
+        <li>with <strong>1</strong> copy offsite.</li>
+      </ul>
+      <p>The NCSC adds an important point: 3-2-1 doesn't say any copy must be <strong>offline</strong>. Ransomware has encrypted connected USB drives, network storage and connected cloud backup locations. So the NCSC's advice is to have <strong>at least one backup offline at any time</strong>. For cloud storage, "offline" means the backup system has no valid credentials or connection when it isn't running a backup.</p>
+      <h3>RPO and RTO</h3>
+      <table>
+        <tr><th>Term</th><th>Means</th><th>Example</th></tr>
+        <tr><td><strong>RPO</strong> (recovery point objective)</td><td>The most data the business is willing to lose, measured in time</td><td>RPO 4 hours: back up at least every 4 hours</td></tr>
+        <tr><td><strong>RTO</strong> (recovery time objective)</td><td>The longest the system can be down before it must be back</td><td>RTO 1 day: finance must work again by tomorrow</td></tr>
+      </table>
+      <p class="small">The business sets these, not IT. IT's job is to show what it costs to meet them, then prove it with test restores.</p>
+      <h3>Full, incremental and differential</h3>
+      <table>
+        <tr><th>Type</th><th>What's copied</th><th>Trade-off</th></tr>
+        <tr><td><strong>Full</strong></td><td>Everything</td><td>Simplest to restore, but slowest and biggest. Used for the first backup.</td></tr>
+        <tr><td><strong>Incremental</strong></td><td>Only what changed since the <strong>last backup</strong> of any kind</td><td>Small and fast each time. A restore needs the full plus the chain of increments.</td></tr>
+        <tr><td><strong>Differential</strong></td><td>Everything that changed since the <strong>last full</strong></td><td>Grows each day until the next full. A restore needs the full plus the latest differential.</td></tr>
+      </table>
+      <h3>Ransomware-resistant backups</h3>
+      <p>Attackers now go for the backups first. The NCSC's principles for ransomware-resistant cloud backups say:</p>
+      <ol class="steps">
+        <li><strong>Resist destructive actions.</strong> Backups can't be changed or deleted once made (often called <strong>immutable</strong>), with soft-delete or delayed deletion.</li>
+        <li><strong>You can't be locked out.</strong> An attacker shouldn't be able to remove all your access to the backups.</li>
+        <li><strong>Restore from an earlier version</strong>, even if later ones are corrupted. Keep versions for a set <em>time</em>, not a set <em>number</em>.</li>
+        <li><strong>Protect the encryption keys.</strong> Lose the key, lose the backup.</li>
+        <li><strong>Alert on big changes</strong> or privileged actions, whether they work or not, and act on the alerts.</li>
+      </ol>
+      <p class="small">For small organisations, the NCSC's basics are: back up everything the business needs to run, don't leave the backup drive plugged in, use 2-step verification on online backups, and know how to restore.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Microsoft 365: what Microsoft does, and what you do</h2>
+      <p>Microsoft runs the service. But in Microsoft's <strong>shared responsibility</strong> model, whatever the cloud service, the customer always keeps responsibility for its <strong>data</strong>, <strong>accounts</strong>, <strong>devices</strong> and <strong>access management</strong>. If a user, a script or ransomware deletes or encrypts files, that's your problem to recover from.</p>
+      <h3>Built-in recovery options</h3>
+      <table>
+        <tr><th>Where</th><th>What you get</th><th>How long</th></tr>
+        <tr><td><strong>OneDrive recycle bin</strong> (work or school)</td><td>Deleted files and folders</td><td>93 days, unless the admin changed it</td></tr>
+        <tr><td><strong>SharePoint / Teams files recycle bin</strong></td><td>Site recycle bin, then the <strong>site collection</strong> (second-stage) recycle bin</td><td>93 days in total from deletion</td></tr>
+        <tr><td><strong>Version history</strong> (OneDrive and SharePoint)</td><td>Earlier versions of a file that was changed or overwritten</td><td>Depends on the library's version settings</td></tr>
+        <tr><td><strong>Restore your OneDrive</strong></td><td>The whole OneDrive back to a point in time</td><td>Last 30 days</td></tr>
+        <tr><td><strong>Exchange Recoverable Items</strong></td><td>Permanently deleted mail, via <strong>Recover Deleted Items</strong></td><td>14 days by default, up to 30</td></tr>
+        <tr><td><strong>Deleted SharePoint sites</strong></td><td>Restore in the SharePoint admin centre</td><td>93 days</td></tr>
+      </table>
+      <p class="small">If SharePoint files are gone from both recycle bins, Microsoft keeps backups for <strong>14 days</strong> after deletion. You can ask Microsoft Support for a point-in-time restore of a whole site or subsite in that window, but not for single files. Don't rely on it.</p>
+      <h3>Restore your OneDrive (work or school account)</h3>
+      <ol class="steps">
+        <li>The user signs in to OneDrive in the browser. Guide them on a call; don't ask for their password.</li>
+        <li>Select <strong>Settings → Restore OneDrive</strong>.</li>
+        <li>Choose a date, such as <strong>Yesterday</strong>, or <strong>Custom date and time</strong>.</li>
+        <li>Use the <strong>activity chart</strong> and <strong>activity feed</strong> to find the moment just before the problem.</li>
+        <li>Select <strong>Restore</strong>.</li>
+      </ol>
+      <p class="small">It can be undone: run <strong>Restore your OneDrive</strong> again and pick the earlier restore action. Files created after the restore point go to the recycle bin. Anything already emptied from the recycle bin can't come back.</p>
+      <h3>Restore from the SharePoint recycle bin</h3>
+      <ol class="steps">
+        <li>Open the site. From a Teams channel: <strong>Files</strong> tab → <strong>More</strong> → <strong>Open in SharePoint</strong>.</li>
+        <li>Select <strong>Recycle bin</strong> on the left. If it's not there: <strong>Settings</strong> gear → <strong>Site contents</strong> → <strong>Recycle bin</strong> (top right).</li>
+        <li>Tick the items → <strong>Restore</strong>. They go back to where they were.</li>
+        <li>Not there? A site collection admin can check the <strong>site collection recycle bin</strong> (second stage).</li>
+      </ol>
+      <h3>Restore an earlier version of a file</h3>
+      <p>In OneDrive or SharePoint in the browser, or in File Explorer with OneDrive syncing: right-click the file → <strong>Version history</strong> → <strong>…</strong> next to the version → <strong>Restore</strong>. The current version isn't lost; it moves into the history list.</p>
+      <h3>Microsoft 365 Backup</h3>
+      <p>A paid, <strong>pay-as-you-go</strong> add-on, set up from the <strong>Microsoft 365 admin centre → Settings</strong>. It needs an Azure subscription for billing. What it adds:</p>
+      <ul>
+        <li>Backups of <strong>OneDrive accounts</strong>, <strong>SharePoint sites</strong> and <strong>Exchange mailboxes</strong>, kept for <strong>one year</strong>.</li>
+        <li>Restore points every <strong>10 minutes</strong>: for a year for Exchange; for 14 days for OneDrive and SharePoint, then weekly.</li>
+        <li>Backup retention is controlled only by the Backup tool, not by other retention or deletion policies.</li>
+        <li><strong>Not covered:</strong> Teams chats. Teams channel files are covered only through their SharePoint site.</li>
+      </ul>
+      <p class="small">Many companies use a third-party Microsoft 365 backup product instead. The questions are the same: what's covered, how long it's kept, can it be deleted by an attacker, and has anyone tested a restore?</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Windows: File History and Previous Versions</h2>
+      <p>On a company laptop, files should live in OneDrive or SharePoint. But for home users, small offices and odd local folders, Windows has <strong>File History</strong>. It copies your files to an external drive or network location.</p>
+      <h3>Turn on File History (Windows 11)</h3>
+      <ol class="steps">
+        <li>Plug in an external drive, or have a network location ready.</li>
+        <li><strong>Control Panel → System and Security → Save backup copies of your files with File History</strong>.</li>
+        <li>Select <strong>Turn on</strong>. If the wrong drive is shown, use <strong>Select drive</strong>, pick one, <strong>OK</strong>.</li>
+        <li>To include a folder outside your libraries: right-click it → <strong>Show more options</strong> → <strong>Include in library</strong>.</li>
+      </ol>
+      <h3>Restore a file or folder</h3>
+      <ol class="steps">
+        <li>In <strong>File Explorer</strong>, go to the folder that held the file. Right-click the folder → <strong>Restore previous versions</strong>. (For a top-level folder, right-click the drive.)</li>
+        <li>On the <strong>Previous Versions</strong> tab, choose a version, such as yesterday's.</li>
+        <li>To look first: <strong>Open</strong> → <strong>Open in File History</strong>.</li>
+        <li>To restore safely: expand <strong>Restore</strong> → <strong>Restore to…</strong> and pick a different folder.</li>
+      </ol>
+      <p class="small">Plain <strong>Restore</strong> replaces the current version, and Microsoft says that <strong>can't be undone</strong>. Use <strong>Restore to…</strong> unless you're sure. Also note: File History on a drive that's always plugged in is not an offline backup.</p>
+    </section>
+
+    <section class="card">
+      <h2>4. The restore ticket workflow</h2>
+      <ol class="steps">
+        <li><strong>Verify the requester.</strong> Is it their own data? If it's someone else's (a colleague, a leaver, a shared site), get approval from the data owner or manager, as your process says. Restoring a file to the wrong person is a data breach.</li>
+        <li><strong>Agree the scope.</strong> One file, a folder, a whole OneDrive, a mailbox? Get exact names and paths. "My spreadsheet" is not enough.</li>
+        <li><strong>Agree the version.</strong> When was it last right? When did it go wrong? You want the last good copy <em>before</em> the problem.</li>
+        <li><strong>Agree the location.</strong> Back to the original place, or to a new folder so the user can compare? If newer work exists, never overwrite it without asking.</li>
+        <li><strong>Check it's not something bigger.</strong> Lots of files renamed, unreadable or changed at once? That may be <strong>ransomware</strong>. Stop, disconnect the device if your process says so, and escalate as a security incident. Restoring onto an infected device just gets it encrypted again.</li>
+        <li><strong>Restore with the smallest tool that works.</strong> Recycle bin → version history → Restore your OneDrive → backup product.</li>
+        <li><strong>Confirm with the user</strong> that it opens and is the right version.</li>
+        <li><strong>Record it.</strong> What, from which date, to where, who approved, and the cause if known.</li>
+      </ol>
+      <h3>Test restores</h3>
+      <p>The NCSC says backups should be <strong>regularly tested</strong>, and that you should know <strong>how</strong> to restore and check the backup holds everything important. A simple routine:</p>
+      <ul>
+        <li>Each month, pick a random file, folder or mailbox. Restore it to a <strong>separate location</strong>.</li>
+        <li>Check it opens. Time how long it took. Compare with the RTO.</li>
+        <li>Write it down: date, what, how long, any problems. That record is your proof the backups work.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>5. RMM tools</h2>
+      <p><strong>Remote monitoring and management (RMM)</strong> tools put a small <strong>agent</strong> on every device. The agent reports back to a central console. Managed service providers (MSPs) use them to look after many customers at once; in-house IT teams use them too. Intune does some of the same jobs for Windows (Days 16 to 20).</p>
+      <h3>What they do</h3>
+      <table>
+        <tr><th>Feature</th><th>What it means for support</th></tr>
+        <tr><td><strong>Monitoring and alerts</strong></td><td>Disk nearly full, service stopped, backup failed, device offline. Often raises a ticket automatically.</td></tr>
+        <tr><td><strong>Patching</strong></td><td>Approve and schedule Windows and app updates. Report which devices are missing them.</td></tr>
+        <tr><td><strong>Remote access</strong></td><td>See or control the user's screen, often with a prompt for the user to accept.</td></tr>
+        <tr><td><strong>Scripting</strong></td><td>Run a script on one device or thousands. Powerful, and dangerous if wrong.</td></tr>
+        <tr><td><strong>Inventory and software</strong></td><td>Hardware and software lists, installs and uninstalls.</td></tr>
+      </table>
+      <h3>Why attackers love RMM</h3>
+      <ul>
+        <li>It's <strong>legitimate</strong>, signed software that security tools often don't flag, so attackers use it to get in and stay in.</li>
+        <li>One stolen RMM login can reach <strong>every managed device</strong>. One compromised MSP can reach <strong>many customers</strong>.</li>
+        <li>Scammers phone users pretending to be IT and ask them to install a remote access tool.</li>
+      </ul>
+      <h3>How to protect it</h3>
+      <p>From the NCSC's guidance on choosing an MSP, and the joint advisory on threats to MSPs (NCSC with the US, Australian, Canadian and New Zealand agencies):</p>
+      <ul>
+        <li><strong>MFA</strong> (2-step verification) on every account that can reach customer or company systems, including the MSP's own admin logins.</li>
+        <li><strong>Least privilege.</strong> Only the access each task needs. <strong>Disable accounts</strong> as soon as they're no longer needed, including at the end of a contract.</li>
+        <li><strong>Logs</strong> of remote access, kept and checked. The joint advisory suggests keeping key logs for <strong>at least six months</strong>.</li>
+        <li><strong>Patch quickly</strong>, starting with known exploited vulnerabilities.</li>
+        <li><strong>Offline, tested backups</strong>, so even an RMM compromise isn't the end.</li>
+        <li>US agency guidance on remote access software adds: keep a list of <strong>approved</strong> remote tools, audit devices for any others, and use application control to block the rest.</li>
+      </ul>
+      <h3>Good habits for you</h3>
+      <ul>
+        <li>Use your own named account, never a shared one.</li>
+        <li>Tell the user before you connect, and say when you've finished.</li>
+        <li>Never run a script on many devices without testing it and following change control (Day 21).</li>
+        <li>Treat an unknown remote access tool on a device as a security incident.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "I deleted the Projects folder from our Team by mistake"</h3>
+      <p><strong>Symptom:</strong> A user deleted a folder from the Files tab of a Teams channel two weeks ago. Colleagues now need it.<br>
+      <strong>Cause:</strong> Normal deletion. The folder is in the site recycle bin, inside the 93-day window.<br>
+      <strong>Fix:</strong> Files tab → <strong>More → Open in SharePoint</strong> → <strong>Recycle bin</strong> → tick the folder → <strong>Restore</strong>. Ask a colleague to confirm the contents. If it had been emptied from the site recycle bin, a site collection admin would check the second-stage bin.</p>
+      <h3>Ticket 2: "Every file in my OneDrive has a strange new name and won't open"</h3>
+      <p><strong>Symptom:</strong> Hundreds of files changed in a few minutes. There's a text file asking for payment.<br>
+      <strong>Cause:</strong> Ransomware on the user's laptop, syncing encrypted files up to OneDrive.<br>
+      <strong>Fix:</strong> Don't restore yet. Escalate as a <strong>security incident</strong> straight away and follow your process to isolate the laptop. Once security says the device is dealt with, use <strong>Settings → Restore OneDrive</strong> and the activity feed to pick a time just before the first change. Record the time chosen and check a sample of files with the user.</p>
+      <h3>Ticket 3: "Please restore Dave's emails, he left last month"</h3>
+      <p><strong>Symptom:</strong> A team member asks for a leaver's mailbox items to be restored to them.<br>
+      <strong>Cause:</strong> Not a technical fault. It's a request for someone else's data.<br>
+      <strong>Fix:</strong> Check your leavers process (Day 10) and get approval from the leaver's manager, or whoever owns the data, in writing on the ticket. Agree exactly which folders or dates are needed, and where they should go, such as a shared mailbox. Then pass it to 2nd line to restore. Never forward a leaver's mail just because someone asked.</p>
+      <h3>Ticket 4: "I saved over the budget spreadsheet this morning"</h3>
+      <p><strong>Symptom:</strong> The user overwrote yesterday's figures. The file is on a local drive on a home-office PC, not OneDrive.<br>
+      <strong>Cause:</strong> Accidental overwrite.<br>
+      <strong>Fix:</strong> File History is on. Right-click the folder → <strong>Restore previous versions</strong> → pick last night's version → <strong>Restore to…</strong> a new folder, so today's work isn't lost. The user copies back what they need. Suggest moving the file to OneDrive, where <strong>Version history</strong> makes this a self-service job.</p>
+      <h3>Ticket 5: "IT asked me to install a remote support tool, but it's asking for odd permissions"</h3>
+      <p><strong>Symptom:</strong> A user says "IT" phoned and asked them to download a remote access app. It's not your company's RMM tool.<br>
+      <strong>Cause:</strong> A social engineering call. Attackers abuse real remote access tools because they look legitimate.<br>
+      <strong>Fix:</strong> Tell the user to stop and disconnect from the network if the tool was already installed or used. Escalate as a security incident. Note the phone number, time and tool name. Check the RMM console or inventory for the same tool on other devices. Remind users that IT will only ever use the approved tool.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Calling the recycle bin a backup.</strong> It's in the same service, it empties, and it can be emptied by an attacker.</li>
+        <li><strong>Never testing a restore.</strong> A backup job that says "success" isn't proof. A tested restore is.</li>
+        <li><strong>Leaving the backup drive plugged in.</strong> Ransomware encrypts connected drives too.</li>
+        <li><strong>Restoring without checking who's asking.</strong> Someone else's data needs approval.</li>
+        <li><strong>Overwriting newer work.</strong> Restore to a new location first, then let the user compare.</li>
+        <li><strong>Restoring onto an infected device.</strong> Deal with the infection first.</li>
+        <li><strong>Waiting too long.</strong> Recycle bins and Restore your OneDrive have time limits. Act on restore tickets quickly.</li>
+        <li><strong>Ignoring backup alerts.</strong> A failed backup alert today is a failed restore next month.</li>
+        <li><strong>Shared RMM logins.</strong> Everyone gets a named account with MFA, so every action can be traced.</li>
+        <li><strong>Tip:</strong> in Restore your OneDrive, the activity feed shows when the trouble started. Restore to just before it.</li>
+        <li><strong>Tip:</strong> write the restore point (date and time) in the ticket. If the user later says "it's missing Monday's changes", you know why.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Backup</dt><dd>A separate copy of data that can be used to restore it.</dd>
+        <dt>3-2-1 rule</dt><dd>Three copies, on two devices, one offsite. The NCSC adds: keep one offline.</dd>
+        <dt>Offline backup</dt><dd>A copy that isn't connected, so an incident can't reach it.</dd>
+        <dt>Immutable backup</dt><dd>A backup that can't be changed or deleted once made.</dd>
+        <dt>RPO</dt><dd>Recovery point objective. The most data, in time, the business will accept losing.</dd>
+        <dt>RTO</dt><dd>Recovery time objective. How quickly a system must be back.</dd>
+        <dt>Full backup</dt><dd>A copy of everything.</dd>
+        <dt>Incremental backup</dt><dd>Only what changed since the last backup.</dd>
+        <dt>Differential backup</dt><dd>Everything that changed since the last full backup.</dd>
+        <dt>Shared responsibility</dt><dd>The cloud provider runs the service; the customer stays responsible for its data, accounts, devices and access.</dd>
+        <dt>Second-stage recycle bin</dt><dd>The SharePoint site collection recycle bin. Items land here after being removed from the site recycle bin.</dd>
+        <dt>File History</dt><dd>Windows feature that copies personal files to another drive and lets you restore earlier versions.</dd>
+        <dt>RMM</dt><dd>Remote monitoring and management. An agent on each device and a central console for alerts, patching, remote access and scripts.</dd>
+        <dt>MSP</dt><dd>Managed service provider. A company that runs IT for other organisations.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"Over nearly ten years in IT support I've learned that a restore needs care as well as speed. I'd check who's asking and whether they're allowed the data, agree exactly what and from when, and restore to a separate location first so nothing newer is overwritten. I've been practising the Microsoft 365 side in a trial tenant, including Restore your OneDrive, and I understand that recycle bins aren't a full backup under the shared responsibility model. From my cyber security learning, I know backups need an offline or immutable copy and regular test restores, and that RMM tools need MFA and tight access because attackers target them."</blockquote>
+      <p class="small">Only say "I've been practising … including Restore your OneDrive" once you've done today's hands-on task.</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"What's the difference between RPO and RTO?"</h3>
+      <p>RPO is how much data the business can afford to lose, measured in time, so it drives how often you back up. RTO is how long a system can be down before it has to be working again, so it drives how fast your restore process must be. The business sets them, and test restores prove whether IT can meet them.</p>
+      <h3>"Microsoft 365 is in the cloud. Why would we need backups?"</h3>
+      <p>Microsoft keeps the service running, but under the shared responsibility model the customer is still responsible for its data. The recycle bins, version history and Restore your OneDrive have time limits, and they sit in the same service, so ransomware or a malicious admin can affect them. A separate backup, such as Microsoft 365 Backup or a third-party product, covers longer periods and bigger disasters.</p>
+      <h3>"What is an RMM tool, and what are the risks?"</h3>
+      <p>It's an agent on every device plus a central console, used for monitoring, alerts, patching, remote control and scripts. The risk is that whoever controls it controls every device, and attackers use these tools because they look legitimate. So I'd expect MFA on every account, named accounts with least privilege, logging, quick patching, and a list of approved remote tools with anything else treated as suspicious.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. What does the NCSC add to the 3-2-1 backup rule?</p>
+        <button class="opt">Keep 5 copies instead of 3</button><button class="opt" data-right>Keep at least one backup offline at any time</button><button class="opt">Only use cloud backups</button>
+        <div class="why">3-2-1 doesn't require any copy to be offline, and ransomware can encrypt connected drives and cloud locations. One offline copy means an incident can't reach every backup.</div>
+      </div>
+      <div class="q">
+        <p>2. The finance system has an RPO of 4 hours. What does that mean?</p>
+        <button class="opt">It must be back within 4 hours</button><button class="opt" data-right>The business can lose at most 4 hours of data</button><button class="opt">Backups are kept for 4 hours</button>
+        <div class="why">RPO is about data loss, so backups must run at least every 4 hours. How fast it must be back is the RTO.</div>
+      </div>
+      <div class="q">
+        <p>3. A user deleted a file from a SharePoint site 40 days ago. Where do you look first?</p>
+        <button class="opt">Nowhere, it's gone after 30 days</button><button class="opt" data-right>The site's recycle bin</button><button class="opt">Microsoft Support's 14-day backup</button>
+        <div class="why">SharePoint keeps deleted items for 93 days, first in the site recycle bin, then in the second-stage site collection recycle bin.</div>
+      </div>
+      <div class="q">
+        <p>4. A user says "IT" phoned and asked them to install a remote access app you don't use. What do you do?</p>
+        <button class="opt">Connect with it and check the PC</button><button class="opt">Tell them to uninstall it and close the ticket</button><button class="opt" data-right>Treat it as a security incident and escalate</button>
+        <div class="why">Attackers abuse real remote tools because they look legitimate. Unknown remote access software is a security incident, not a tidy-up job.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <ol class="steps">
+        <li>On your own Windows PC, plug in a USB drive. Go to <strong>Control Panel → System and Security → Save backup copies of your files with File History</strong> → <strong>Turn on</strong> (use <strong>Select drive</strong> if needed).</li>
+        <li>Create a folder in Documents with a text file in it. Leave File History time to copy it. Then change the text and save.</li>
+        <li>Right-click the folder → <strong>Restore previous versions</strong>. Use <strong>Open in File History</strong> to look, then <strong>Restore → Restore to…</strong> a new folder. Compare the two files.</li>
+        <li>In your <strong>Microsoft 365 Business Premium trial</strong>, sign in to OneDrive as a test user. Upload ten files. Delete three and rename two.</li>
+        <li>Restore one deleted file from the OneDrive <strong>Recycle bin</strong>. Change a Word file twice, then use <strong>Version history</strong> to restore the first version.</li>
+        <li>Go to <strong>Settings → Restore OneDrive</strong>. Read the activity feed. Restore to just before your deletes and renames. Check the result, then try undoing it.</li>
+        <li>In a Team's <strong>Files</strong> tab, delete a file. Open the site in SharePoint and restore it from the <strong>Recycle bin</strong>.</li>
+        <li>Write a half-page backup plan for an imaginary 20-person office: what's backed up, RPO and RTO, where the offline copy lives, and how often you'll test a restore.</li>
+        <li><strong>You've finished the course.</strong> Mark this lesson done, then look at your progress on the home page. Pick the three lessons you feel least sure about, redo their hands-on tasks next week, and practise each "Say this in an interview" answer out loud.</li>
+      </ol>
+      <p class="small">Turn File History off afterwards if you don't want to keep using the USB drive, and remove it safely.</p>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://www.ncsc.gov.uk/blog-post/offline-backups-in-an-online-world">NCSC – Offline backups in an online world</a></li>
+        <li><a href="https://www.ncsc.gov.uk/collection/ransomware-resistant-backups/principles-for-ransomware-resistant-cloud-backups">NCSC – Principles for ransomware-resistant cloud backups</a></li>
+        <li><a href="https://www.ncsc.gov.uk/collection/small-organisations-guide-to-cyber-security/backing-up-your-data">NCSC – Small organisations guide: Backing up your data</a></li>
+        <li><a href="https://learn.microsoft.com/en-ca/training/modules/describe-high-availability-disaster-recovery-strategies/2-describe-recovery-time-objective-recovery-point-objective">Microsoft Learn – Recovery time objective and recovery point objective</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/backup/backup-architecture">Microsoft Learn – Azure Backup architecture (full, differential, incremental)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility">Microsoft Learn – Shared responsibility in the cloud</a></li>
+        <li><a href="https://support.microsoft.com/en-us/onedrive/restore-your-onedrive">Microsoft Support – Restore your OneDrive</a></li>
+        <li><a href="https://support.microsoft.com/office/restore-deleted-files-or-folders-in-onedrive-949ada80-0026-4db3-a953-c99083e6a84f">Microsoft Support – Restore deleted files or folders in OneDrive</a></li>
+        <li><a href="https://support.microsoft.com/office/159cad6d-d76e-4981-88ef-de6e96c93893">Microsoft Support – Restore a previous version of a file stored in OneDrive</a></li>
+        <li><a href="https://support.microsoft.com/office/6df466b6-55f2-4898-8d6e-c0dff851a0be">Microsoft Support – Restore items in the recycle bin deleted from SharePoint or Teams</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/sharepoint/sharepoint-data-deletion">Microsoft Learn – SharePoint data deletion in Microsoft 365</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/exchange/recipients-in-exchange-online/manage-user-mailboxes/change-deleted-item-retention">Microsoft Learn – Change how long permanently deleted items are kept (Exchange Online)</a></li>
+        <li><a href="https://www.microsoft.com/microsoft-365/microsoft-365-backup">Microsoft – Microsoft 365 Backup</a></li>
+        <li><a href="https://adoption.microsoft.com/en-us/microsoft-365-backup/">Microsoft Adoption – Microsoft 365 Backup</a></li>
+        <li><a href="https://support.microsoft.com/en-us/windows/7bf065bf-f1ea-0a78-c1cf-7dcf51cc8bfc">Microsoft Support – Backup and restore with File History</a></li>
+        <li><a href="https://www.ncsc.gov.uk/pdfs/guidance/choosing-a-managed-service-provider-msp.pdf">NCSC – Choosing a managed service provider (MSP)</a></li>
+        <li><a href="https://www.ncsc.gov.uk/files/AA22-131A_Protecting_Against_Cyber_Threats_to_MSPs_and_their_Customers.pdf">NCSC and partners – Protecting against cyber threats to MSPs and their customers</a></li>
+        <li><a href="https://www.cisa.gov/sites/default/files/2023-06/Guide%20to%20Securing%20Remote%20Access%20Software_clean%20Final_508c.pdf">CISA, NSA, FBI and partners – Guide to securing remote access software</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-29-apple-devices.html">← Day 29: Apple devices</a>
+      <a href="../">All lessons →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
