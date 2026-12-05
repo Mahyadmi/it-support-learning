@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 21: ITIL: incident, request, problem, change · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-21-itil-basics">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 5 · Day 21</p>
+      <h1>ITIL: incident, request, problem, change</h1>
+      <div class="meta"><span class="badge">24 min read</span><span class="badge">ITIL 4 + Version 5</span><span class="badge">Service desk</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>ITIL</strong> is the most widely used set of good practice for running IT services. Almost every service desk job advert mentions it. It's owned by <strong>PeopleCert</strong>, which bought AXELOS. <strong>ITIL 4</strong> is what most teams use day to day, and <strong>ITIL (Version 5)</strong> arrived in early 2026. Both keep the same practices you'll use on the desk.</p>
+      <p>Four words matter most on the desk. An <strong>incident</strong> is something broken: restore service fast. A <strong>service request</strong> is something normal the user is asking for: fulfil it. A <strong>problem</strong> is the cause behind one or more incidents: find it and remove it. A <strong>change</strong> is adding, modifying or removing anything that could affect services: assess the risk and authorise it first.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: which ITIL practice handles it?</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="How a contact is sorted: a user contacts the service desk; if something is broken it is an incident; if they are asking for something normal it is a service request; if it keeps happening it is a problem; if the fix needs a change it goes through change enablement; and everything learned is recorded to stop it coming back">
+<defs><marker id="a21" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">A user contacts the desk</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Portal, phone, chat or email.</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">The service desk logs a ticket.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a21)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Broken? Incident</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Unplanned outage or worse</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">service. Restore it fast.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a21)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Wants something? Request</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">A normal, agreed service: new</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">laptop, access, software.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a21)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Keeps happening? Problem</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Find the cause behind the</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">incidents. Workaround first.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a21)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Fix needs a change?</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Change enablement checks risk</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">and authorises it, then deploy.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a21)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Learn and improve</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Known errors and articles stop</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">the same ticket coming back.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>The ITSM tool</strong> (IT service management tool), such as ServiceNow, Jira Service Management, Freshservice or TOPdesk. Every incident, request, problem and change is a <strong>record</strong> here. Each tool has its own screens, but the ideas are the same.</li>
+        <li><strong>The self-service portal.</strong> Where users log tickets and pick items from the <strong>service catalogue</strong> ("Request new software", "Request access to a shared mailbox").</li>
+        <li><strong>The knowledge base.</strong> How-to articles for users and fix articles for the desk. Known errors and workarounds live here too.</li>
+        <li><strong>The CMDB</strong> (configuration management database). The list of devices, servers and services, and how they link. It tells you what else an outage or a change might hit.</li>
+        <li><strong>The change schedule</strong> (often called the change calendar). Shows planned changes, so you know a "sudden" fault might be last night's change.</li>
+      </ul>
+      <h3>Roles you'll meet</h3>
+      <table>
+        <tr><th>Role</th><th>What they do</th></tr>
+        <tr><td>Service desk analyst (1st line)</td><td>Logs, sorts, prioritises and fixes what it can. Owns contact with the user.</td></tr>
+        <tr><td>Resolver groups (2nd and 3rd line)</td><td>Specialist teams: desktop, network, servers, apps, suppliers.</td></tr>
+        <tr><td>Incident manager / major incident manager</td><td>Runs serious outages, coordinates teams and sends updates.</td></tr>
+        <tr><td>Problem manager</td><td>Owns problem records and makes sure causes get found and removed.</td></tr>
+        <tr><td>Change authority (often a CAB)</td><td>The person or group allowed to authorise a change.</td></tr>
+        <tr><td>Service owner</td><td>Accountable for one service, such as email or the ERP system.</td></tr>
+      </table>
+      <p class="small">Titles vary. In a small team, one person may wear several of these hats.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. ITIL in 2026: which version?</h2>
+      <p>ITIL started in the UK government in the late 1980s. <strong>PeopleCert</strong> now owns it, after buying <strong>AXELOS</strong>. You'll still see the AXELOS name on older pages and books.</p>
+      <table>
+        <tr><th>Version</th><th>What to know</th></tr>
+        <tr><td><strong>ITIL v3 / ITIL 2011</strong></td><td>Old, but many people still use its words: "change management", "OLA", "functional escalation".</td></tr>
+        <tr><td><strong>ITIL 4</strong> (2019)</td><td>Introduced the <strong>service value system</strong>, <strong>value streams</strong> and <strong>34 practices</strong>. What most service desks follow today.</td></tr>
+        <tr><td><strong>ITIL (Version 5)</strong> (launched January 2026)</td><td>Builds on ITIL 4. Keeps the value system, the seven guiding principles and the practices. Widens the focus to <strong>digital products and services</strong>, adds AI guidance, and adds an eight-stage <strong>Product and Service Lifecycle Model</strong>: Discover, Design, Acquire, Build, Transition, Operate, Deliver, Support.</td></tr>
+      </table>
+      <h3>Certifications</h3>
+      <ul>
+        <li><strong>ITIL Foundation (Version 5)</strong>: the entry-level exam, closed book, multiple choice. This is the one to aim for now.</li>
+        <li><strong>ITIL 4 Foundation</strong>: still recognised. ITIL 4 certificates count as prerequisites for the Version 5 higher levels. Holders can take <strong>ITIL Foundation Bridge (Version 5)</strong> to update.</li>
+        <li>Higher designations in Version 5: <strong>ITIL Practice Manager</strong>, <strong>ITIL Managing Professional</strong>, <strong>ITIL Strategic Leader</strong>, and <strong>ITIL Master</strong> for holding all three.</li>
+        <li>PeopleCert's current plan is to <strong>retire all ITIL 4 modules on 31 December 2027</strong>, and to run both versions side by side until then.</li>
+      </ul>
+      <p class="small">The practice guides were still the ITIL 4 editions when Version 5 launched. The definitions in this lesson are the ITIL 4 ones, which Version 5 carries forward. Check PeopleCert's ITIL FAQ before you book an exam, as dates can move.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. The big picture: SVS and value streams</h2>
+      <p>You don't need to recite these at 1st line, but interviewers like to hear that you know the shape.</p>
+      <h3>The service value system (SVS)</h3>
+      <p>The SVS shows how all the parts of an organisation work together to turn <strong>demand</strong> (and opportunity) into <strong>value</strong>. In ITIL 4 it has five parts:</p>
+      <table>
+        <tr><th>Part</th><th>In plain English</th></tr>
+        <tr><td>Guiding principles</td><td>Seven rules of thumb, such as <em>focus on value</em>, <em>start where you are</em> and <em>keep it simple and practical</em>.</td></tr>
+        <tr><td>Governance</td><td>How the organisation is directed and controlled.</td></tr>
+        <tr><td>Service value chain</td><td>Six activities: plan, improve, engage, design and transition, obtain/build, deliver and support.</td></tr>
+        <tr><td>Practices</td><td>34 sets of resources for doing work, such as incident management and change enablement.</td></tr>
+        <tr><td>Continual improvement</td><td>Improving everything, all the time, in small steps.</td></tr>
+      </table>
+      <h3>Value streams</h3>
+      <p>A <strong>value stream</strong> is the series of steps an organisation takes to create and deliver a product or service. Practices are the building blocks; a value stream strings them together for one outcome. Example: "restore a user's broken laptop" uses the service desk, incident management, IT asset management and maybe change enablement, in that order.</p>
+      <h3>The four dimensions</h3>
+      <p>Every service needs all four: <strong>organisations and people</strong>, <strong>information and technology</strong>, <strong>partners and suppliers</strong>, and <strong>value streams and processes</strong>. A new tool with no trained staff fails on the first one.</p>
+      <h3>The seven guiding principles</h3>
+      <ol class="steps">
+        <li>Focus on value</li>
+        <li>Start where you are</li>
+        <li>Progress iteratively with feedback</li>
+        <li>Collaborate and promote visibility</li>
+        <li>Think and work holistically</li>
+        <li>Keep it simple and practical</li>
+        <li>Optimise and automate</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>3. The service desk</h2>
+      <p>The <strong>service desk</strong> practice is the single point of contact between IT and its users. Its job is to capture demand for incident resolution and service requests. It's not only "logging calls": a good desk fixes many tickets at first contact, and owns the user's experience until the ticket is closed.</p>
+      <ul>
+        <li><strong>Channels:</strong> phone, portal, chat, email, walk-up. Many desks push routine requests to the portal so phones stay free for urgent faults.</li>
+        <li><strong>First-contact resolution:</strong> fixed while the user is still talking to you. Password resets, Outlook profiles, printer mappings.</li>
+        <li><strong>Ownership:</strong> even when a ticket goes to 2nd line, the desk keeps the user informed.</li>
+        <li><strong>Empathy and clear English</strong> matter as much as technical skill. ITIL 4 says this directly.</li>
+      </ul>
+      <p class="small">"Service desk" is the ITIL name. "Helpdesk" usually means the same in job adverts.</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Incident management</h2>
+      <p><strong>Incident:</strong> an unplanned interruption to a service, or a reduction in the quality of a service. Purpose: <strong>restore normal service as quickly as possible</strong> and reduce the impact on the business. Speed matters more than finding the root cause.</p>
+      <h3>How an incident flows</h3>
+      <ol class="steps">
+        <li><strong>Log</strong> it, even if you fix it in two minutes. Unlogged fixes hide trends.</li>
+        <li><strong>Categorise</strong> it (for example Hardware → Laptop → Screen). Good categories make reports and problem spotting possible.</li>
+        <li><strong>Prioritise</strong> it from <strong>impact</strong> and <strong>urgency</strong> (Day 22 covers the matrix).</li>
+        <li><strong>Diagnose</strong>: check the knowledge base, known errors and recent changes. Ask "what changed?"</li>
+        <li><strong>Escalate</strong> if you can't fix it within your time or skills. Hand over with clear notes.</li>
+        <li><strong>Resolve</strong>: restore service, or apply a workaround.</li>
+        <li><strong>Close</strong>: confirm with the user, write resolution notes, pick the right closure code.</li>
+      </ol>
+      <h3>Major incidents</h3>
+      <p>An incident with big impact, such as email down for everyone or the factory's production system offline. It follows a separate, faster procedure: a named major incident manager, a bridge call, regular updates to users and managers, and a review afterwards. At 1st line, your job is to <strong>spot it early and raise it</strong>, for example when the third person calls about the same thing in ten minutes.</p>
+      <h3>Swarming</h3>
+      <p>ITIL 4 mentions <strong>swarming</strong>: instead of passing a ticket from team to team, the right people work on it together at once. Useful for complex incidents that keep bouncing.</p>
+      <h3>Security incidents</h3>
+      <p>Phishing clicks, lost laptops and malware are incidents too, but they usually follow the security team's own procedure. Don't wipe evidence; escalate quickly (Day 5 and Day 20 cover the first steps).</p>
+    </section>
+
+    <section class="card">
+      <h2>5. Service request management</h2>
+      <p><strong>Service request:</strong> a request from a user (or someone acting for them) that starts a service action agreed as a <strong>normal part of service delivery</strong>. Nothing is broken. The user wants something that's already on the menu.</p>
+      <ul>
+        <li>Examples: a new laptop, access to a shared mailbox, installing approved software, a new starter account, information ("how do I book a meeting room?") or feedback.</li>
+        <li>Requests should be <strong>standardised</strong>: known steps, known approvals, known timescale. That's why they suit the portal and automation.</li>
+        <li>Some need <strong>approval</strong> first, such as a manager approving access to Finance files. Others, like a password reset, are pre-approved.</li>
+        <li>If a request isn't in the catalogue and has risk (for example "install this new tool on every PC"), it may need to go through <strong>change enablement</strong> instead.</li>
+      </ul>
+      <h3>Incident or request?</h3>
+      <table>
+        <tr><th>The user says</th><th>Type</th><th>Why</th></tr>
+        <tr><td>"Outlook crashes when I open it"</td><td>Incident</td><td>A service has stopped working.</td></tr>
+        <tr><td>"I need access to the Sales shared mailbox"</td><td>Request</td><td>Nothing is broken. Standard, approved action.</td></tr>
+        <tr><td>"I've forgotten my password"</td><td>Usually a request</td><td>A routine, pre-agreed action. Some organisations log it as an incident. Follow local rules.</td></tr>
+        <tr><td>"Teams is really slow for everyone"</td><td>Incident</td><td>Reduced quality of service counts too.</td></tr>
+        <tr><td>"Can I have Visio?"</td><td>Request</td><td>Software from the catalogue, may need licence approval.</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>6. Problem management</h2>
+      <p><strong>Problem:</strong> a cause, or potential cause, of one or more incidents. Incident management puts out the fire. Problem management finds out <strong>why</strong> there was a fire and stops it happening again.</p>
+      <table>
+        <tr><th>Term</th><th>Meaning</th></tr>
+        <tr><td><strong>Problem</strong></td><td>The underlying cause, often found when the same incident repeats.</td></tr>
+        <tr><td><strong>Known error</strong></td><td>A problem that has been analysed but not yet resolved. You know the cause, but the permanent fix isn't in place.</td></tr>
+        <tr><td><strong>Workaround</strong></td><td>A way to reduce or remove the impact while the full fix isn't available. Shared with the desk so they can resolve incidents fast.</td></tr>
+      </table>
+      <h3>The three phases</h3>
+      <ol class="steps">
+        <li><strong>Problem identification.</strong> Spot problems: trends in incident data, repeat incidents, major incidents, supplier notices, or proactive checks.</li>
+        <li><strong>Problem control.</strong> Analyse and prioritise the problem, and document workarounds and known errors.</li>
+        <li><strong>Error control.</strong> Manage known errors: look for a permanent fix, raise a change if needed, and keep reviewing the workaround.</li>
+      </ol>
+      <p><strong>Reactive</strong> problem management starts from incidents that have happened. <strong>Proactive</strong> problem management looks for trouble before it hits users, such as a supplier warning about a firmware bug.</p>
+      <h3>How 1st line helps</h3>
+      <ul>
+        <li><strong>Link</strong> incidents to the problem record, so its real impact is visible.</li>
+        <li><strong>Use the workaround</strong> from the known error article, and say so in your notes.</li>
+        <li><strong>Raise a flag</strong> when you see the same fault three or four times. That's how most problems are found.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>7. Change enablement</h2>
+      <p><strong>Change:</strong> the addition, modification or removal of anything that could have a direct or indirect effect on services. Purpose of change enablement: <strong>maximise the number of successful changes</strong> by making sure risks are assessed, changes are authorised, and the change schedule is managed.</p>
+      <p>ITIL v3 called this "change management". ITIL 4 renamed it <strong>change enablement</strong>, to stress helping changes happen safely rather than blocking them. (Organisational change management is a different practice, about people and how they adopt change.)</p>
+      <h3>The three types of change</h3>
+      <table>
+        <tr><th>Type</th><th>What it is</th><th>Example</th></tr>
+        <tr><td><strong>Standard</strong></td><td>Low risk, well understood, <strong>pre-authorised</strong>. Often logged as a service request.</td><td>Adding a user to a printer group. Installing approved software.</td></tr>
+        <tr><td><strong>Normal</strong></td><td>Needs to be <strong>scheduled, assessed and authorised</strong> by the right change authority.</td><td>Upgrading a file server. Changing a firewall rule. A new Intune policy for all devices.</td></tr>
+        <tr><td><strong>Emergency</strong></td><td>Must happen <strong>as soon as possible</strong>, for example to fix a major incident or patch an actively exploited security flaw. Faster, but still assessed and recorded.</td><td>Blocking a malicious domain. An urgent security update on servers.</td></tr>
+      </table>
+      <h3>Change authority and the CAB</h3>
+      <p>The <strong>change authority</strong> is whoever is allowed to authorise a change. ITIL 4 says this should be set by risk: a low-risk change might be authorised by a team lead, a high-risk one by a <strong>change advisory board (CAB)</strong> or senior manager. Many organisations still hold a weekly CAB meeting.</p>
+      <h3>What a normal change record usually contains</h3>
+      <ol class="steps">
+        <li>What's changing, and why (the business reason).</li>
+        <li>Which services, devices and users are affected (check the CMDB).</li>
+        <li>Risk and impact assessment.</li>
+        <li>Implementation plan and <strong>back-out plan</strong> (how to undo it).</li>
+        <li>Test evidence and the planned date and time, in the <strong>change schedule</strong>.</li>
+        <li>Communication to users and the service desk.</li>
+        <li>After it's done: a quick review. Did it work? Any incidents caused?</li>
+      </ol>
+      <p class="small">Why the desk cares: if lots of calls start at 9am on Monday, check the change schedule first. A weekend change is a common cause.</p>
+    </section>
+
+    <section class="card">
+      <h2>8. How the four connect</h2>
+      <ol class="steps">
+        <li>Users report Wi-Fi drops on the first floor. Each call is an <strong>incident</strong>. The desk restores service by asking users to reconnect.</li>
+        <li>The desk spots the pattern and the team raises a <strong>problem</strong>.</li>
+        <li>Analysis shows an access point firmware bug. It becomes a <strong>known error</strong>, with a <strong>workaround</strong> article for the desk.</li>
+        <li>The fix (new firmware) is a <strong>normal change</strong>, authorised and scheduled for Saturday.</li>
+        <li>After the change, the problem is closed. Meanwhile a user asking for a guest Wi-Fi code is a <strong>service request</strong>, handled separately.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "I need Adobe Acrobat Pro to edit contracts"</h3>
+      <p><strong>Symptom:</strong> A user emails the desk. A colleague logged it as an incident, Priority 3.<br>
+      <strong>Cause:</strong> Nothing is broken. It's a <strong>service request</strong> for catalogue software, and it needs licence approval.<br>
+      <strong>Fix:</strong> Reclassify it as a request (or close the incident and log the request, depending on your tool). Send it for manager approval through the catalogue item. Once approved, install it and close. Wrongly logged requests make incident reports look worse than they are.</p>
+      <h3>Ticket 2: "The Finance app has frozen again"</h3>
+      <p><strong>Symptom:</strong> Fourth call this week about the same app freezing on month-end reports. Each time the desk restarts the app and closes the ticket.<br>
+      <strong>Cause:</strong> The incidents keep coming back. There's an underlying <strong>problem</strong> nobody has raised.<br>
+      <strong>Fix:</strong> Resolve today's incident with the usual workaround. Then raise a problem record (or ask your team lead to), link all four incidents, and note the pattern: same report, same time of month. The app team investigates the cause.</p>
+      <h3>Ticket 3: "Nobody can print since this morning"</h3>
+      <p><strong>Symptom:</strong> Ten calls in 20 minutes. Every printer in the office fails.<br>
+      <strong>Cause:</strong> Checking the <strong>change schedule</strong> shows the print server was patched overnight. The spooler didn't restart cleanly.<br>
+      <strong>Fix:</strong> Raise it as a <strong>major incident</strong> (or at least a high priority incident) and link all the calls to one parent ticket. Tell 2nd line it lines up with last night's change. Once fixed, the change gets a review, and the back-out plan is checked for next time.</p>
+      <h3>Ticket 4: "Can you just change the firewall so our supplier can connect?"</h3>
+      <p><strong>Symptom:</strong> A manager asks a 2nd line engineer to open a port today, "it's only small".<br>
+      <strong>Cause:</strong> A firewall change can affect security and services. It's a <strong>normal change</strong>, not a request.<br>
+      <strong>Fix:</strong> Log a change: reason, risk, the exact rule, who approves, a back-out plan and a time. If it's truly urgent because something is down, the emergency change route exists, but it still gets recorded and authorised.</p>
+      <h3>Ticket 5: "Outlook keeps asking for my password"</h3>
+      <p><strong>Symptom:</strong> Several users get repeated prompts after a Windows update.<br>
+      <strong>Cause:</strong> A <strong>known error</strong> already exists, with a workaround article (sign out of Office and sign back in).<br>
+      <strong>Fix:</strong> Apply the workaround, <strong>link the incident</strong> to the problem record, and note "KE workaround applied" in the resolution. The problem manager now sees how many people are affected, which helps prioritise the permanent fix.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Logging every contact as an incident.</strong> Requests aren't incidents. It skews reports and SLAs.</li>
+        <li><strong>Closing a repeat incident without asking "why again?"</strong> Repeats are how problems are found.</li>
+        <li><strong>Treating the problem as solved because the incident is closed.</strong> Restoring service and removing the cause are different jobs.</li>
+        <li><strong>"Quick" changes without a record.</strong> Unrecorded changes are a classic cause of outages, and nobody knows to look for them.</li>
+        <li><strong>Calling it "change management" in an ITIL 4 interview.</strong> Fine in conversation, but show you know it's now <strong>change enablement</strong>.</li>
+        <li><strong>Not checking recent changes</strong> when a fault suddenly hits many users.</li>
+        <li><strong>Fixing without logging.</strong> If it's not in the tool, it didn't happen, and the trend stays hidden.</li>
+        <li><strong>Tip:</strong> before you escalate, search the knowledge base for a known error. It can save hours.</li>
+        <li><strong>Tip:</strong> use parent and child tickets (or "link to major incident") when many users report the same fault.</li>
+        <li><strong>Tip:</strong> follow your organisation's definitions. ITIL is guidance to adapt, not a rulebook.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>ITIL</dt><dd>A widely used framework of good practice for IT service management, owned by PeopleCert.</dd>
+        <dt>ITIL (Version 5)</dt><dd>The newest edition, launched in January 2026. Builds on ITIL 4 with a product and service lifecycle.</dd>
+        <dt>Service value system (SVS)</dt><dd>How all parts of the organisation work together to turn demand into value.</dd>
+        <dt>Value stream</dt><dd>The series of steps taken to create and deliver a product or service.</dd>
+        <dt>Practice</dt><dd>A set of organisational resources for doing work, such as incident management. ITIL 4 has 34.</dd>
+        <dt>Service desk</dt><dd>The single point of contact between IT and its users.</dd>
+        <dt>Incident</dt><dd>An unplanned interruption to a service, or a reduction in its quality.</dd>
+        <dt>Major incident</dt><dd>An incident with high impact that follows a separate, faster procedure.</dd>
+        <dt>Service request</dt><dd>A user request for a normal, agreed service action.</dd>
+        <dt>Problem</dt><dd>A cause, or potential cause, of one or more incidents.</dd>
+        <dt>Known error</dt><dd>A problem that has been analysed but not yet resolved.</dd>
+        <dt>Workaround</dt><dd>A way to reduce or remove impact while a full fix isn't available.</dd>
+        <dt>Change</dt><dd>Adding, modifying or removing anything that could affect services.</dd>
+        <dt>Change enablement</dt><dd>The ITIL 4 practice for assessing, authorising and scheduling changes.</dd>
+        <dt>Standard / normal / emergency change</dt><dd>Pre-authorised low risk / assessed and authorised / urgent but still recorded.</dd>
+        <dt>CAB</dt><dd>Change advisory board. A group that reviews and may authorise higher-risk changes.</dd>
+        <dt>CMDB</dt><dd>Configuration management database. Records devices, services and how they connect.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"In nearly ten years of IT support, working tickets has been my everyday job, so I know the difference between fixing something now and stopping it coming back. I've been studying ITIL 4 and the new ITIL Version 5 to put the right names on that. An incident is restoring service fast. A request is a normal, agreed action. A problem is the cause behind repeat incidents. And a change needs its risk assessed and authorised before it goes in. When I see the same fault three times, I raise it as a problem rather than just closing it again."</blockquote>
+      <p class="small">Don't say you're ITIL certified unless you've passed the exam. "I'm studying for ITIL Foundation" is honest and still counts.</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"What's the difference between an incident and a problem?"</h3>
+      <p>An incident is an unplanned interruption or drop in quality, and the goal is to restore service quickly, maybe with a workaround. A problem is the underlying cause of one or more incidents. Problem management finds that cause and removes it, often through a change, so the incidents stop.</p>
+      <h3>"What's the difference between an incident and a service request?"</h3>
+      <p>With an incident, something has stopped working or got worse. With a service request, nothing is broken: the user wants something that's a normal, agreed part of the service, like software or access. Requests are standardised and often pre-approved, so they suit the self-service portal.</p>
+      <h3>"What types of change are there?"</h3>
+      <p>Standard changes are low risk and pre-authorised, like installing approved software. Normal changes need assessing and authorising by the right change authority, sometimes a CAB. Emergency changes must happen as soon as possible, for example to fix a major incident, but they're still assessed and recorded. ITIL 4 calls the practice change enablement.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. A user asks for access to the HR shared drive. What is it?</p>
+        <button class="opt">An incident</button><button class="opt" data-right>A service request</button><button class="opt">A problem</button>
+        <div class="why">Nothing is broken. It's a normal, agreed service action, usually needing approval from the data owner.</div>
+      </div>
+      <div class="q">
+        <p>2. What is a known error?</p>
+        <button class="opt">An incident logged with the wrong category</button><button class="opt" data-right>A problem that has been analysed but not yet resolved</button><button class="opt">A change that failed and was backed out</button>
+        <div class="why">The cause is known, but the permanent fix isn't in place yet. A workaround is usually recorded alongside it.</div>
+      </div>
+      <div class="q">
+        <p>3. Which change type is low risk and pre-authorised?</p>
+        <button class="opt">Emergency</button><button class="opt">Normal</button><button class="opt" data-right>Standard</button>
+        <div class="why">Standard changes are well understood and pre-authorised, so they can be done without a CAB each time.</div>
+      </div>
+      <div class="q">
+        <p>4. What's the main goal of incident management?</p>
+        <button class="opt">Find the root cause of every fault</button><button class="opt" data-right>Restore normal service as quickly as possible</button><button class="opt">Approve changes before they go live</button>
+        <div class="why">Incident management is about speed and reducing impact. Finding root causes is problem management's job.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (30 min)</h2>
+      <ol class="steps">
+        <li>In your <strong>Microsoft 365 Business Premium trial</strong>, open <strong>Microsoft Lists</strong> and create a list from the <strong>Issue tracker</strong> template. (Any spreadsheet works too.) This is your mini ITSM tool.</li>
+        <li>Add a column called <strong>Type</strong> with the choices Incident, Service request, Problem, Change.</li>
+        <li>From memory, write down 12 real tickets you've handled over the years (no names or company details). Add each one and pick its type.</li>
+        <li>Find two that kept coming back. Create a <strong>Problem</strong> item for each, with a one-line suspected cause and a <strong>workaround</strong>.</li>
+        <li>For one of them, write a <strong>normal change</strong> item: what changes, why, risk, back-out plan, and when.</li>
+        <li>Write one <strong>standard change</strong> you think could be pre-authorised, and say why it's low risk.</li>
+        <li>Open PeopleCert's ITIL FAQ (in Sources) and note what's needed for ITIL Foundation (Version 5).</li>
+        <li>Write two sentences: "The difference between an incident and a problem, with an example from my own experience."</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://www.peoplecert.org/help-and-support/faq-itil">PeopleCert – ITIL FAQ (Version 5, ITIL 4 retirement plan, practices)</a></li>
+        <li><a href="https://www.itil.com/Itil-News-and-Announcements/itil-version-5-foundation-whats-new-guide">PeopleCert ITIL – ITIL Foundation (Version 5): what's new</a></li>
+        <li><a href="https://www.peoplecert.org/Itil-News-and-Announcements/news-and-announcements">PeopleCert – ITIL news and announcements</a></li>
+        <li><a href="https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1">PeopleCert – ITIL certifications</a></li>
+        <li><a href="https://itil.com/professionals/certifications/ITIL-Foundation-Bridge-Version-5">PeopleCert ITIL – ITIL Foundation Bridge (Version 5)</a></li>
+        <li><a href="https://www.peoplecert.org/news-and-announcements/itil-4-management-practices-2023">PeopleCert – ITIL 4 management practices</a></li>
+        <li><a href="https://www.axelos.com/resource-hub/practice/incident-management-itil-4-practice-guide">AXELOS/PeopleCert – Incident management ITIL 4 practice guide</a></li>
+        <li><a href="https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil4-practices-incident-management-3684">PeopleCert – ITIL 4 Practitioner: Incident Management</a></li>
+        <li><a href="https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/itil-1/itil4-practices-service-desk-3706/">PeopleCert – ITIL 4 Practitioner: Service Desk</a></li>
+        <li><a href="https://www.ncsc.gov.uk/collection/incident-management">NCSC – Incident management</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-20-wipe-bitlocker-defender.html">← Day 20: Remote wipe, BitLocker and Defender</a>
+      <a href="day-22-priority-sla-tickets.html">Day 22: Priorities, SLAs and ticket notes →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

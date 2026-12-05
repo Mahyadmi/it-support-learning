@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 19: Windows Autopilot: new laptops without imaging · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-19-autopilot">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 4 · Day 19</p>
+      <h1>Windows Autopilot: new laptops without imaging</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Intune</span><span class="badge">Autopilot + ESP</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>The old way to set up a new laptop was to wipe it and put your own <strong>image</strong> on it. With <strong>Windows Autopilot</strong>, you use the copy of Windows that's already on the laptop. The device's <strong>hardware hash</strong> is registered to your tenant, so the first time it starts it knows it belongs to your company.</p>
+      <p>The user unboxes it, connects to Wi-Fi and signs in with their work account. The laptop joins <strong>Entra ID</strong>, enrols in <strong>Intune</strong>, and the <strong>Enrollment Status Page</strong> installs apps and settings before the desktop appears. There's also a newer version, <strong>Autopilot device preparation</strong>, which doesn't need the hash registered first.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: from box to desk with Autopilot</h2>
+      <svg viewBox="0 0 360 692" role="img" aria-label="How Windows Autopilot works: the hardware hash is registered, a device group and deployment profile are assigned, the laptop ships straight to the user, the user switches it on and connects to the network, signs in with their work account to join Entra ID and enrol in Intune, the Enrollment Status Page installs apps and policies, and the desktop is ready to use">
+<defs><marker id="a19" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Hardware hash registered</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">By the supplier, or by IT with</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">Get-WindowsAutopilotInfo.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a19)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Group and profile assigned</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">A dynamic device group gets</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">the deployment profile.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a19)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Laptop goes to the user</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Still sealed. IT doesn't need</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">to touch or image it.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a19)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Switch on, connect</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Wi-Fi or cable. Windows finds</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">its Autopilot profile.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a19)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">User signs in</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Work account + MFA. The PC</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">joins Entra, enrols in Intune.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a19)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="543" r="15" fill="#2457d6"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Enrollment Status Page</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Installs required apps, Wi-Fi,</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">certificates and policies.</text>
+<path d="M180 582 L180 598" stroke="#8a94a6" stroke-width="2" marker-end="url(#a19)"/>
+<rect x="10" y="606" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="643" r="15" fill="#1f8a4c"/><text x="38" y="648" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">7</text>
+<text x="64" y="632" font-size="16" font-weight="700" fill="#1b2333">Desktop ready to work</text>
+<text x="64" y="653" font-size="14" fill="#3a4357">Managed, encrypted, with apps.</text>
+<text x="64" y="671" font-size="14" fill="#3a4357">No image, no visit from IT.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>Microsoft Intune admin centre</strong> (intune.microsoft.com) → <strong>Devices → Device onboarding → Enrollment → Windows</strong> tab. The <strong>Windows Autopilot</strong> section has <strong>Devices</strong>, <strong>Deployment profiles</strong> and <strong>Enrollment Status Page</strong>. The <strong>Windows Autopilot device preparation</strong> section has <strong>Device preparation policies</strong>. (You can also get there through <strong>Devices → Windows → Enrollment</strong>.)</li>
+        <li><strong>Intune → Groups</strong> (or <strong>Entra ID → Groups</strong>) for the device groups that profiles are assigned to (Day 7).</li>
+        <li><strong>Devices → Monitor → Windows Autopilot deployment status</strong> to see how deployments went.</li>
+        <li><strong>On the laptop itself</strong>: <strong>Shift+F10</strong> during setup opens a command prompt. <strong>Ctrl+Shift+D</strong> opens the Autopilot diagnostics page on Windows 11.</li>
+      </ul>
+      <h3>Roles and licences</h3>
+      <table>
+        <tr><th>What</th><th>Details</th></tr>
+        <tr><td>Intune Administrator</td><td>Needed to upload hashes with <code>Get-WindowsAutopilotInfo -Online</code> and to manage profiles.</td></tr>
+        <tr><td>Help Desk Operator (Intune role)</td><td>Run remote actions such as Autopilot Reset (Day 20). Typical 1st/2nd line role.</td></tr>
+        <tr><td>Licences</td><td>Users need Intune and Entra ID P1. Both come in <strong>Microsoft 365 Business Premium</strong> and E3/E5.</td></tr>
+        <tr><td>Windows edition</td><td>Pro, Enterprise or Education (plus Pro Education and Pro for Workstations). <strong>Not Home.</strong></td></tr>
+      </table>
+      <p class="small">Windows 10 reached end of support on 14 October 2025. New laptops should be Windows 11, and the newer device preparation option only works on Windows 11.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. Why Autopilot instead of imaging?</h2>
+      <table>
+        <tr><th>Old way: imaging</th><th>Autopilot</th></tr>
+        <tr><td>IT unboxes every laptop</td><td>Laptop can go straight from supplier to user</td></tr>
+        <tr><td>Wipe it and apply a custom image</td><td>Use the Windows the manufacturer installed</td></tr>
+        <tr><td>Keep images and drivers for every model</td><td>Nothing to maintain per model</td></tr>
+        <tr><td>Apps baked into the image go out of date</td><td>Apps and settings come from Intune, always current</td></tr>
+        <tr><td>Needs the office network or a USB stick</td><td>Works anywhere with internet</td></tr>
+      </table>
+      <p>Autopilot doesn't do the work on its own. It's the <strong>front door</strong>. It brands the setup screens, joins the device to <strong>Entra ID</strong> and enrols it in <strong>Intune</strong>. After that, everything you learned this week takes over: compliance and configuration profiles (Day 17) and apps (Day 18).</p>
+      <p>Autopilot can also <strong>reset</strong> a laptop for the next person, and <strong>re-run</strong> when a registered laptop is wiped. That's covered at the end of this lesson and on Day 20.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Registering the hardware hash</h2>
+      <p>The <strong>hardware hash</strong> is a long code made from the device's details: manufacturer, model, serial number, disk serial number and more. Registering it tells the Autopilot service "this laptop belongs to our tenant". There are three ways in.</p>
+      <table>
+        <tr><th>Method</th><th>How</th><th>When</th></tr>
+        <tr><td><strong>OEM</strong></td><td>The manufacturer registers the laptop to your tenant when you buy it</td><td>Best for new laptops. Ask when you order.</td></tr>
+        <tr><td><strong>Reseller / CSP partner</strong></td><td>Your supplier registers it through <strong>Microsoft Partner Center</strong>, after you give them permission</td><td>Common for small companies buying through a partner</td></tr>
+        <tr><td><strong>Manual</strong></td><td>IT collects the hash from a running device and uploads it</td><td>Existing laptops, testing, or when the supplier forgot</td></tr>
+      </table>
+      <p>For laptops that are <strong>already enrolled in Intune</strong>, a deployment profile can register them for you. Turn on <strong>Convert all targeted devices to Autopilot</strong> in the profile. It can take up to 48 hours.</p>
+      <h3>Manual method 1: save a CSV with PowerShell</h3>
+      <p>Run these in an <strong>admin</strong> PowerShell window on the laptop:</p>
+      <ol class="steps">
+        <li><code>New-Item -Type Directory -Path "C:\HWID"</code> then <code>Set-Location -Path "C:\HWID"</code></li>
+        <li><code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned</code> (this window only).</li>
+        <li><code>Install-Script -Name Get-WindowsAutopilotInfo</code>. Say yes if asked to install <strong>NuGet</strong> from <strong>PSGallery</strong>.</li>
+        <li><code>Get-WindowsAutopilotInfo -OutputFile AutopilotHWID.csv</code></li>
+        <li>Copy the CSV off the laptop, for example to a USB stick.</li>
+      </ol>
+      <h3>Manual method 2: upload straight to Intune</h3>
+      <p>Use <code>Get-WindowsAutopilotInfo -Online</code> instead. You sign in as at least an <strong>Intune Administrator</strong>. The first time, you approve the Microsoft Graph permissions it asks for. The script now uses <strong>Microsoft Graph PowerShell</strong>, not the retired AzureAD module, so always install the latest version.</p>
+      <p>You can do this on a brand-new laptop <strong>during setup</strong>: at the first setup screen, press <strong>Shift+F10</strong>, type <code>powershell</code>, and run the commands. On Windows 11 you can also press <strong>Ctrl+Shift+D</strong> during setup and export the diagnostics logs, which include a CSV with the hash.</p>
+      <h3>Import a CSV into Intune</h3>
+      <ol class="steps">
+        <li>Intune admin centre → <strong>Devices → Device onboarding → Enrollment → Windows</strong> → under <strong>Windows Autopilot</strong>, select <strong>Devices</strong>.</li>
+        <li>Select <strong>Import</strong>, pick the CSV file and select <strong>Import</strong>.</li>
+        <li>Wait. It can take several minutes. Then select <strong>Sync</strong> and <strong>Refresh</strong> until the laptop appears.</li>
+      </ol>
+      <p>The CSV header is <code>Device Serial Number,Windows Product ID,Hardware Hash,Group Tag,Assigned User</code>. Rules: up to <strong>500 devices</strong> per file, edit it in <strong>Notepad, not Excel</strong> (Excel breaks it), save as ANSI, no extra columns or quotation marks. <strong>Group Tag</strong> and <strong>Assigned User</strong> are optional.</p>
+      <p class="small">Microsoft recommends registration by the OEM or partner for normal use. Manual upload is mainly for testing and small numbers, because the hash contains sensitive device details.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Device groups and group tags</h2>
+      <p>Profiles are assigned to <strong>device groups</strong>. The usual choice is a <strong>dynamic device group</strong> (Day 7) that picks up Autopilot devices automatically.</p>
+      <table>
+        <tr><th>Group for</th><th>Rule</th></tr>
+        <tr><td>All Autopilot devices</td><td><code>(device.devicePhysicalIDs -any (_ -startsWith "[ZTDid]"))</code></td></tr>
+        <tr><td>One group tag, e.g. <em>Sales</em></td><td><code>(device.devicePhysicalIds -any (_ -eq "[OrderID]:Sales"))</code></td></tr>
+        <tr><td>One purchase order</td><td><code>(device.devicePhysicalIds -any (_ -eq "[PurchaseOrderId]:76222342342"))</code></td></tr>
+      </table>
+      <p>The <strong>group tag</strong> you set in Intune is stored on the Entra device as <strong>OrderID</strong>. Use group tags when different teams need different profiles, for example <em>Sales</em> laptops and <em>Shared-Kiosk</em> PCs.</p>
+      <ol class="steps">
+        <li><strong>Groups → New group</strong>. <strong>Group type</strong>: Security.</li>
+        <li><strong>Membership type</strong>: <strong>Dynamic Device</strong>.</li>
+        <li><strong>Add dynamic query</strong>, paste the rule into the rule syntax box, <strong>Save</strong>, then <strong>Create</strong>.</li>
+      </ol>
+      <p class="small">Only use Autopilot attributes (ZTDid, OrderID, PurchaseOrderId) in these rules. Other attributes may not exist yet when the laptop first starts, so it could get the wrong profile.</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Deployment profiles and user-driven mode</h2>
+      <p>The <strong>deployment profile</strong> controls what the user sees during setup (the out-of-box experience, or <strong>OOBE</strong>) and how the device joins.</p>
+      <h3>Create a profile</h3>
+      <ol class="steps">
+        <li><strong>Devices → Device onboarding → Enrollment → Windows</strong> → <strong>Windows Autopilot → Deployment profiles → Create profile → Windows PC</strong>.</li>
+        <li><strong>Basics</strong>: name and description. Decide on <strong>Convert all targeted devices to Autopilot</strong>.</li>
+        <li><strong>Out-of-box experience (OOBE)</strong>:
+          <ul>
+            <li><strong>Deployment mode</strong>: <strong>User-driven</strong> (normal laptops) or <strong>Self-deploying</strong> (kiosks, shared PCs, no user).</li>
+            <li><strong>Join to Microsoft Entra ID as</strong>: <strong>Microsoft Entra joined</strong>. (Hybrid join exists for companies that still need AD, but Microsoft recommends Entra join for new devices.)</li>
+            <li><strong>Microsoft Software License Terms</strong> and <strong>Privacy settings</strong>: Hide, so users aren't asked.</li>
+            <li><strong>Hide change account options</strong>: Hide. This needs company branding set up in Entra.</li>
+            <li><strong>User account type</strong>: <strong>Standard</strong>. Don't give everyone local admin.</li>
+            <li><strong>Allow pre-provisioned deployment</strong>: No, unless IT or a partner will pre-install apps.</li>
+            <li><strong>Language (Region)</strong> and <strong>Automatically configure keyboard</strong>: for example English (United Kingdom). These only skip the screens on a wired connection.</li>
+            <li><strong>Apply device name template</strong>: for example <code>CO-%SERIAL%</code>. Max 15 characters, letters, numbers and hyphens. <code>%RAND:5%</code> adds 5 random digits.</li>
+          </ul>
+        </li>
+        <li><strong>Assignments</strong>: <strong>Selected groups</strong> → your Autopilot device group. Don't use exclusions with <strong>All Devices</strong>.</li>
+        <li><strong>Review + create → Create</strong>.</li>
+      </ol>
+      <h3>Check the profile reached the laptop</h3>
+      <p>Go to <strong>Windows Autopilot → Devices</strong> and look at the <strong>Profile status</strong> column. It goes <strong>Unassigned → Assigning → Assigned</strong>. Open the device and check <strong>Date assigned</strong> is filled in <strong>before</strong> you hand it out. If the laptop is switched on too early, it does a normal Windows setup instead.</p>
+      <p class="small">Changes to a profile only affect laptops that go through setup again. If a group gets more than one profile, the oldest one wins. Devices with no assigned profile get the default profile.</p>
+      <h3>What the user sees (user-driven, Entra join)</h3>
+      <ol class="steps">
+        <li>Switches on. Picks language and keyboard, unless the profile set them.</li>
+        <li>Connects to Wi-Fi (or is already on a cable).</li>
+        <li>Sees your company's branded sign-in page and signs in with their work account and MFA.</li>
+        <li>The device joins Entra ID and enrols in Intune. The <strong>Enrollment Status Page</strong> shows progress.</li>
+        <li>The desktop appears. Their work account is the one they sign in with every day.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>5. The Enrollment Status Page (ESP)</h2>
+      <p>The <strong>ESP</strong> is the progress screen during setup. Its main job is to <strong>stop the user reaching the desktop</strong> until the important apps and settings are installed. Without it, a user could start work before BitLocker, Wi-Fi or Office are in place.</p>
+      <h3>The three phases</h3>
+      <table>
+        <tr><th>Phase</th><th>What it tracks</th></tr>
+        <tr><td><strong>Device preparation</strong></td><td>Entra join and Intune (MDM) enrolment. TPM checks for some modes.</td></tr>
+        <tr><td><strong>Device setup</strong></td><td>Apps, certificates and Wi-Fi/VPN profiles assigned to the <strong>device</strong></td></tr>
+        <tr><td><strong>Account setup</strong></td><td>Apps, certificates and Wi-Fi profiles assigned to the <strong>user</strong></td></tr>
+      </table>
+      <h3>Create an ESP profile</h3>
+      <ol class="steps">
+        <li><strong>Devices → Device onboarding → Enrollment → Windows</strong> → <strong>Windows Autopilot → Enrollment Status Page → Create</strong>.</li>
+        <li><strong>Show app and profile configuration progress</strong>: <strong>Yes</strong>.</li>
+        <li><strong>Show an error when installation takes longer than specified number of minutes</strong>: default <strong>60</strong>. Raise it if you install large apps.</li>
+        <li><strong>Turn on log collection and diagnostics page for end users</strong>: <strong>Yes</strong> (Microsoft recommends it).</li>
+        <li><strong>Only show page to devices provisioned by out-of-box experience (OOBE)</strong>: <strong>Yes</strong>, so later users on a shared PC don't wait again.</li>
+        <li><strong>Install Windows quality updates (might restart the device)</strong>: <strong>Yes</strong> for new profiles. Adds about 20–40 minutes but the laptop starts patched.</li>
+        <li><strong>Block device use until all apps and profiles are installed</strong>: Yes, or No and choose <strong>Selected</strong> apps (up to 100) under <strong>Block device use until these required apps are installed</strong>. Pick only the essentials, such as Microsoft 365 Apps and your VPN client.</li>
+        <li><strong>Allow users to reset device if installation error occurs</strong> and <strong>Allow users to use device if installation error occurs</strong>: decide with your team. Allowing use means fewer stuck users, but a half-built laptop.</li>
+        <li>Assign to the same device group, then <strong>Create</strong>.</li>
+      </ol>
+      <p class="small">Profiles have a priority order (1 is highest). Device-targeted profiles win over user-targeted ones. If nothing else applies, the <strong>Default</strong> profile is used. PowerShell scripts aren't tracked by the ESP, and mixing MSI (line-of-business) and Win32 apps during the ESP can make it fail.</p>
+    </section>
+
+    <section class="card">
+      <h2>6. Autopilot device preparation (the newer version)</h2>
+      <p>Microsoft now has two products. The original is just called <strong>Windows Autopilot</strong> (people say "classic" or "v1"). The newer one is <strong>Windows Autopilot device preparation</strong> (people say "v2"). Both can be used in the same tenant, but each laptop uses one.</p>
+      <table>
+        <tr><th></th><th>Device preparation (v2)</th><th>Windows Autopilot (classic)</th></tr>
+        <tr><td>Hash registration</td><td><strong>Not needed</strong></td><td>Needed</td></tr>
+        <tr><td>Modes</td><td>User-driven, Automatic (Windows 365)</td><td>User-driven, pre-provisioned, self-deploying, existing devices</td></tr>
+        <tr><td>Join types</td><td>Entra join only</td><td>Entra join or Entra hybrid join</td></tr>
+        <tr><td>Set-up screen</td><td>Its own progress page, no ESP</td><td>Enrollment Status Page</td></tr>
+        <tr><td>During setup</td><td>Up to 25 apps and 10 scripts, device-based only</td><td>Up to 100 apps, device and user</td></tr>
+        <tr><td>Windows</td><td>Windows 11 only</td><td>Windows 11 and 10</td></tr>
+        <tr><td>Autopilot Reset</td><td>Not supported</td><td>Supported</td></tr>
+        <tr><td>Reporting</td><td>Near real-time</td><td>Not real-time</td></tr>
+      </table>
+      <h3>How device preparation works</h3>
+      <p>It uses <strong>enrollment time grouping</strong>. When the user signs in, the laptop is put straight into an <strong>assigned device group</strong> you chose, and it gets whatever is assigned to that group. No hash, no waiting for dynamic groups.</p>
+      <ol class="steps">
+        <li>Make sure automatic Intune enrolment is set up and users are allowed to join devices to Entra ID (Day 16).</li>
+        <li><strong>Groups → New group</strong>: Security, membership type <strong>Assigned</strong>. Under <strong>Owners</strong>, add the service principal <strong>Intune Provisioning Client</strong> (in some tenants it's called <strong>Intune Autopilot ConfidentialClient</strong>; the AppId is <code>f1346770-5b25-470b-88bd-d5744ab7952c</code>).</li>
+        <li>Create a <strong>user group</strong> for the people who will set up laptops.</li>
+        <li>Assign the essential apps (install in <strong>System</strong> context) and scripts to the <strong>device group</strong>.</li>
+        <li><strong>Devices → Device onboarding → Enrollment → Windows</strong> → <strong>Windows Autopilot device preparation → Device preparation policies → Create → User Driven</strong>.</li>
+        <li>On <strong>Device group</strong> pick the device group. In settings, choose <strong>Join type</strong>: Microsoft Entra joined, <strong>User account type</strong>: Standard User, the error timeout, and up to 25 <strong>Allowed Applications</strong> and 10 <strong>Allowed Scripts</strong>.</li>
+        <li><strong>Assignments</strong>: pick the <strong>user group</strong> (not the device group). <strong>Save</strong>.</li>
+      </ol>
+      <p class="small">If your enrolment restrictions block personal devices, also upload the laptops as <strong>corporate identifiers</strong> (serial number, manufacturer, model) so they're trusted. If a laptop is already registered for classic Autopilot, the classic profile runs unless you deregister it.</p>
+    </section>
+
+    <section class="card">
+      <h2>7. Autopilot Reset: ready for the next person</h2>
+      <p>When someone leaves and their laptop goes to a new starter, you don't need to reimage it. <strong>Autopilot Reset</strong> removes personal files, apps and settings, but <strong>keeps</strong> the Entra join, Intune enrolment, Wi-Fi details and region/keyboard settings. Then policies and apps reinstall.</p>
+      <ul>
+        <li><strong>Remote</strong>: Intune → <strong>Devices → All devices</strong> → select the laptop → <strong>Remove data → Autopilot reset</strong> → <strong>Yes</strong>. The primary user is cleared, and the next person to sign in becomes the primary user.</li>
+        <li><strong>Local</strong>: needs the <strong>Autopilot Reset</strong> setting allowed in a device restrictions profile (it's off by default). Then on the lock screen press <strong>Ctrl + Windows key + R</strong> and sign in with a local admin account. The primary user isn't updated, so fix it in Intune.</li>
+        <li><strong>Needs</strong>: Entra joined (not hybrid joined) and Windows Recovery Environment turned on. If it fails with <code>0x80070032</code>, run <code>reagentc /enable</code>.</li>
+      </ul>
+      <p>Day 20 compares Autopilot Reset with <strong>Wipe</strong>, <strong>Retire</strong> and <strong>Fresh Start</strong>.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "New laptop just did a normal Windows setup, no company sign-in"</h3>
+      <p><strong>Symptom:</strong> The new starter sees "Is this the right country?" and a consumer setup asking for a Microsoft account. No company logo.<br>
+      <strong>Cause:</strong> The laptop has no profile. Either the hash was never registered, or it was switched on before the <strong>Profile status</strong> said <strong>Assigned</strong>.<br>
+      <strong>Fix:</strong> Search the serial number under <strong>Windows Autopilot → Devices</strong>. If it's missing, ask the supplier to register it, or press <strong>Shift+F10</strong> at the first setup screen and run <code>Get-WindowsAutopilotInfo -Online</code>. Wait until the status is <strong>Assigned</strong>, then reset the laptop (Settings → System → Recovery, or Shift+F10 and <code>systemreset</code>) so setup starts again.</p>
+      <h3>Ticket 2: "Setup has been stuck on 'Apps (2 of 6)' for over an hour"</h3>
+      <p><strong>Symptom:</strong> The Enrollment Status Page hits its 60-minute timeout and shows an error.<br>
+      <strong>Cause:</strong> One required app failed to install or is very large, often because of a wrong install command or a slow connection.<br>
+      <strong>Fix:</strong> If diagnostics are turned on, select <strong>Collect logs</strong> or press <strong>Ctrl+Shift+D</strong>. In Intune, open the device and check the app install status, then fix the app (Day 18). Afterwards, reduce the ESP blocking list to <strong>Selected</strong> essential apps, or raise the timeout.</p>
+      <h3>Ticket 3: "My laptop went for repair and now it won't set up with the company screen"</h3>
+      <p><strong>Symptom:</strong> After a motherboard replacement and a reset, Autopilot doesn't start.<br>
+      <strong>Cause:</strong> A big hardware change creates a new hardware hash. The service no longer recognises the device.<br>
+      <strong>Fix:</strong> Collect the new hash with <code>Get-WindowsAutopilotInfo</code>, upload it, wait for <strong>Assigned</strong>, then reset the device. Remove the old Autopilot record if it's left behind. Note the repair in the asset register.</p>
+      <h3>Ticket 4: "The new laptop is called DESKTOP-7GK2Q1L, not our naming standard"</h3>
+      <p><strong>Symptom:</strong> Autopilot worked, but the device name is random.<br>
+      <strong>Cause:</strong> The profile has no <strong>Apply device name template</strong>, or the laptop got the default profile because it isn't in the right group (wrong or missing group tag).<br>
+      <strong>Fix:</strong> Check the device's <strong>group tag</strong> and its group membership. Fix the profile assignment. For this laptop, use the <strong>Rename device</strong> action in Intune. Remember profile changes only apply to laptops that go through setup again.</p>
+      <h3>Ticket 5: "Every new user is a local admin on their laptop"</h3>
+      <p><strong>Symptom:</strong> A security review finds standard users can install anything.<br>
+      <strong>Cause:</strong> The deployment profile (or device preparation policy) has <strong>User account type</strong> set to Administrator.<br>
+      <strong>Fix:</strong> Change it to <strong>Standard</strong>. Existing laptops keep the old setting, so plan a fix for them, for example an Intune policy that manages the local Administrators group, agreed with your senior engineer.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Handing out a laptop before the profile is Assigned.</strong> It does a normal home-style setup. Check <strong>Profile status</strong> and <strong>Date assigned</strong> first.</li>
+        <li><strong>Editing the CSV in Excel.</strong> Intune can't import it. Use Notepad, max 500 devices per file.</li>
+        <li><strong>Using Windows Home.</strong> Autopilot needs Pro, Enterprise or Education. Order the right edition.</li>
+        <li><strong>Blocking on every app.</strong> One failed app stops the whole setup. Only block on the essentials.</li>
+        <li><strong>Mixing MSI and Win32 apps in the ESP.</strong> They can clash and fail. Package them the same way, or use device preparation.</li>
+        <li><strong>Dynamic group rules on the wrong attributes.</strong> Use ZTDid, OrderID or PurchaseOrderId, not names or models.</li>
+        <li><strong>Forgetting company branding.</strong> Hiding change-account options needs it, and users trust the branded page more.</li>
+        <li><strong>Language settings skipped only on cable.</strong> On Wi-Fi the user still picks language and keyboard.</li>
+        <li><strong>Laptop leaving the company still registered.</strong> When a device is sold or scrapped, delete it from Intune and <strong>deregister it from Autopilot</strong>, or it will keep finding your tenant.</li>
+        <li><strong>Tip:</strong> <strong>Shift+F10</strong> during setup gives a command prompt. Useful for <code>ipconfig</code>, checking the time, and collecting the hash.</li>
+        <li><strong>Tip:</strong> Autopilot needs the internet and the correct time. Captive-portal guest Wi-Fi and wrong clocks are common hidden causes.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Windows Autopilot</dt><dd>Microsoft's service for setting up new Windows devices using the preinstalled Windows, with no custom image.</dd>
+        <dt>Hardware hash</dt><dd>A code built from the device's hardware details. Registering it links the device to your tenant.</dd>
+        <dt>Get-WindowsAutopilotInfo</dt><dd>PowerShell script that collects the hash into a CSV, or uploads it with <code>-Online</code>.</dd>
+        <dt>OOBE</dt><dd>Out-of-box experience. The setup screens when Windows starts for the first time.</dd>
+        <dt>Deployment profile</dt><dd>Settings for Autopilot: mode, join type, which OOBE screens to hide, device name template.</dd>
+        <dt>User-driven mode</dt><dd>The user signs in during setup, and the device is linked to them.</dd>
+        <dt>Self-deploying mode</dt><dd>No user sign-in. For kiosks and shared devices.</dd>
+        <dt>Group tag</dt><dd>A label on an Autopilot device (stored as OrderID) used to put it in the right group.</dd>
+        <dt>ZTDid</dt><dd>The attribute every Autopilot-registered device has. Used in "all Autopilot devices" rules.</dd>
+        <dt>Enrollment Status Page (ESP)</dt><dd>The progress screen that blocks the desktop until required apps and settings are installed.</dd>
+        <dt>Autopilot device preparation</dt><dd>The newer Autopilot. No hash needed, Entra join only, Windows 11 only, up to 25 apps during setup.</dd>
+        <dt>Intune Provisioning Client</dt><dd>The service principal that must own the device group in device preparation.</dd>
+        <dt>Autopilot Reset</dt><dd>Removes user data and apps but keeps enrolment, so the device is ready for the next person.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I've built and handed out a lot of PCs over nearly ten years in IT support, so I know how slow imaging can be. I'm learning Intune now, and I've been practising Windows Autopilot in a trial tenant with a virtual machine. As I understand it, the hash is registered, a profile is assigned to a device group, and the user just signs in while the Enrollment Status Page installs the essentials. If a laptop didn't pick up its profile, I'd check the Autopilot devices list for the serial number and the profile status first."</blockquote>
+      <p class="small">Only say "I've been practising in a trial tenant" once you've done this lesson's hands-on task.</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"What is Windows Autopilot and why use it?"</h3>
+      <p>It's a way to set up new Windows devices from the Windows already installed, instead of reimaging them. The device is registered to the tenant, so when the user signs in it joins Entra ID, enrols in Intune and gets its apps and policies. It saves IT time, the laptop can ship straight to the user, and there are no images to maintain.</p>
+      <h3>"A new laptop doesn't show the company sign-in. What do you check?"</h3>
+      <p>I'd check the serial number is in Windows Autopilot devices, that it's in the right device group, and that the profile status is Assigned. If the hash was missing, I'd upload it with Get-WindowsAutopilotInfo, wait for the assignment, then reset the laptop so setup runs again. I'd also check it has internet access and isn't Windows Home.</p>
+      <h3>"What's the difference between Autopilot and Autopilot device preparation?"</h3>
+      <p>Classic Autopilot needs the hardware hash registered, supports more modes like self-deploying, pre-provisioning and hybrid join, and uses the Enrollment Status Page. Device preparation doesn't need registration, puts the device into an assigned group as it enrols, supports only Entra join on Windows 11, and gives faster reporting. You can run both in one tenant.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. A user switches on a new laptop and gets a normal home setup. What's the most likely cause?</p>
+        <button class="opt">The user's licence has expired</button><button class="opt" data-right>The device has no Autopilot profile assigned yet</button><button class="opt">BitLocker is turned off</button>
+        <div class="why">If the hash isn't registered, or the profile status isn't Assigned, Windows does a normal OOBE. Check Windows Autopilot → Devices.</div>
+      </div>
+      <div class="q">
+        <p>2. Which command uploads the hardware hash straight to Intune?</p>
+        <button class="opt">Get-WindowsAutopilotInfo -OutputFile hash.csv</button><button class="opt">Get-MgDevice -Upload</button><button class="opt" data-right>Get-WindowsAutopilotInfo -Online</button>
+        <div class="why">-Online uploads directly after you sign in as an Intune Administrator. -OutputFile only saves a CSV for you to import.</div>
+      </div>
+      <div class="q">
+        <p>3. What does the Enrollment Status Page do?</p>
+        <button class="opt" data-right>Shows progress and blocks the desktop until required apps and settings are installed</button><button class="opt">Registers the hardware hash</button><button class="opt">Encrypts the disk</button>
+        <div class="why">The ESP tracks device preparation, device setup and account setup, so users don't start work on a half-built laptop.</div>
+      </div>
+      <div class="q">
+        <p>4. Which is true of Windows Autopilot device preparation?</p>
+        <button class="opt">It supports hybrid join and Windows 10</button><button class="opt" data-right>It doesn't need the hardware hash registered</button><button class="opt">It supports Autopilot Reset</button>
+        <div class="why">Device preparation uses enrollment time grouping instead of registration. It's Entra join only, Windows 11 only, and doesn't support Autopilot Reset.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <ol class="steps">
+        <li>Use your <strong>Microsoft 365 Business Premium trial</strong>. It includes Intune and Entra ID P1. Make sure automatic enrolment is set up (Day 16).</li>
+        <li>Download the free <strong>Windows 11 Enterprise evaluation</strong> ISO. In VirtualBox, create a VM with 4 GB RAM or more, 64 GB disk, EFI turned on, and install Windows. Stop at the first setup screen.</li>
+        <li>Press <strong>Shift+F10</strong>, type <code>powershell</code>, and run the commands from section 2 with <code>Get-WindowsAutopilotInfo -Online</code>. Sign in with your trial admin account.</li>
+        <li>In Intune, find the VM under <strong>Windows Autopilot → Devices</strong>. Set a <strong>group tag</strong> of <em>Lab</em> if you can, or note its serial number.</li>
+        <li>Create a dynamic device group with the ZTDid rule. Create a user-driven, Entra joined deployment profile with a name template like <code>LAB-%RAND:4%</code>, and assign it.</li>
+        <li>Create an ESP profile that blocks only on one small app (for example Company Portal from the Microsoft Store app type).</li>
+        <li>Wait until <strong>Profile status</strong> says <strong>Assigned</strong>. Then in the VM reset Windows (Shift+F10, <code>systemreset -factoryreset</code>) or reinstall it.</li>
+        <li>Go through setup as a test user. Watch the branded sign-in and the three ESP phases. Press <strong>Ctrl+Shift+D</strong> once to see the diagnostics page.</li>
+        <li>Check <strong>Devices → Monitor → Windows Autopilot deployment status</strong>. Then write two sentences: "What Autopilot does, and what I'd check if a laptop didn't get its profile."</li>
+      </ol>
+      <p class="small">VirtualBox VMs report "VirtualBox" as the model. That's fine for learning. Take a VM snapshot at the first setup screen so you can repeat the lab.</p>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/autopilot/overview">Microsoft Learn – Overview of Windows Autopilot</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/autopilot/requirements">Microsoft Learn – Windows Autopilot requirements</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/autopilot/registration-overview">Microsoft Learn – Windows Autopilot registration overview</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/autopilot/add-devices">Microsoft Learn – Manually register devices with Windows Autopilot</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/autopilot/enrollment-autopilot">Microsoft Learn – Create device groups for Windows Autopilot</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/autopilot/profiles">Microsoft Learn – Configure Windows Autopilot profiles</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/autopilot/user-driven">Microsoft Learn – Windows Autopilot user-driven mode</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-enrollment/windows/setup-status-page">Microsoft Learn – Set up the Enrollment Status Page</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/autopilot/device-preparation/overview">Microsoft Learn – Windows Autopilot device preparation overview</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/autopilot/device-preparation/compare">Microsoft Learn – Compare Autopilot device preparation and Windows Autopilot</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/autopilot/device-preparation/tutorial/user-driven/entra-join-device-group">Microsoft Learn – Device preparation: create an assigned device group</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/autopilot/device-preparation/tutorial/user-driven/entra-join-autopilot-policy">Microsoft Learn – Device preparation: create a policy</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/autopilot/windows-autopilot-reset">Microsoft Learn – Windows Autopilot Reset</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-18-app-deployment.html">← Day 18: Deploying apps with Intune</a>
+      <a href="day-20-wipe-bitlocker-defender.html">Day 20: Remote wipe, BitLocker and Defender →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

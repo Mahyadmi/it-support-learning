@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 29: Apple devices and Apple Business Manager · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-29-apple-devices">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 6 · Day 29</p>
+      <h1>Apple devices and Apple Business Manager</h1>
+      <div class="meta"><span class="badge">24 min read</span><span class="badge">Apple Business + Intune</span><span class="badge">iPhone + Mac support</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Company iPhones, iPads and Macs are set up through Apple's free business portal. Until April 2026 it was called <strong>Apple Business Manager (ABM)</strong>. Apple has now replaced it, and Apple Business Essentials, with <strong>Apple Business</strong> (business.apple.com). Job adverts and older guides still say "ABM", so know both names.</p>
+      <p>Devices bought through Apple or an authorised reseller appear there automatically. You hand them to an MDM such as <strong>Intune</strong> using <strong>Automated Device Enrolment (ADE)</strong>. When the user switches the device on, it enrols itself, becomes <strong>supervised</strong> and gets its settings and apps. Two things expire every year and break enrolment if forgotten: the <strong>Apple MDM push certificate</strong> and the <strong>ADE token</strong>.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: a new iPhone, zero-touch</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="Zero-touch setup of a company iPhone: it is bought through Apple or a reseller and appears in Apple Business, is assigned to Intune, an Intune enrolment policy sets supervision and locked enrolment, the user switches it on and signs in, policies and apps arrive, and the device ends up managed and supervised with Activation Lock under IT control">
+<defs><marker id="a29" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Bought the right way</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">From Apple or a reseller, so</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">it appears in Apple Business.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a29)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Assigned to Intune</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Linked by a token that must</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">be renewed every year.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a29)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Intune enrolment policy</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Supervised, locked enrolment,</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">which setup screens to skip.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a29)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">User switches it on</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Sees "Remote Management" and</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">signs in with their work account.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a29)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Settings and apps arrive</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Wi-Fi, email, passcode rules,</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">and the company's apps.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a29)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Managed and supervised</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Lost? Lock or wipe it. Leaver?</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">IT can clear Activation Lock.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>Apple Business</strong> (business.apple.com, plus an Apple Business app). Device inventory, Managed Apple Accounts, links to MDM services, apps and books, roles. This is the replacement for Apple Business Manager.</li>
+        <li><strong>Microsoft Intune admin centre</strong> (intune.microsoft.com). <strong>Devices → Device onboarding → Enrollment → Apple</strong> tab: the Apple MDM push certificate, enrolment program tokens and enrolment policies. <strong>Devices → All devices</strong> for remote actions. Intune basics are in Day 16.</li>
+        <li><strong>Apple Push Certificates Portal</strong> (identity.apple.com). Where the MDM push certificate is created and renewed.</li>
+        <li><strong>Apple Configurator</strong>. The free Mac app (or the iPhone app) to add devices that weren't bought through Apple or a reseller.</li>
+        <li><strong>On the device.</strong> iPhone/iPad: <strong>Settings → General → VPN &amp; Device Management</strong>. Mac: <strong>System Settings → General → Device Management</strong>.</li>
+      </ul>
+      <h3>Roles you'll meet</h3>
+      <table>
+        <tr><th>Role</th><th>What it lets you do</th></tr>
+        <tr><td>Organization Administrator (Apple Business)</td><td>The top role. Can manage almost everything, including other admins.</td></tr>
+        <tr><td>IT Administrator (Apple Business)</td><td>Technical admin: devices, MDM services, Staff and custom roles.</td></tr>
+        <tr><td>Device Enrollment Manager (Apple Business)</td><td>A ready-made custom role for device and enrolment tasks.</td></tr>
+        <tr><td>Staff (Apple Business)</td><td>The basic role every Managed Apple Account gets.</td></tr>
+        <tr><td>Help Desk Operator (Intune)</td><td>Remote actions such as <strong>Remove passcode</strong>. Typical service desk role.</td></tr>
+        <tr><td>Intune Service Administrator</td><td>Full Intune admin, including <strong>Disable Activation Lock</strong>.</td></tr>
+      </table>
+      <p class="small">Apple Business also lets you create up to 15 custom roles. As always, use the smallest role that does the job.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. Apple Business Manager is now "Apple Business"</h2>
+      <p>On <strong>14 April 2026</strong> Apple launched <strong>Apple Business</strong>, a free platform in over 200 countries and regions. It replaced three older products:</p>
+      <table>
+        <tr><th>Old product</th><th>What happened to it</th></tr>
+        <tr><td>Apple Business Manager</td><td>Its device, account and app features now live in Apple Business.</td></tr>
+        <tr><td>Apple Business Essentials</td><td>Its device management (previously US-only, paid monthly) is now built in, free.</td></tr>
+        <tr><td>Apple Business Connect</td><td>Brand and Apple Maps tools moved into Apple Business.</td></tr>
+      </table>
+      <p>What matters for support:</p>
+      <ul>
+        <li>The jobs are the same: buy devices, see them in the portal, hand them to an MDM, manage Managed Apple Accounts, buy app licences.</li>
+        <li>Apple Business has its own <strong>built-in device management service</strong>. Companies that use <strong>Intune</strong> (or another MDM) link it as an <strong>external device management service</strong> instead. You can connect more than one service and choose which devices go where.</li>
+        <li>Microsoft Learn now says "Apple Business" in its Intune articles, and "Apple School Manager" for schools.</li>
+        <li>Paid extras exist (more iCloud storage, AppleCare+ for Business). The core service is free.</li>
+      </ul>
+      <p class="small">Interview tip: say "Apple Business, which replaced Apple Business Manager in 2026". It shows you're current, and the interviewer will still recognise the old name.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Managed Apple Accounts</h2>
+      <p>A <strong>Managed Apple Account</strong> is an Apple Account owned by the company, not the person. It keeps work data apart from personal data, and IT can reset it. A <strong>personal Apple Account</strong> belongs to the user; IT has no control over it.</p>
+      <ul>
+        <li><strong>How they're created:</strong> one at a time in Apple Business, or automatically by linking an identity provider such as <strong>Microsoft Entra ID</strong> or Google Workspace.</li>
+        <li><strong>Domain verification:</strong> the company must prove it owns its email domain before users can sign in.</li>
+        <li><strong>Federation:</strong> once linked to Entra ID, users sign in with their normal work email and password (and MFA, Day 5).</li>
+        <li><strong>Locked accounts:</strong> an account can lock after more than 10 wrong passwords. An admin with rights to manage accounts can reset it. If it's federated, the password is reset in Entra ID instead.</li>
+      </ul>
+      <h3>Link Apple Business to Microsoft Entra ID (overview)</h3>
+      <ol class="steps">
+        <li>Sign in to Apple Business with a user who can set up federation. Go to <strong>Settings → Domains</strong>.</li>
+        <li>Select <strong>Get Started</strong> next to <strong>User sign-in and directory sync</strong>. Choose <strong>Microsoft Entra ID</strong>.</li>
+        <li>Select <strong>Sign in with Microsoft</strong> and sign in as a <strong>Global Administrator</strong>. Tick <strong>Consent on behalf of your organization</strong> and accept.</li>
+        <li>Review the verified domains and any <strong>conflicts</strong> (people who already made personal Apple Accounts with their work email).</li>
+        <li>Test with one account: select <strong>Federate</strong> next to the domain and sign in as a test user.</li>
+        <li>Turn it on: <strong>Settings → Domains → Manage</strong> next to the domain → <strong>Sign in with Microsoft Entra ID</strong>.</li>
+      </ol>
+      <p class="small">After this, nobody can create a new personal Apple Account with an email on that domain. Afterwards the Global Administrator consent can be swapped for a smaller role, such as Global Reader. This is a 2nd/3rd line change: as 1st line, know what it does and why.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Automated Device Enrolment (ADE)</h2>
+      <p><strong>ADE</strong> (you'll also hear the old name <strong>DEP</strong>) is Apple's zero-touch setup. It's the Apple version of Windows Autopilot (Day 19).</p>
+      <h3>How a device gets into Apple Business</h3>
+      <ul>
+        <li><strong>Bought from Apple, an authorised reseller or a mobile carrier</strong> using the company's account details. It appears in Apple Business automatically.</li>
+        <li><strong>Bought elsewhere:</strong> add it with <strong>Apple Configurator</strong>. The device is erased. For the first <strong>30 days</strong> (a provisional period) the user can still remove management, so tell them not to.</li>
+      </ul>
+      <h3>Link Intune to Apple Business (one-off, then yearly)</h3>
+      <ol class="steps">
+        <li>Intune admin centre: <strong>Devices → Device onboarding → Enrollment → Apple</strong> tab → <strong>Enrollment program tokens → Add</strong> → <strong>I agree</strong>.</li>
+        <li>Download the Intune <strong>public key</strong> (.pem file). Keep this browser tab open.</li>
+        <li>In Apple Business, go to <strong>Devices → Management Services</strong>. Select <strong>Connect external device management</strong> (or <strong>Get Started</strong> for the first one) → <strong>Continue</strong>.</li>
+        <li>Give it a clear name such as <em>Intune</em>, upload the .pem file, then select <strong>Download Service Token</strong> (a .p7m file).</li>
+        <li>Back in Intune, enter the <strong>Apple ID</strong> you used, browse to the .p7m token, and select <strong>Create</strong>.</li>
+        <li>In Apple Business, choose which devices go to Intune: automatically by platform (for example all iPhones), per device, or as a bulk action.</li>
+      </ol>
+      <h3>Create the enrolment policy in Intune</h3>
+      <ol class="steps">
+        <li><strong>Enrollment program tokens</strong> → select the token → <strong>Enrollment policies → Create policy → iOS/iPadOS</strong>.</li>
+        <li><strong>User affinity:</strong> <em>Enroll with User Affinity</em> for staff phones. <em>Without User Affinity</em> for shared or kiosk devices.</li>
+        <li><strong>Authentication:</strong> <em>Setup Assistant with modern authentication</em> (Microsoft's recommendation) or Company Portal. The old "Setup Assistant (legacy)" method ended in October 2026.</li>
+        <li><strong>Supervised: Yes</strong>. <strong>Locked enrollment: Yes</strong>, so the user can't remove the management profile.</li>
+        <li><strong>Await final configuration: Yes</strong>, so settings install before the user reaches the home screen.</li>
+        <li>Choose which <strong>Setup Assistant</strong> screens to hide. Hide the Passcode and Touch ID/Face ID screens and set passcodes by policy instead (Day 17).</li>
+        <li>Assign it, then on the token select <strong>Set Default Policy</strong> so new devices pick it up.</li>
+      </ol>
+      <h3>New devices not showing in Intune?</h3>
+      <p>Select the token → <strong>Devices → Sync</strong>. You can sync manually once every <strong>15 minutes</strong>. Intune also syncs on its own every 12 hours. A full sync can run once every 7 days.</p>
+      <p class="small">Macs work the same way, with a <strong>macOS</strong> enrolment policy on the same token.</p>
+    </section>
+
+    <section class="card">
+      <h2>4. The yearly renewals (put them in a calendar)</h2>
+      <table>
+        <tr><th>Item</th><th>Lasts</th><th>If it expires</th></tr>
+        <tr><td><strong>Apple MDM push certificate</strong> (from identity.apple.com)</td><td>365 days, then a 30-day grace period</td><td>Intune can't talk to <em>any</em> Apple device. Renew with the <strong>same Apple Account</strong>. Uploading a new certificate made with a different account means every Apple device must re-enrol.</td></tr>
+        <tr><td><strong>ADE service token</strong> (.p7m from Apple Business)</td><td>1 year</td><td>New devices stop syncing and enrolling. Also renew it if the person who downloaded it leaves or changes their password.</td></tr>
+        <tr><td><strong>Content token</strong> for apps and books</td><td>1 year</td><td>Licensed apps stop being assigned and installed.</td></tr>
+      </table>
+      <h3>Renew the ADE token</h3>
+      <ol class="steps">
+        <li>Sign in to business.apple.com with a role that can manage device management services.</li>
+        <li><strong>Devices → Management Services</strong> → select the Intune service → <strong>Download Token</strong> (under the actions menu). This invalidates the old token straight away, so finish the next steps now.</li>
+        <li>Intune: <strong>Devices → Device onboarding → Enrollment → Apple</strong> tab → <strong>Enrollment program tokens</strong> → select the token → <strong>Renew token</strong>.</li>
+        <li>Enter the same Apple ID, upload the new token, <strong>Next</strong>, then <strong>Renew token</strong>.</li>
+      </ol>
+      <h3>Renew the push certificate</h3>
+      <ol class="steps">
+        <li>Intune: <strong>Devices → Device onboarding → Enrollment → Apple</strong> tab → <strong>Apple MDM Push Certificate</strong>. Download your CSR.</li>
+        <li>Go to identity.apple.com, sign in with the <strong>same Apple Account</strong> used last time, and choose <strong>Renew</strong> next to the existing certificate (not "Create").</li>
+        <li>Upload the CSR, download the new .pem, and upload it back in Intune.</li>
+      </ol>
+      <p class="small">Good practice: use a shared company account (for example a monitored IT mailbox) for these, not one person's work email. Record which account was used in your documentation.</p>
+    </section>
+
+    <section class="card">
+      <h2>5. Supervised mode</h2>
+      <p><strong>Supervision</strong> tells the device it's owned by the organisation. Supervised devices accept stronger controls than personal ones: blocking certain features, silent app installs, and managing Activation Lock.</p>
+      <ul>
+        <li><strong>Through ADE:</strong> iPhone and iPad (iOS/iPadOS 13 or later) and Macs are supervised automatically when the enrolment policy says so.</li>
+        <li><strong>Through Apple Configurator:</strong> for iPhone and iPad you need the device in your hands, and it's <strong>erased</strong>.</li>
+        <li><strong>Can't be added later by MDM alone.</strong> A personal or non-ADE phone stays unsupervised unless you erase it and set it up again.</li>
+      </ul>
+      <h3>How to check</h3>
+      <ul>
+        <li><strong>iPhone/iPad:</strong> a supervised device shows that it's supervised and managed by your organisation at the top of Settings. Then <strong>Settings → General → VPN &amp; Device Management</strong> shows the management profile.</li>
+        <li><strong>Mac:</strong> <strong>System Settings → General → Device Management</strong>. In Terminal, <code>profiles status -type enrollment</code> shows whether it enrolled through ADE and MDM.</li>
+        <li><strong>Intune:</strong> the device's <strong>Hardware</strong> page shows whether it's supervised.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>6. Activation Lock</h2>
+      <p><strong>Activation Lock</strong> is part of <strong>Find My</strong>. Once on, the device can't be set up again without the Apple Account password. Great against thieves. A nightmare when a leaver hands back a locked iPhone.</p>
+      <ul>
+        <li><strong>Organisation-linked</strong> lock: managed by IT through Apple Business and the MDM.</li>
+        <li><strong>User-linked</strong> lock: the user's personal Apple Account with Find My on. On supervised devices this is blocked unless the MDM allows it.</li>
+        <li>On supervised iPhones and iPads, the MDM stores a <strong>bypass code</strong>. It can only be collected in the first <strong>15 days</strong> after the device is supervised.</li>
+        <li>Macs need <strong>Apple silicon</strong> or a <strong>T2</strong> chip to use Activation Lock.</li>
+      </ul>
+      <h3>Remove it in Apple Business</h3>
+      <ol class="steps">
+        <li>Sign in with a role that can remove Activation Lock. Go to <strong>Devices → Inventory</strong> and find the device.</li>
+        <li>Under <strong>Details</strong>, check Activation Lock is on.</li>
+        <li>Select <strong>More → Turn Off Activation Lock</strong>. Tick the box to confirm it can't be undone, then <strong>Confirm</strong>.</li>
+      </ol>
+      <p class="small">This only works if the device was in Apple Business <em>before</em> the lock went on, and hasn't been released from the organisation.</p>
+      <h3>Or remove it in Intune</h3>
+      <ol class="steps">
+        <li>Needs an ADE device (supervised) and a Settings catalog policy with <strong>Activation Lock Allowed While Supervised</strong>.</li>
+        <li><strong>Devices → All devices</strong> → the device → <strong>Secure → Disable Activation Lock</strong>.</li>
+        <li>Open <strong>Hardware</strong> and copy the <strong>Activation Lock bypass code</strong> <em>before</em> you wipe the device. After a wipe it's gone from Intune.</li>
+        <li>Have the device in your hands. If Find My is opened again, the lock comes back.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>7. Everyday iPhone and Mac support</h2>
+      <h3>Standard first steps</h3>
+      <ol class="steps">
+        <li>Restart the device. Check it's on a recent iOS/macOS version (<strong>Settings → General → Software Update</strong>).</li>
+        <li>Check it's managed: <strong>VPN &amp; Device Management</strong> on iPhone, <strong>Device Management</strong> on Mac. Then check the device in <strong>Intune → Devices → All devices</strong>: last check-in time and compliance (Day 17).</li>
+        <li>Check storage, Wi-Fi (Day 28) and whether the user is signed in with the right work account in the Microsoft apps.</li>
+        <li>For Mac hardware faults, run <strong>Apple Diagnostics</strong>. Apple silicon: hold the power button until you see <strong>Options</strong>, release, then press and hold <strong>Command (⌘)-D</strong>. Intel Mac: hold <strong>D</strong> as it starts.</li>
+        <li>Repairs and hardware faults go to Apple: the <strong>Apple Support app</strong>, support.apple.com, or your company's AppleCare plan. Record the serial number in the ticket.</li>
+      </ol>
+      <h3>Forgotten iPhone passcode</h3>
+      <ul>
+        <li><strong>Managed device:</strong> Intune <strong>Devices → All devices</strong> → device → <strong>Secure → Remove passcode</strong> (Help Desk Operator can do this). The user then sets a new one. If it fails, the device has to be wiped.</li>
+        <li><strong>Any device (iOS 15.2 or later):</strong> enter wrong codes until <strong>iPhone Unavailable</strong> appears → <strong>Forgot Passcode?</strong> → <strong>Start iPhone Reset</strong> → enter the Apple Account password → <strong>Erase iPhone</strong>. Needs Find My on and a network connection. All data is erased. An ADE phone enrols itself again during setup.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "The new iPhone just set up like a normal phone, no company screens"</h3>
+      <p><strong>Symptom:</strong> A new starter's iPhone went straight to the home screen. No Remote Management screen, no Intune apps.<br>
+      <strong>Cause:</strong> The phone wasn't assigned to the Intune service in Apple Business when it was switched on (or it was bought on the high street, so it isn't in Apple Business at all).<br>
+      <strong>Fix:</strong> Search for the serial number in Apple Business <strong>Devices → Inventory</strong>. If it's there, assign it to the Intune service. In Intune, <strong>Sync</strong> the enrolment token and check the device appears with a policy. Then erase the phone (<strong>Settings → General → Transfer or Reset iPhone → Erase All Content and Settings</strong>) and set it up again. If it isn't in Apple Business, ask whoever bought it, or add it with Apple Configurator.</p>
+      <h3>Ticket 2: "None of the new iPads will enrol, and old ones aren't getting updates"</h3>
+      <p><strong>Symptom:</strong> Enrolment fails on every Apple device. Existing iPhones haven't checked in for days.<br>
+      <strong>Cause:</strong> The <strong>Apple MDM push certificate</strong> has expired. (If only new devices fail, suspect the <strong>ADE token</strong> instead.)<br>
+      <strong>Fix:</strong> Check the expiry dates on the <strong>Apple MDM Push Certificate</strong> and <strong>Enrollment program tokens</strong> pages in Intune. Escalate to whoever owns the Apple Account that created them. Renew with the <strong>same</strong> Apple Account, never by creating a new certificate. Afterwards, add both dates to the team calendar with a month's warning.</p>
+      <h3>Ticket 3: "A leaver's iPhone asks for an Apple Account we don't know"</h3>
+      <p><strong>Symptom:</strong> IT erased a returned phone. On setup it shows <strong>Activation Lock</strong> with the leaver's personal Apple Account.<br>
+      <strong>Cause:</strong> The leaver signed in with their own Apple Account and Find My was on.<br>
+      <strong>Fix:</strong> If it's a company device in Apple Business, use <strong>Devices → Inventory → More → Turn Off Activation Lock</strong>. If it's still in Intune, use the bypass code from the <strong>Hardware</strong> page. If neither applies, contact the leaver politely through HR and ask them to remove it from Find My. Add "sign out of Find My" to the leaver checklist (Day 10).</p>
+      <h3>Ticket 4: "I've forgotten my iPhone passcode and it says iPhone Unavailable"</h3>
+      <p><strong>Symptom:</strong> A sales manager is locked out of their company iPhone.<br>
+      <strong>Cause:</strong> Too many wrong passcodes.<br>
+      <strong>Fix:</strong> Verify the caller's identity first. In Intune, select the device → <strong>Secure → Remove passcode</strong>. Ask the user to connect to Wi-Fi or mobile data and wait. They'll be asked to set a new passcode that meets policy. If Remove passcode fails, the only way back is a wipe. Check their data is in OneDrive and Outlook before you do it.</p>
+      <h3>Ticket 5: "I can't make an Apple Account with my work email"</h3>
+      <p><strong>Symptom:</strong> A user tries to create an Apple Account using name@company.co.uk and gets an error.<br>
+      <strong>Cause:</strong> The company has federated Apple Business with Entra ID. Personal Apple Accounts can no longer be created on that domain.<br>
+      <strong>Fix:</strong> Explain that's by design. For work, they sign in with their <strong>Managed Apple Account</strong> (their normal work email and password). For personal use (their own apps, photos), they should use a personal email address.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Calling it only "ABM".</strong> Since April 2026 it's Apple Business. Know both names.</li>
+        <li><strong>Renewing the push certificate with a different Apple Account.</strong> Every Apple device then has to re-enrol. Always renew with the original account.</li>
+        <li><strong>Tokens tied to one person.</strong> When they leave or change their password, the ADE token needs renewing. Use a shared, documented account.</li>
+        <li><strong>Clicking Download Token "just to look".</strong> It invalidates the token Intune is using. Only do it when you're renewing.</li>
+        <li><strong>Setting up a phone before it's assigned.</strong> ADE only runs at first setup. Assign it, sync, then erase and start again.</li>
+        <li><strong>Buying devices on a personal card or from a shop.</strong> They won't appear in Apple Business. Buy through the company's Apple or reseller account.</li>
+        <li><strong>Wiping before copying the bypass code.</strong> The code is lost from Intune after a wipe.</li>
+        <li><strong>Releasing a device from Apple Business too early.</strong> Once released, you can't clear its Activation Lock from there. Release only when it's sold or scrapped and clean.</li>
+        <li><strong>Tip:</strong> the serial number is your key. Check it in Apple Business, Intune and the ticket. On iPhone: <strong>Settings → General → About</strong>.</li>
+        <li><strong>Tip:</strong> if a Mac enrolled but isn't supervised or is missing ADE settings, 2nd line can run <code>sudo profiles renew -type enrollment</code> on a Mac that's already assigned in Apple Business.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Apple Business</dt><dd>Apple's free business portal (business.apple.com). Replaced Apple Business Manager and Apple Business Essentials in April 2026.</dd>
+        <dt>Apple Business Manager (ABM)</dt><dd>The old name. Still used in many job adverts and guides.</dd>
+        <dt>Managed Apple Account</dt><dd>An Apple Account owned and managed by the organisation.</dd>
+        <dt>Federation</dt><dd>Letting users sign in to Apple services with their Entra ID (work) account.</dd>
+        <dt>ADE</dt><dd>Automated Device Enrolment. Zero-touch enrolment of company Apple devices. Old name: DEP.</dd>
+        <dt>MDM</dt><dd>Mobile device management, such as Intune or Apple Business's built-in service.</dd>
+        <dt>ADE token</dt><dd>The .p7m file that links Apple Business to Intune. Renewed yearly.</dd>
+        <dt>Apple MDM push certificate</dt><dd>Lets Intune send commands to Apple devices. 365 days. Renew with the same Apple Account.</dd>
+        <dt>Supervised mode</dt><dd>A company-owned state that allows stronger controls. Set by ADE or Apple Configurator.</dd>
+        <dt>Locked enrolment</dt><dd>Stops the user removing the management profile.</dd>
+        <dt>Activation Lock</dt><dd>Find My protection that needs the Apple Account to set the device up again.</dd>
+        <dt>Bypass code</dt><dd>A code stored by the MDM to clear Activation Lock on a supervised device.</dd>
+        <dt>Apple Configurator</dt><dd>Apple's free tool to add, supervise or restore devices by hand.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I've supported users with iPhones and laptops for years, but I'm newer to managing Apple devices centrally, so I've been studying Apple Business, which replaced Apple Business Manager in 2026, and how it links to Intune. As I understand it, devices bought through Apple or a reseller are assigned to Intune and enrol themselves through Automated Device Enrolment, supervised. I know the push certificate and the enrolment token both need renewing every year with the same account, and I'd check those first if Apple enrolment suddenly stopped working."</blockquote>
+      <p class="small">Adjust the first sentence to match the Apple support you've actually done. Don't claim to have run Apple Business.</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"What is Apple Business Manager used for?"</h3>
+      <p>It's Apple's portal for company devices. Since April 2026 it's called Apple Business. Devices bought through Apple or a reseller appear there, and you assign them to an MDM such as Intune so they enrol automatically. It's also where Managed Apple Accounts and app licences are managed, and where you can turn off Activation Lock on company devices.</p>
+      <h3>"All our iPhones have stopped receiving policies. What would you check?"</h3>
+      <p>First the Apple MDM push certificate in Intune, because if it expires Intune can't reach any Apple device. Then the ADE token, which affects new enrolments. If either has expired, it needs renewing with the same Apple Account that created it. I'd also confirm it's not just one device, by checking last check-in times in Intune.</p>
+      <h3>"What's the difference between a supervised and an unsupervised iPhone?"</h3>
+      <p>A supervised iPhone is marked as company-owned, so IT can apply stronger restrictions, install apps silently and manage Activation Lock. Devices become supervised through Automated Device Enrolment or Apple Configurator. You can't supervise a phone already in use without erasing it.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. What replaced Apple Business Manager in April 2026?</p>
+        <button class="opt">Apple Configurator</button><button class="opt" data-right>Apple Business</button><button class="opt">Microsoft Intune</button>
+        <div class="why">Apple Business replaced Apple Business Manager, Apple Business Essentials and Apple Business Connect. It's free and includes built-in device management.</div>
+      </div>
+      <div class="q">
+        <p>2. How long is the Apple MDM push certificate valid for?</p>
+        <button class="opt">30 days</button><button class="opt" data-right>365 days</button><button class="opt">It never expires</button>
+        <div class="why">It lasts 365 days and must be renewed every year with the same Apple Account. There's a 30-day grace period after expiry.</div>
+      </div>
+      <div class="q">
+        <p>3. A new company iPhone went straight to the home screen without enrolling. What's the likely cause?</p>
+        <button class="opt">The user's licence has expired</button><button class="opt">Wi-Fi was too slow</button><button class="opt" data-right>It wasn't assigned to Intune in Apple Business before setup</button>
+        <div class="why">ADE only runs during first setup. Assign the device to the Intune service, sync the token, then erase and set it up again.</div>
+      </div>
+      <div class="q">
+        <p>4. What should you do before wiping a supervised iPhone that might have Activation Lock on?</p>
+        <button class="opt" data-right>Copy the Activation Lock bypass code from Intune</button><button class="opt">Download a new ADE token</button><button class="opt">Release it from Apple Business</button>
+        <div class="why">The bypass code is on the device's Hardware page in Intune and is removed after a wipe. Downloading a token or releasing the device would make things worse.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (35 min)</h2>
+      <ol class="steps">
+        <li>Read Apple's <strong>Intro to Apple Business</strong> and <strong>Link to an external device management service</strong> pages (Sources). You can't sign up at home: Apple Business needs a real, verified organisation.</li>
+        <li>In your <strong>Microsoft 365 Business Premium trial</strong>, open the Intune admin centre: <strong>Devices → Device onboarding → Enrollment → Apple</strong> tab. Open <strong>Apple MDM Push Certificate</strong> and read the steps. Optionally create one for the trial with a personal Apple Account, so you see the real process.</li>
+        <li>On the same tab, open <strong>Enrollment program tokens → Add</strong>. Read the screen and download the public key, but don't continue. Note what Apple Business would need from you.</li>
+        <li>On your own iPhone: open <strong>Settings → General → VPN &amp; Device Management</strong> (likely empty), and <strong>Settings → [your name] → Find My</strong>. That's the Activation Lock switch.</li>
+        <li>On a Mac, if you have one: open <strong>System Settings → General → Device Management</strong>, and run <code>profiles status -type enrollment</code> in Terminal. Read what each line means.</li>
+        <li>On a Mac, run <strong>Apple Diagnostics</strong> using the steps in section 7. Note the reference code it gives.</li>
+        <li>Write a one-page "Apple renewals" note: what expires, where to renew it, which account to use, and who to tell.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://www.apple.com/newsroom/2026/03/introducing-apple-business/">Apple Newsroom – Introducing Apple Business</a></li>
+        <li><a href="https://support.apple.com/guide/business/intro-to-apple-business-axm7909096bf/web">Apple Support – Intro to Apple Business</a></li>
+        <li><a href="https://support.apple.com/guide/business/intro-to-roles-and-permissions-axm97dd59159/web">Apple Support – Roles and permissions in Apple Business</a></li>
+        <li><a href="https://support.apple.com/guide/business/intro-to-managed-apple-accounts-axm78b477c81/web">Apple Support – Intro to Managed Apple Accounts in Apple Business</a></li>
+        <li><a href="https://support.apple.com/guide/business/federated-authentication-microsoft-entra-axm8c1cac980/web">Apple Support – Federated authentication with Microsoft Entra ID</a></li>
+        <li><a href="https://support.apple.com/guide/business/intro-to-device-management-services-axm659f6bd48/web">Apple Support – Intro to device management services in Apple Business</a></li>
+        <li><a href="https://support.apple.com/guide/business/link-to-an-external-device-management-service-axm1c1be359d/web">Apple Support – Link to an external device management service</a></li>
+        <li><a href="https://support.apple.com/guide/business/manage-content-tokens-axme0f8659ec/web">Apple Support – Manage content tokens in Apple Business</a></li>
+        <li><a href="https://support.apple.com/guide/business/turn-off-activation-lock-axm812df1dd8/web">Apple Support – Turn off Activation Lock in Apple Business</a></li>
+        <li><a href="https://support.apple.com/guide/deployment/about-device-supervision-dep1d89f0bff/web">Apple Platform Deployment – About Apple device supervision</a></li>
+        <li><a href="https://support.apple.com/guide/deployment/activation-lock-depf4ab94ef1/web">Apple Platform Deployment – Activation Lock on Apple devices</a></li>
+        <li><a href="https://support.apple.com/en-us/105090">Apple Support – If you forgot your iPhone passcode</a></li>
+        <li><a href="https://support.apple.com/en-us/102550">Apple Support – Use Apple Diagnostics to test your Mac</a></li>
+        <li><a href="https://support.apple.com/guide/mac-help/change-device-management-settings-mh35474/mac">Apple Support – Change Device Management settings on Mac</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-enrollment/apple/create-mdm-push-certificate">Microsoft Learn – Get an Apple MDM push certificate for Intune</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-enrollment/apple/setup-apple-token">Microsoft Learn – Set up an iOS/iPadOS ADE token in Intune</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-enrollment/apple/setup-automated-ios">Microsoft Learn – Set up automated device enrollment for iOS/iPadOS</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-enrollment/apple/manage-devices-tokens-apple">Microsoft Learn – Manage Apple devices and ADE tokens in Intune</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-management/actions/remove-passcode">Microsoft Learn – Device action: Remove passcode</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/intune-service/remote-actions/device-activation-lock-disable">Microsoft Learn – Device action: Disable Activation Lock</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-28-wifi-vpn.html">← Day 28: Wi-Fi and VPN client problems</a>
+      <a href="day-30-backups-rmm.html">Day 30: Backups, restores and RMM tools →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

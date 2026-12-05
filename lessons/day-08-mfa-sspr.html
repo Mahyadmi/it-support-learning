@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 8: MFA methods and self-service password reset · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-08-mfa-sspr">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 2 · Day 8</p>
+      <h1>MFA methods and self-service password reset</h1>
+      <div class="meta"><span class="badge">24 min read</span><span class="badge">Entra ID</span><span class="badge">Admin: MFA + SSPR</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Day 5 looked at MFA from the user's side. Today is the admin side. In Microsoft Entra ID, one place decides which sign-in methods people may use: the <strong>Authentication methods policy</strong>. There you switch on <strong>Microsoft Authenticator</strong>, <strong>passkeys (FIDO2)</strong>, the <strong>Temporary Access Pass</strong> and, while they last, <strong>SMS and voice</strong>. Microsoft retires its own SMS and voice from <strong>1 February 2027</strong>, and passkeys are now the default.</p>
+      <p><strong>Self-service password reset (SSPR)</strong> lets users reset their own password at <code>aka.ms/sspr</code> using the methods they registered. For users synced from Active Directory, <strong>password writeback</strong> sends the new password back to AD. When a user loses their phone, you check who they are, then reset their MFA or give them a Temporary Access Pass.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: from new starter to self-service</h2>
+      <svg viewBox="0 0 360 692" role="img" aria-label="How MFA and SSPR fit together: the admin sets the authentication methods policy, a new starter gets a Temporary Access Pass, they register security info, every sign-in uses MFA, if they forget their password they reset it themselves, in hybrid it is written back to AD, and if they lose their phone the helpdesk checks their identity and resets MFA or issues a new pass">
+<defs><marker id="a8" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Admin sets the methods</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Authentication methods policy:</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">who can use which method.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a8)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">New starter gets a TAP</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Temporary Access Pass: a</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">time-limited code from IT.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a8)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">They register security info</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">One page for MFA and SSPR:</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">Authenticator and a passkey.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a8)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Every sign-in uses MFA</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Enforced by security defaults</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">or Conditional Access (Day 9).</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a8)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Forgot password? Self-serve</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">aka.ms/sspr checks their</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">methods, then sets a new one.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a8)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="543" r="15" fill="#2457d6"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Hybrid? Writeback to AD</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">The new password is written</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">back to Active Directory.</text>
+<path d="M180 582 L180 598" stroke="#8a94a6" stroke-width="2" marker-end="url(#a8)"/>
+<rect x="10" y="606" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="643" r="15" fill="#1f8a4c"/><text x="38" y="648" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">7</text>
+<text x="64" y="632" font-size="16" font-weight="700" fill="#1b2333">Lost phone? Helpdesk helps</text>
+<text x="64" y="653" font-size="14" fill="#3a4357">Check who it is first, then</text>
+<text x="64" y="671" font-size="14" fill="#3a4357">reset MFA or issue a TAP.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>Microsoft Entra admin centre</strong> (entra.microsoft.com) → <strong>Entra ID → Authentication methods</strong>. The <strong>Policies</strong> page (which methods are on, and for whom), <strong>Settings</strong>, <strong>Registration campaign</strong> and <strong>User registration details</strong> (who has registered what).</li>
+        <li><strong>Entra ID → Password reset</strong>. SSPR: who it's for, how many methods are needed, registration, notifications and on-premises integration (writeback).</li>
+        <li><strong>Entra ID → Users</strong> → select a user → <strong>Authentication methods</strong>. One user's methods: add a phone, create a Temporary Access Pass, <strong>Require re-register MFA</strong>, <strong>Reset password</strong>.</li>
+        <li><strong>The user's side:</strong> <code>https://mysignins.microsoft.com/security-info</code> (short link <code>aka.ms/mysecurityinfo</code>). Users add, remove and change their own methods here.</li>
+      </ul>
+      <h3>Admin roles you'll meet</h3>
+      <table>
+        <tr><th>Role</th><th>What it lets you do</th></tr>
+        <tr><td>Helpdesk Administrator</td><td>Reset passwords for non-admin users. Can't manage MFA methods.</td></tr>
+        <tr><td>Authentication Administrator</td><td>View and reset MFA methods, and create a Temporary Access Pass, for non-admin users. A typical 2nd line role.</td></tr>
+        <tr><td>Privileged Authentication Administrator</td><td>The same, but also for admins (except themselves).</td></tr>
+        <tr><td>Authentication Policy Administrator</td><td>Change the Authentication methods policy and SSPR settings. Can't touch individual users' methods.</td></tr>
+        <tr><td>Hybrid Identity Administrator</td><td>Set up Entra Connect and password writeback.</td></tr>
+      </table>
+      <p class="small">Day 9 covers Conditional Access, which decides <em>when</em> MFA is asked for. Today is about <em>which</em> methods exist and how users get them.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. The Authentication methods policy</h2>
+      <p>This is the one place to manage sign-in methods. For each method you choose <strong>Enable</strong>, then target <strong>All users</strong> or selected groups, and exclude groups if needed. You need at least <strong>Authentication Policy Administrator</strong>.</p>
+      <p>There used to be two older places to set methods: the <strong>legacy MFA policy</strong> (the per-user MFA "service settings" page) and the <strong>legacy SSPR policy</strong>. Since <strong>30 September 2025</strong>, methods can no longer be managed there. If you read an old guide that ticks method boxes in those pages, it's out of date.</p>
+      <h3>Open the policy</h3>
+      <ol class="steps">
+        <li>Sign in to the Entra admin centre as at least an <strong>Authentication Policy Administrator</strong>.</li>
+        <li>Go to <strong>Entra ID → Authentication methods → Policies</strong>.</li>
+        <li>Select a method, for example <strong>Microsoft Authenticator</strong>.</li>
+        <li>On <strong>Enable and Target</strong>: turn on <strong>Enable</strong>, pick <strong>All users</strong> or <strong>Select groups</strong>, and add any exclusions. Excluding a group wins over including it.</li>
+        <li>Open <strong>Configure</strong> for method options, then <strong>Save</strong>.</li>
+      </ol>
+      <h3>The methods, from strongest to weakest</h3>
+      <table>
+        <tr><th>Method</th><th>What it is</th><th>Notes</th></tr>
+        <tr><td><strong>Passkey (FIDO2)</strong></td><td>A key pair stored on a device. Unlocked with a PIN, face or fingerprint.</td><td>Phishing-resistant. Device-bound (Authenticator app, security key) or synced (iCloud Keychain, Google Password Manager). Free in all editions.</td></tr>
+        <tr><td><strong>Windows Hello for Business</strong></td><td>A PIN or biometric tied to one Windows PC.</td><td>Phishing-resistant. Usually set up by Intune (Week 4).</td></tr>
+        <tr><td><strong>Microsoft Authenticator</strong></td><td>Push notification with <strong>number matching</strong>, or passwordless phone sign-in.</td><td>Number matching is always on and can't be turned off.</td></tr>
+        <tr><td><strong>Software or hardware OATH token</strong></td><td>A six-digit code (TOTP) from an app or a small key fob.</td><td>Handy for staff without a smartphone.</td></tr>
+        <tr><td><strong>Temporary Access Pass</strong></td><td>A time-limited code issued by IT.</td><td>For onboarding and recovery. See section 3.</td></tr>
+        <tr><td><strong>SMS and voice call</strong></td><td>A code by text, or a phone call.</td><td>Weakest. Microsoft-provided SMS and voice are being retired. See below.</td></tr>
+        <tr><td><strong>Email OTP</strong></td><td>A code sent to an email address.</td><td>For members, only for password reset, not for MFA.</td></tr>
+      </table>
+      <h3>Microsoft Authenticator settings worth knowing</h3>
+      <ul>
+        <li><strong>Number matching</strong> is on for everyone. The user types the number shown on the sign-in screen into the app.</li>
+        <li>Under <strong>Configure</strong> you can add <strong>additional context</strong>: show the <strong>application name</strong> and the <strong>geographic location</strong> in the notification. Both are off by default under "Microsoft managed". Turning them on helps users spot a sign-in that isn't theirs.</li>
+        <li>Passkeys can live in the Authenticator app too. That's enabled through the <strong>Passkey (FIDO2)</strong> method, not the Authenticator one.</li>
+      </ul>
+      <h3>Passkeys (FIDO2)</h3>
+      <ol class="steps">
+        <li><strong>Authentication methods → Policies → Passkey (FIDO2)</strong>.</li>
+        <li>On <strong>Enable and Target</strong>, enable it and choose the users.</li>
+        <li>On <strong>Configure</strong>, set <strong>Allow self-service set up</strong> to <strong>Yes</strong> so users can register their own.</li>
+        <li>Newer tenants use <strong>passkey profiles</strong>: named rule sets, such as "device-bound only, with attestation" for admins, and "synced allowed" for everyone else. Opting in to profiles can't be undone, so 2nd line decides this.</li>
+        <li><strong>Save</strong>.</li>
+      </ol>
+      <p class="small">Users must have done MFA in the last five minutes to add a passkey. Guests can't register passkeys yet. If a user's UPN changes, they must delete and re-add their passkey.</p>
+      <h3>SMS and voice: the big change</h3>
+      <p>Microsoft is moving everyone to passkeys. The timeline, from Microsoft Learn:</p>
+      <table>
+        <tr><th>Date</th><th>What happens</th></tr>
+        <tr><td>1 September 2026</td><td>Passkeys become the default. Users enabled for SMS or voice are automatically enabled for passkeys, and the registration campaign nudges them to set one up.</td></tr>
+        <tr><td>30 October 2026</td><td>Firms that truly need SMS or voice can choose a telephony provider in Microsoft Security Store.</td></tr>
+        <tr><td><strong>1 February 2027</strong></td><td>Microsoft-provided SMS and voice retired for all users except Global Administrators and external users. Anyone whose only method is SMS or voice must register a passkey before they can carry on.</td></tr>
+        <tr><td>1 July 2027</td><td>The same for Global Administrators and external users.</td></tr>
+      </table>
+      <p>This affects <strong>SSPR</strong> too. As 1st line, your job right now is to help users who still rely on text messages get Authenticator or a passkey set up before February.</p>
+      <h3>Two settings that run in the background</h3>
+      <ul>
+        <li><strong>System-preferred authentication</strong> (<strong>Authentication methods → Settings</strong>). On by default ("Microsoft managed"). At sign-in, Entra ID asks for the strongest method the user has, not the one they picked as default. So a user who set "text me" as default may still be asked for their passkey or Authenticator.</li>
+        <li><strong>Registration campaign</strong> (<strong>Authentication methods → Registration campaign</strong>). Nudges users at sign-in to set up a passkey or Authenticator. States: <strong>Microsoft managed</strong>, <strong>Enabled</strong>, <strong>Disabled</strong>.</li>
+      </ul>
+      <h3>Where security defaults fit</h3>
+      <p>Day 5 covered <strong>security defaults</strong>: the free, on/off switch that makes everyone register for MFA with Microsoft Authenticator and blocks legacy sign-in. Security defaults decide <em>that</em> MFA is required. The Authentication methods policy decides <em>which</em> methods are allowed. Once a firm needs exceptions or rules (who, which apps, from where), it turns security defaults off and uses Conditional Access instead (Day 9).</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Combined registration: one page for MFA and SSPR</h2>
+      <p>Users register their methods once, on the <strong>Security info</strong> page, and those methods work for both MFA and password reset. This is called <strong>combined registration</strong>. It's on for every tenant now.</p>
+      <ul>
+        <li><strong>Interrupt mode:</strong> a wizard at sign-in. "More information required" appears when policy says the user must register, for example because MFA or SSPR is required and they have no methods yet.</li>
+        <li><strong>Manage mode:</strong> the user goes to <code>https://mysignins.microsoft.com/security-info</code> (or <code>aka.ms/mysecurityinfo</code>, or <strong>Security info</strong> in My Account) to add, delete or change methods, and change their default method.</li>
+      </ul>
+      <h3>Talk a user through adding Authenticator</h3>
+      <ol class="steps">
+        <li>On the PC, open <code>aka.ms/mysecurityinfo</code> and sign in.</li>
+        <li>Select <strong>Add sign-in method</strong> and choose <strong>Microsoft Authenticator</strong>.</li>
+        <li>On the phone, install Microsoft Authenticator from the App Store or Google Play. In the app, add a <strong>work or school account</strong> and scan the QR code on the PC.</li>
+        <li>The PC sends a test notification. The user types the number shown into the app.</li>
+        <li>Tell them to add a second method too, such as a passkey. One method is a single point of failure.</li>
+      </ol>
+      <h3>Check who has registered</h3>
+      <p><strong>Entra ID → Authentication methods → User registration details</strong> shows each user's registered methods, and whether they're capable of MFA and SSPR. Filter it to find people who only have SMS.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Temporary Access Pass (TAP)</h2>
+      <p>A TAP is a time-limited passcode that an admin creates. It counts as strong authentication. Users use it to sign in <strong>without a password or phone</strong>, so they can register Authenticator, a passkey or Windows Hello. It's ideal for new starters and for someone who has lost their phone.</p>
+      <h3>Turn on TAP (once, per tenant)</h3>
+      <ol class="steps">
+        <li>As an <strong>Authentication Policy Administrator</strong>: <strong>Authentication methods → Policies → Temporary Access Pass</strong>.</li>
+        <li><strong>Enable</strong> it and choose the users or groups it applies to.</li>
+        <li>Optionally, <strong>Configure</strong> the settings below. <strong>Save</strong>.</li>
+      </ol>
+      <table>
+        <tr><th>Setting</th><th>Default</th><th>Allowed</th></tr>
+        <tr><td>Minimum lifetime</td><td>1 hour</td><td>10 minutes to 30 days</td></tr>
+        <tr><td>Maximum lifetime</td><td>8 hours</td><td>10 minutes to 30 days</td></tr>
+        <tr><td>Default lifetime</td><td>1 hour</td><td>10 minutes to 30 days</td></tr>
+        <tr><td>One-time use</td><td>No</td><td>Yes or No</td></tr>
+        <tr><td>Length</td><td>8 characters</td><td>8 to 48</td></tr>
+      </table>
+      <h3>Create a TAP for a user</h3>
+      <ol class="steps">
+        <li>Sign in as at least an <strong>Authentication Administrator</strong>.</li>
+        <li><strong>Entra ID → Users</strong> → select the user → <strong>Authentication methods</strong>.</li>
+        <li>Select <strong>Add authentication method</strong> → <strong>Temporary Access Pass</strong>.</li>
+        <li>Set a start time or lifetime if needed, then <strong>Add</strong>.</li>
+        <li><strong>Copy the pass now.</strong> You can't see it again after you select <strong>OK</strong>. Give it to the user by a safe route, such as in person or by phone after checking their identity.</li>
+      </ol>
+      <ul>
+        <li>A user can only have <strong>one</strong> TAP. Creating a new one replaces the old one.</li>
+        <li>With a <strong>one-time</strong> TAP, the user must finish registering a passwordless method within <strong>10 minutes</strong> of signing in.</li>
+        <li>External guests can't be given a TAP.</li>
+        <li>TAP doesn't work with the NPS extension (some VPNs) or the AD FS adapter.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>4. Self-service password reset (SSPR)</h2>
+      <p>SSPR lets users reset a forgotten password, or unlock their account, without calling you. Fewer tickets, and help at 2am.</p>
+      <h3>Licences</h3>
+      <table>
+        <tr><th>Feature</th><th>Included in</th></tr>
+        <tr><td>Cloud user changes their own password (knows the old one)</td><td>All plans, even Entra ID Free</td></tr>
+        <tr><td>Cloud user resets a forgotten password</td><td>Microsoft 365 Business Standard, Business Premium, Entra ID P1 or P2</td></tr>
+        <tr><td>Synced (hybrid) user resets, with writeback to AD</td><td>Microsoft 365 Business Premium, Entra ID P1 or P2</td></tr>
+      </table>
+      <h3>Switch on SSPR</h3>
+      <ol class="steps">
+        <li>Sign in as at least an <strong>Authentication Policy Administrator</strong>. Go to <strong>Entra ID → Password reset</strong>.</li>
+        <li><strong>Properties</strong>: set <strong>Self service password reset enabled</strong> to <strong>Selected</strong> (one pilot group, nested groups work) or <strong>All</strong>. <strong>Save</strong>.</li>
+        <li><strong>Authentication methods</strong>: set <strong>Number of methods required to reset</strong> to <strong>2</strong>. Which methods count is now set in the Authentication methods policy (section 1). Security questions are the exception: they're still switched on here, but Microsoft retires them for SSPR in <strong>March 2027</strong>.</li>
+        <li><strong>Registration</strong>: <strong>Require users to register when signing in</strong> → <strong>Yes</strong>. Set <strong>Number of days before users are asked to reconfirm their authentication information</strong> (0 to 730; 180 is common).</li>
+        <li><strong>Notifications</strong>: <strong>Notify users on password resets?</strong> → <strong>Yes</strong>. <strong>Notify all admins when other admins reset their password?</strong> → <strong>Yes</strong>.</li>
+        <li><strong>Customization</strong>: set <strong>Customize helpdesk link</strong> to <strong>Yes</strong> and enter your service desk's email or URL, so stuck users know who to contact.</li>
+      </ol>
+      <p class="small">Admin accounts follow their own, stricter reset policy that needs two methods. You don't control it from this page.</p>
+      <h3>What the user does</h3>
+      <ol class="steps">
+        <li>Registers methods at <code>aka.ms/ssprsetup</code> (or Security info).</li>
+        <li>When locked out, goes to <code>aka.ms/sspr</code>, or selects <strong>Forgot my password</strong> on the Microsoft sign-in page.</li>
+        <li>Enters their work account and the captcha, proves who they are with the required number of methods, and sets a new password.</li>
+      </ol>
+      <h3>Reset from the Windows sign-in screen</h3>
+      <p>On Entra joined or hybrid joined Windows 10/11 PCs, users can get a <strong>Reset password</strong> link on the lock screen. 2nd line turns it on with an Intune <strong>Settings catalog</strong> profile: <strong>Authentication → Allow Aad Password Reset → Allow</strong>. It doesn't work over Remote Desktop.</p>
+    </section>
+
+    <section class="card">
+      <h2>5. Password writeback (hybrid)</h2>
+      <p>If a user is synced from Active Directory (Day 6), their password really lives in AD. Without writeback, SSPR just tells them to contact their administrator. With writeback, a reset in the cloud is written straight back to AD, so the new password works on their domain PC and file shares too.</p>
+      <ul>
+        <li><strong>Licence:</strong> Business Premium or Entra ID P1.</li>
+        <li><strong>Who sets it up:</strong> 2nd or 3rd line, as a <strong>Hybrid Identity Administrator</strong>.</li>
+        <li><strong>AD permissions:</strong> the Entra Connect account needs Reset password, Change password, Write lockoutTime and Write pwdLastSet on user objects.</li>
+      </ul>
+      <h3>Turn it on (for awareness)</h3>
+      <ol class="steps">
+        <li><strong>Entra Connect Sync:</strong> on the Connect server, open the wizard → <strong>Configure</strong> → <strong>Customize synchronization options</strong> → <strong>Optional features</strong> → tick <strong>Password writeback</strong> → finish. (With <strong>Cloud Sync</strong>, it's a tick box in the cloud instead.)</li>
+        <li>Entra admin centre → <strong>Entra ID → Password reset → On-premises integration</strong>.</li>
+        <li>Tick <strong>Write back passwords to your on-premises directory</strong> (or <strong>Write back passwords with Microsoft Entra Connect cloud sync</strong>).</li>
+        <li>Set <strong>Allow users to unlock accounts without resetting their password</strong> to <strong>Yes</strong>. <strong>Save</strong>.</li>
+      </ol>
+      <p>The new password must still meet the <strong>AD password policy</strong> (length, history, complexity). If a user resets twice in one day and AD's <strong>Minimum password age</strong> is 1 day, the second reset fails. Microsoft suggests a minimum age of 0 for this reason.</p>
+    </section>
+
+    <section class="card">
+      <h2>6. Resetting MFA for a user</h2>
+      <p>The most common MFA ticket: "I've got a new phone" or "I lost my phone". The rule: <strong>verify who you're talking to first</strong>. Attackers phone helpdesks pretending to be users, precisely to get MFA reset. Use your firm's ID check, such as a call back on the number in HR records, or confirmation from their manager.</p>
+      <h3>On the user's Authentication methods page</h3>
+      <p><strong>Entra ID → Users</strong> → select the user → <strong>Authentication methods</strong>. You'll see what they have registered, plus these actions:</p>
+      <table>
+        <tr><th>Action</th><th>What it does</th></tr>
+        <tr><td><strong>Require re-register MFA</strong></td><td>Deletes their phone numbers, Microsoft Authenticator registrations and software OATH tokens, and deactivates hardware OATH tokens. They set up MFA again at next sign-in.</td></tr>
+        <tr><td><strong>Add authentication method</strong></td><td>Add a phone number or email for them, or create a <strong>Temporary Access Pass</strong>.</td></tr>
+        <tr><td><strong>Revoke sessions</strong></td><td>Kills their refresh tokens, so every app must sign in again. Use it when you suspect compromise (Day 5).</td></tr>
+        <tr><td><strong>Reset password</strong></td><td>Sets a temporary password they must change at next sign-in.</td></tr>
+      </table>
+      <h3>"New phone, old one wiped" — the modern way</h3>
+      <ol class="steps">
+        <li>Verify the caller's identity using your firm's process. Note in the ticket how you did it.</li>
+        <li>As at least an <strong>Authentication Administrator</strong>, open the user → <strong>Authentication methods</strong>.</li>
+        <li>Remove the old phone's Authenticator registration, or select <strong>Require re-register MFA</strong> if everything is out of date.</li>
+        <li>Create a <strong>Temporary Access Pass</strong> (one-time, 1 hour) and read it to them over the verified call.</li>
+        <li>They sign in with the TAP at <code>aka.ms/mysecurityinfo</code> and add Authenticator (and ideally a passkey) on the new phone.</li>
+        <li>Ask them to sign in once more to confirm it works. Close the ticket with what you changed.</li>
+      </ol>
+      <p class="small">For admin accounts you need <strong>Privileged Authentication Administrator</strong>. If you don't have it, escalate. Don't share your account or ask a Global Admin to "just do it" without a ticket.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "I got a new iPhone and Authenticator is empty"</h3>
+      <p><strong>Symptom:</strong> Sign-in keeps sending the approval to the old phone, which was traded in. The user can't get into Outlook.<br>
+      <strong>Cause:</strong> The Authenticator registration was tied to the old phone. They had no second method, and didn't use Authenticator's backup.<br>
+      <strong>Fix:</strong> Verify their identity by calling back on the number in HR records. Open the user → <strong>Authentication methods</strong>, remove the old Authenticator entry (or <strong>Require re-register MFA</strong>), and issue a one-time <strong>Temporary Access Pass</strong>. They sign in with it at <code>aka.ms/mysecurityinfo</code> and add Authenticator on the new phone. Ask them to add a passkey or second method before closing.</p>
+      <h3>Ticket 2: "Password reset says contact your administrator"</h3>
+      <p><strong>Symptom:</strong> A user at a branch office tries <code>aka.ms/sspr</code>. After proving their identity, they see a message telling them to contact their administrator.<br>
+      <strong>Cause:</strong> The user is synced from AD, and <strong>password writeback</strong> isn't set up (or the writeback service on the Connect server has an error).<br>
+      <strong>Fix:</strong> Reset the password in <strong>ADUC</strong> this time, ticking <strong>User must change password at next logon</strong> if your process allows. Then raise it with 2nd line: check <strong>Password reset → On-premises integration</strong> and the Connect server. Note it in the ticket so it's tracked as a problem, not repeated as single incidents.</p>
+      <h3>Ticket 3: "SSPR won't let me reset, it wants two methods"</h3>
+      <p><strong>Symptom:</strong> The user only set up Authenticator. SSPR asks for a second method they never registered.<br>
+      <strong>Cause:</strong> <strong>Number of methods required to reset</strong> is 2. For SSPR, Authenticator and OATH codes count as one method together.<br>
+      <strong>Fix:</strong> Reset the password for them this time (Helpdesk Administrator is enough), after checking their identity. Then ask them to add a second method, such as a mobile number or email, at <code>aka.ms/mysecurityinfo</code>. Check <strong>User registration details</strong> to find others in the same position.</p>
+      <h3>Ticket 4: "Microsoft keeps asking me to set up a passkey"</h3>
+      <p><strong>Symptom:</strong> Since September, several staff who use text-message codes see a prompt to create a passkey at every sign-in. They skip it and call IT.<br>
+      <strong>Cause:</strong> The <strong>registration campaign</strong> is nudging SMS and voice users to passkeys ahead of the <strong>1 February 2027</strong> SMS and voice retirement.<br>
+      <strong>Fix:</strong> Explain the change calmly: text codes are being retired and a passkey is quicker and safer. Talk them through creating a passkey in the Authenticator app (or their phone's password manager, if your policy allows synced passkeys). Tell your team lead how many users are affected, so it can be planned before February.</p>
+      <h3>Ticket 5: "The new starter's TAP doesn't work"</h3>
+      <p><strong>Symptom:</strong> A new starter types the Temporary Access Pass on their first morning. It's rejected.<br>
+      <strong>Cause:</strong> The TAP was created the day before with the default <strong>1 hour</strong> lifetime, so it had expired. (Other causes: it was one-time and already used, or a colleague created a second TAP, which replaced the first.)<br>
+      <strong>Fix:</strong> Create a new TAP when they're with you, or use the <strong>start time</strong> option to make it active from 8:30am on their first day. Copy it before selecting OK. Update your joiner checklist (Day 10).</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Resetting MFA without checking identity.</strong> This is exactly what social engineers want. Always verify, and record how.</li>
+        <li><strong>Only one method per user.</strong> One lost phone becomes a ticket. Encourage two: Authenticator plus a passkey, or a second phone.</li>
+        <li><strong>Following old guides.</strong> Method tick boxes in the legacy MFA and SSPR pages stopped working on 30 September 2025. Use <strong>Authentication methods → Policies</strong>.</li>
+        <li><strong>Relying on SMS.</strong> Microsoft-provided SMS and voice retire from 1 February 2027. Move people now.</li>
+        <li><strong>Losing the TAP value.</strong> It's shown once. Copy it before you select OK.</li>
+        <li><strong>Creating a TAP the night before.</strong> The default lifetime is 1 hour. Set a start time instead.</li>
+        <li><strong>Expecting SSPR to work for synced users without writeback.</strong> It won't. They'll be told to contact you.</li>
+        <li><strong>Forgetting AD's password rules.</strong> A writeback reset still has to pass AD's password policy and minimum password age.</li>
+        <li><strong>Tip:</strong> the user's <strong>Authentication methods</strong> page shows what they actually have. Check it before you change anything.</li>
+        <li><strong>Tip:</strong> the sign-in logs (<strong>Entra ID → Monitoring &amp; health → Sign-in logs</strong>) show which MFA method was used and why a sign-in failed.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Authentication methods policy</dt><dd>The one place in Entra ID that sets which sign-in methods are allowed, and for whom.</dd>
+        <dt>Microsoft Authenticator</dt><dd>Microsoft's phone app for push approvals with number matching, codes and passkeys.</dd>
+        <dt>Number matching</dt><dd>The user types the number from the sign-in screen into the app. Stops blind approvals.</dd>
+        <dt>Passkey (FIDO2)</dt><dd>A phishing-resistant credential stored on a device or security key, unlocked with PIN or biometrics.</dd>
+        <dt>Device-bound / synced passkey</dt><dd>Device-bound stays on one device. Synced is copied by iCloud Keychain or Google Password Manager.</dd>
+        <dt>Temporary Access Pass (TAP)</dt><dd>A time-limited code from IT, used to sign in and register methods without a phone.</dd>
+        <dt>Combined registration</dt><dd>One Security info page where users register methods for both MFA and SSPR.</dd>
+        <dt>System-preferred authentication</dt><dd>Entra ID asks for the user's strongest registered method at sign-in.</dd>
+        <dt>Registration campaign</dt><dd>Prompts at sign-in that nudge users to set up a passkey or Authenticator.</dd>
+        <dt>SSPR</dt><dd>Self-service password reset. Users reset or unlock their own account.</dd>
+        <dt>Password writeback</dt><dd>Sends a password reset in the cloud back to on-premises AD.</dd>
+        <dt>Require re-register MFA</dt><dd>Admin action that clears a user's phone and Authenticator methods so they set MFA up again.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"Password resets and locked-out users have been part of my support work for nearly ten years. I'm newer to Entra ID, so I've been practising in a Microsoft 365 trial tenant. I've set up self-service password reset, turned on Temporary Access Pass, and registered Authenticator and a passkey on my own phone. For a lost-phone call, I'd verify the person first, then clear the old method and issue a short TAP so they can re-register. I'm also aware Microsoft is retiring its own SMS and voice from February 2027, so I'd help move people to Authenticator or passkeys."</blockquote>
+      <p class="small">Only say "I've set up" once you've done today's hands-on tasks.</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"A user has a new phone and can't do MFA. What do you do?"</h3>
+      <p>First I verify their identity using the company's process, because MFA resets are a social engineering target. Then, as an Authentication Administrator, I remove the old Authenticator registration or require re-registration, and issue a one-time Temporary Access Pass. They use it to register Authenticator on the new phone. I'd encourage a second method so it doesn't happen again.</p>
+      <h3>"Why might SSPR not work for a hybrid user?"</h3>
+      <p>Their password lives in Active Directory, so it needs password writeback through Entra Connect or Cloud Sync, and Business Premium or Entra ID P1. Without it they're told to contact their administrator. Even with writeback, the new password must meet AD's password policy, including minimum password age.</p>
+      <h3>"Which MFA method would you recommend, and why?"</h3>
+      <p>Passkeys, because they're phishing-resistant: they only work on the real Microsoft sign-in page. Microsoft Authenticator with number matching is a good next step. I'd avoid SMS where possible. It's the weakest, and Microsoft is retiring its own SMS and voice from February 2027.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. Where do you choose which MFA methods users are allowed to register?</p>
+        <button class="opt">Per-user MFA service settings</button><button class="opt" data-right>Entra ID → Authentication methods → Policies</button><button class="opt">Microsoft 365 admin centre → Billing</button>
+        <div class="why">The Authentication methods policy is the one place for methods. The legacy MFA and SSPR pages stopped managing methods on 30 September 2025.</div>
+      </div>
+      <div class="q">
+        <p>2. You create a Temporary Access Pass with the default settings at 5pm for a 9am start. What happens?</p>
+        <button class="opt">It works, a TAP lasts 30 days</button><button class="opt" data-right>It has expired: the default lifetime is 1 hour</button><button class="opt">It only works on a phone</button>
+        <div class="why">The default TAP lifetime is 1 hour (the policy allows 10 minutes to 30 days). Create it when they arrive, or set a start time.</div>
+      </div>
+      <div class="q">
+        <p>3. A synced user resets their password at aka.ms/sspr. What's needed for the new password to work on their domain PC?</p>
+        <button class="opt" data-right>Password writeback</button><button class="opt">Security defaults</button><button class="opt">A dynamic group</button>
+        <div class="why">Password writeback (via Entra Connect or Cloud Sync, with P1 or Business Premium) writes the cloud reset back to Active Directory.</div>
+      </div>
+      <div class="q">
+        <p>4. What happens from 1 February 2027 to most users whose only MFA method is SMS?</p>
+        <button class="opt">Nothing, SMS stays forever</button><button class="opt">Their account is deleted</button><button class="opt" data-right>They must register a passkey to keep signing in</button>
+        <div class="why">Microsoft-provided SMS and voice are retired for most users on 1 February 2027. Users with only SMS or voice get a blocking prompt to register a passkey.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (40 min)</h2>
+      <ol class="steps">
+        <li>Use your <strong>Microsoft 365 Business Premium trial</strong> from Day 2. Create a test user, <em>sspr.test</em>, and a security group <em>SSPR-Pilot</em> with them in it.</li>
+        <li>Go to <strong>Entra ID → Authentication methods → Policies</strong>. Note which methods are enabled and for whom. Open <strong>Microsoft Authenticator → Configure</strong> and read the options.</li>
+        <li>Enable <strong>Temporary Access Pass</strong> for <em>SSPR-Pilot</em>. Open the test user → <strong>Authentication methods → Add authentication method → Temporary Access Pass</strong>. Copy the pass.</li>
+        <li>In a private browser window, go to <code>aka.ms/mysecurityinfo</code> and sign in as the test user with the TAP. Add <strong>Microsoft Authenticator</strong> on your iPhone, then add a <strong>passkey</strong> too.</li>
+        <li>Go to <strong>Entra ID → Password reset</strong>. Set <strong>Selected</strong> → <em>SSPR-Pilot</em>, 2 methods, registration required, notifications on. Save.</li>
+        <li>In a private window, go to <code>aka.ms/sspr</code> and reset the test user's password. Check the notification email if you gave them a mailbox.</li>
+        <li>Back on the user's <strong>Authentication methods</strong> page, select <strong>Require re-register MFA</strong>. Sign in again and see what the user sees.</li>
+        <li>Open <strong>Authentication methods → User registration details</strong> and find your test user.</li>
+        <li>Write two sentences: "How I'd handle a lost-phone call safely, and why I'd move users off SMS."</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-methods-manage">Microsoft Learn – Authentication methods policy</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-authentication-passkeys-fido2">Microsoft Learn – Enable passkeys (FIDO2) in Microsoft Entra ID</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sms-voice-retirement">Microsoft Learn – Passkeys by default and retirement of Microsoft-provided SMS and voice</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sms-voice-retirement-faq">Microsoft Learn – FAQ for Microsoft-provided SMS and voice retirement</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-default-enablement">Microsoft Learn – Protecting authentication methods (Microsoft managed defaults)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-system-preferred-multifactor-authentication">Microsoft Learn – System-preferred authentication</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-mfa-registration-campaign">Microsoft Learn – Run a registration campaign</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/authentication/howto-authentication-temporary-access-pass">Microsoft Learn – Configure a Temporary Access Pass</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-registration-mfa-sspr-combined">Microsoft Learn – Combined registration for SSPR and MFA</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/authentication/tutorial-enable-sspr">Microsoft Learn – Enable self-service password reset</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-howitworks">Microsoft Learn – Self-service password reset deep dive</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-licensing">Microsoft Learn – SSPR licensing</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-security-questions">Microsoft Learn – Security questions (retiring for SSPR in March 2027)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/authentication/howto-sspr-windows">Microsoft Learn – Enable SSPR on the Windows sign-in screen</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/authentication/tutorial-enable-sspr-writeback">Microsoft Learn – Enable password writeback</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/authentication/howto-mfa-userdevicesettings">Microsoft Learn – Manage a user's authentication methods</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-07-entra-users-groups.html">← Day 7: Entra ID users and groups</a>
+      <a href="day-09-conditional-access.html">Day 9: Conditional Access basics →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

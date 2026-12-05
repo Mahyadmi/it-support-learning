@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 12: Everyday AD tasks: reset, unlock, groups · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-12-aduc-tasks">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 3 · Day 12</p>
+      <h1>Everyday AD tasks: reset, unlock, groups</h1>
+      <div class="meta"><span class="badge">24 min read</span><span class="badge">ADUC + ADAC</span><span class="badge">Lockouts + groups</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Most Active Directory tickets are the same few jobs: <strong>reset a password</strong>, <strong>unlock an account</strong>, <strong>add someone to a group</strong>, and <strong>disable or move</strong> an account. You do them in <strong>ADUC</strong>, <strong>ADAC</strong> or PowerShell, after checking who you're talking to.</p>
+      <p>If an account <strong>keeps</strong> locking, unlocking it again won't help. Find the source: event <strong>4740</strong> on the <strong>PDC emulator</strong> names the computer the bad passwords came from. For groups, remember the <strong>scopes</strong> (domain local, global, universal) and the <strong>AGDLP</strong> pattern, and that new group rights need the user to <strong>sign out and back in</strong>.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: a repeat lockout, start to fix</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="A repeat lockout from start to fix: an old password is saved on a device, it keeps trying it, the domain controller counts bad attempts, the account locks and the PDC emulator logs event 4740 with the caller computer name, the helpdesk follows that name to the device, and the fix is to update the saved password and then unlock the account">
+<defs><marker id="a12" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">User changes password</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">But the old one is still saved</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">on a phone, drive map or task.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a12)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Bad attempts are counted</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">The device keeps retrying.</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">The DC counts each failure.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a12)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Threshold hit: locked</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">The PDC emulator logs event</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">4740 in its Security log.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a12)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Read Caller Computer Name</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">It names the PC or server the</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">bad passwords came from.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a12)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Find the saved password</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Credential Manager, old session,</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">service, task, or phone Wi-Fi.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a12)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Fix it, then unlock</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Update or remove the old one,</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">unlock, and it stays unlocked.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>Active Directory Users and Computers (ADUC)</strong>, <code>dsa.msc</code>. Right-click menus for reset, disable, move and groups. Turn on <strong>View → Advanced Features</strong> for the extra tabs.</li>
+        <li><strong>Active Directory Administrative Center (ADAC)</strong>, <code>dsac.exe</code>. <strong>Global Search</strong>, a quick reset dialog, the <strong>AD Recycle Bin</strong> and fine-grained password policies.</li>
+        <li><strong>Event Viewer</strong> (<code>eventvwr.msc</code>) connected to the <strong>PDC emulator</strong>, for lockout events.</li>
+        <li><strong>PowerShell</strong> with the <code>ActiveDirectory</code> module (part of RSAT). Handy one-liners below; Day 24 goes further.</li>
+      </ul>
+      <h3>Rights you need</h3>
+      <p>Normally a <strong>delegated</strong> helpdesk group on the user OUs (Day 11): reset passwords, unlock, and maybe modify group membership. You shouldn't need Domain Admin for any task on this page. Accounts in admin groups are protected on purpose; escalate those.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. First: who's asking?</h2>
+      <p>A password reset hands someone the keys to an account. Attackers phone helpdesks pretending to be staff, often "a manager who's travelling and in a hurry".</p>
+      <ul>
+        <li>Follow your <strong>identity check</strong> process every time: call back on the number in the directory, ask the line manager, or use your verification tool.</li>
+        <li>Never reset because of an email or a Teams message from an unknown or external account.</li>
+        <li>Be extra careful with <strong>admin</strong>, <strong>finance</strong> and <strong>executive</strong> accounts. Escalate if anything feels off.</li>
+        <li>Give the new password by a safe route, and always tick <strong>User must change password at next logon</strong>.</li>
+        <li>If your firm uses Entra self-service password reset with writeback (Day 8), point users to that first. It's quicker and safer.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>2. Reset a password</h2>
+      <h3>In ADUC</h3>
+      <ol class="steps">
+        <li>Find the user: right-click the domain → <strong>Find…</strong>, type the name, <strong>Find Now</strong>.</li>
+        <li>Right-click the user → <strong>Reset Password…</strong></li>
+        <li>Type the new password twice.</li>
+        <li>Tick <strong>User must change password at next logon</strong>.</li>
+        <li>If they're locked out too, tick <strong>Unlock the user's account</strong>. The dialog shows the current lockout status.</li>
+        <li>Select <strong>OK</strong>. Note the ticket number, not the password, in the ticket.</li>
+      </ol>
+      <h3>In ADAC</h3>
+      <ol class="steps">
+        <li>Open ADAC and use <strong>Global Search</strong> (left-hand pane) to find the user.</li>
+        <li>Select the user and choose <strong>Reset password…</strong> in the <strong>Tasks</strong> pane (or right-click).</li>
+        <li>Type the password twice, tick <strong>User must change password at next log on</strong> and, if needed, <strong>Unlock account</strong>. <strong>OK</strong>.</li>
+      </ol>
+      <h3>In PowerShell</h3>
+      <p><code>Set-ADAccountPassword -Identity sam.patel -Reset -NewPassword (Read-Host -AsSecureString "New password")</code><br>
+      <code>Set-ADUser -Identity sam.patel -ChangePasswordAtLogon $true</code></p>
+      <h3>Things that catch people out</h3>
+      <ul>
+        <li><strong>Remote laptops.</strong> Windows signs in with a <strong>cached</strong> copy of the old password when no DC is reachable. Get the user on the VPN (or into the office) first. Then lock the screen and unlock it with the new password, so the laptop learns it.</li>
+        <li><strong>Hybrid users.</strong> The new password reaches Microsoft 365 through password hash sync, usually within a couple of minutes (Day 6).</li>
+        <li><strong>"The password does not meet the password policy requirements."</strong> Too short, too simple, or reused. Check the policy (section 3) and try a longer passphrase.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>3. Account lockout: the policy and the unlock</h2>
+      <p>The lockout policy has three settings. In most domains they're in the <strong>Default Domain Policy</strong> GPO: <strong>Computer Configuration → Policies → Windows Settings → Security Settings → Account Policies → Account Lockout Policy</strong>.</p>
+      <table>
+        <tr><th>Setting</th><th>Meaning</th></tr>
+        <tr><td>Account lockout threshold</td><td>How many bad passwords before the account locks. <strong>0 means never lock</strong>, which is the default in a new domain. Microsoft's guidance suggests around 10 as a starting point.</td></tr>
+        <tr><td>Account lockout duration</td><td>How long it stays locked before unlocking itself. 0 means until an admin unlocks it.</td></tr>
+        <tr><td>Reset account lockout counter after</td><td>Minutes after which the bad-password count goes back to 0. Must be no longer than the duration.</td></tr>
+      </table>
+      <p class="small">Different rules for some users (for example admins) come from <strong>fine-grained password policies</strong>, made in ADAC under <em>System → Password Settings Container</em>. In ADAC, a user's <strong>View resultant password settings</strong> shows which one applies. New Windows 11 installs also have their own local default (10 attempts, 10 minutes) for <em>local</em> accounts.</p>
+      <h3>Unlock in ADUC</h3>
+      <ol class="steps">
+        <li>Open the user → <strong>Account</strong> tab.</li>
+        <li>If locked, you'll see <strong>Unlock account. This account is currently locked out on this Active Directory Domain Controller.</strong> Tick it.</li>
+        <li>Select <strong>OK</strong>. Ask the user to try again.</li>
+      </ol>
+      <p>Or use the <strong>Unlock</strong> tick box in the Reset Password dialog. In PowerShell: <code>Unlock-ADAccount -Identity sam.patel</code>. To list every locked account: <code>Search-ADAccount -LockedOut</code>.</p>
+      <ul>
+        <li><strong>Unlocking doesn't change the password.</strong> If the user really forgot it, reset it as well.</li>
+        <li>Lockouts and unlocks <strong>replicate between DCs</strong>. In a multi-site domain, an unlock can take a few minutes to reach the user's local DC. ADUC's title bar shows which DC you're on.</li>
+        <li>If it locks again within minutes, <strong>stop unlocking</strong> and find the source (next section).</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>4. Finding the lockout source (event 4740)</h2>
+      <p>When an account locks, Windows writes event <strong>4740, "A user account was locked out"</strong>, to the Security log. Lockouts are processed by the <strong>PDC emulator</strong>, so that's the best single DC to search. The key field is <strong>Caller Computer Name</strong>: the machine the failed sign-ins came from.</p>
+      <h3>Step by step in Event Viewer</h3>
+      <ol class="steps">
+        <li>Find the PDC emulator: <code>netdom query fsmo</code>, or <code>(Get-ADDomain).PDCEmulator</code>.</li>
+        <li>Open <strong>Event Viewer</strong>. Right-click <strong>Event Viewer (Local)</strong> → <strong>Connect to Another Computer…</strong> → type the PDC's name. (You need rights to read its Security log. If you don't, ask 2nd line.)</li>
+        <li>Go to <strong>Windows Logs → Security</strong>. In the right-hand pane, choose <strong>Filter Current Log…</strong></li>
+        <li>In <strong>&lt;All Event IDs&gt;</strong>, type <code>4740</code>. <strong>OK</strong>.</li>
+        <li>Open the newest event for the user. Under <strong>Account That Was Locked Out</strong>, check the name. Under <strong>Additional Information</strong>, read <strong>Caller Computer Name</strong>.</li>
+      </ol>
+      <p>The same in PowerShell (run as someone who can read the PDC's Security log):<br>
+      <code>Get-WinEvent -ComputerName DC01 -FilterHashtable @{LogName='Security'; Id=4740} -MaxEvents 20</code></p>
+      <p>And a quick look at the account itself:<br>
+      <code>Get-ADUser sam.patel -Properties LockedOut, BadLogonCount, LastBadPasswordAttempt, AccountLockoutTime</code></p>
+      <h3>What the caller computer tells you</h3>
+      <table>
+        <tr><th>Caller is…</th><th>Usual cause and where to look</th></tr>
+        <tr><td>The user's own PC</td><td>Saved credentials in <strong>Credential Manager</strong> (Control Panel → Credential Manager → Windows Credentials), a mapped drive saved with the old password, or an app with a stored login.</td></tr>
+        <tr><td>Another PC</td><td>The user is still signed in there (hot desk, meeting room PC), or someone else is typing their name.</td></tr>
+        <tr><td>A server</td><td>A <strong>disconnected RDP session</strong>, a <strong>scheduled task</strong> or a <strong>service</strong> running as the user. Check Task Scheduler and Services on that server.</td></tr>
+        <tr><td>An NPS / RADIUS server</td><td>A <strong>phone or laptop on company Wi-Fi</strong> still using the old password. Forget and re-add the Wi-Fi network on each device.</td></tr>
+        <tr><td>A mail or web server, or blank</td><td>Something signing in through that server, such as a phone's mail app. The server's own logs (or 2nd line) are the next step.</td></tr>
+        <tr><td>A name you don't recognise</td><td>Could be an attack (password guessing). Don't just unlock. Tell the security team.</td></tr>
+      </table>
+      <ul>
+        <li>On DCs, event <strong>4771</strong> (Kerberos pre-authentication failed, failure code <code>0x18</code> = wrong password) shows the <strong>Client Address</strong> (IP). Handy when the caller name is unhelpful.</li>
+        <li>On the source machine, event <strong>4625</strong> (an account failed to log on) shows which process tried.</li>
+        <li>Lockouts are often <strong>several devices at once</strong>. Fix them all, then unlock.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>5. Disable, enable, move and copy users</h2>
+      <ul>
+        <li><strong>Disable:</strong> right-click the user → <strong>Disable Account</strong> → <strong>OK</strong>. The icon gets a down arrow. A user already signed in stays signed in, but can't start new sign-ins. Used for leavers and long absences (Day 10).</li>
+        <li><strong>Enable:</strong> right-click → <strong>Enable Account</strong>.</li>
+        <li><strong>Move:</strong> right-click → <strong>Move…</strong> → choose the OU. Leavers often go to a <em>Disabled</em> OU. Moving changes which GPOs apply.</li>
+        <li><strong>Copy (template user):</strong> right-click a template account → <strong>Copy…</strong>. The new user gets the same <strong>group memberships</strong> and some settings (for example the OU and account options). Keep a disabled template per role, such as <em>_Template-Sales</em>. Never copy a real person: you'd copy all their extra access too.</li>
+      </ul>
+      <h3>Deleted by mistake? The AD Recycle Bin</h3>
+      <p>If the <strong>AD Recycle Bin</strong> was turned on <strong>before</strong> the deletion, you can restore the user with their SID, groups and attributes:</p>
+      <ol class="steps">
+        <li>Open <strong>ADAC</strong> and select the domain.</li>
+        <li>Open the <strong>Deleted Objects</strong> container.</li>
+        <li>Select the user → <strong>Restore</strong> (back to the original OU) or <strong>Restore To…</strong> (pick an OU). If the OU was deleted too, restore the OU first.</li>
+      </ol>
+      <p class="small">Turning on the Recycle Bin is a one-way forest change for Enterprise or Domain Admins (ADAC → domain → <strong>Enable Recycle Bin</strong>). It can't be turned off. If it's off, recovery means an authoritative restore from backup: 3rd line.</p>
+    </section>
+
+    <section class="card">
+      <h2>6. Groups: types, scopes and AGDLP</h2>
+      <h3>Two types</h3>
+      <ul>
+        <li><strong>Security group:</strong> can be given permissions (files, printers, apps, GPO filtering). Can also be mail-enabled.</li>
+        <li><strong>Distribution group:</strong> email only. It <strong>can't</strong> be given permissions, so it won't appear when you add groups to a folder's security tab.</li>
+      </ul>
+      <h3>Three scopes</h3>
+      <table>
+        <tr><th>Scope</th><th>Who can be a member</th><th>Where it can grant access</th></tr>
+        <tr><td><strong>Global</strong></td><td>Users and global groups from the <strong>same domain</strong></td><td>Any domain in the forest (and trusting domains)</td></tr>
+        <tr><td><strong>Domain local</strong></td><td>Users, global and universal groups from any trusted domain; domain local groups from the same domain</td><td><strong>Only its own domain</strong></td></tr>
+        <tr><td><strong>Universal</strong></td><td>Users, global and universal groups from <strong>any domain in the forest</strong></td><td>Any domain in the forest (and trusting forests)</td></tr>
+      </table>
+      <p>Universal group membership is stored in the <strong>global catalog</strong>, so it's mainly used in multi-domain forests. You can change scope later, with rules: for example, a global group can become universal only if it isn't inside another global group.</p>
+      <h3>AGDLP: the classic pattern</h3>
+      <p><strong>A</strong>ccounts go into <strong>G</strong>lobal groups (by role), global groups go into <strong>D</strong>omain <strong>L</strong>ocal groups (by resource), and you give <strong>P</strong>ermissions to the domain local group.</p>
+      <ul>
+        <li><strong>A:</strong> Sam Patel, Priya Shah</li>
+        <li><strong>G:</strong> <code>GG-Finance-Staff</code> (who they are)</li>
+        <li><strong>DL:</strong> <code>DL-FinanceShare-Modify</code> (what it opens)</li>
+        <li><strong>P:</strong> the Finance folder gives <em>Modify</em> to <code>DL-FinanceShare-Modify</code></li>
+      </ul>
+      <p>Why bother? When a new starter joins Finance, you add them to <strong>one</strong> role group and they get every Finance resource. When an auditor asks "who can edit the Finance share?", one domain local group answers it. In multi-domain forests you'll hear <strong>AGUDLP</strong>, with universal groups in the middle. Naming conventions like <code>GG-</code> and <code>DL-</code> make the scope obvious at a glance.</p>
+      <h3>Create a group in ADUC</h3>
+      <ol class="steps">
+        <li>Right-click the <em>Groups</em> OU → <strong>New → Group</strong>.</li>
+        <li>Type the <strong>Group name</strong>. The pre-Windows 2000 name fills itself in.</li>
+        <li>Choose <strong>Group scope</strong> (Domain local, Global or Universal) and <strong>Group type</strong> (Security or Distribution). <strong>OK</strong>.</li>
+        <li>Open the group → <strong>General</strong> tab, add a <strong>Description</strong> (what it's for). On <strong>Managed By</strong>, set the owner who approves access.</li>
+      </ol>
+      <h3>Add a member</h3>
+      <ol class="steps">
+        <li>Open the group → <strong>Members</strong> tab → <strong>Add…</strong> (or open the user → <strong>Member Of</strong> → <strong>Add…</strong>).</li>
+        <li>Type part of the name, select <strong>Check Names</strong>, then <strong>OK</strong>. Use <strong>Advanced…</strong> to search if you're unsure.</li>
+        <li><strong>OK</strong> to save. Check the approval is in the ticket first.</li>
+      </ol>
+      <p>PowerShell: <code>Add-ADGroupMember -Identity GG-Finance-Staff -Members sam.patel</code>, and <code>Get-ADPrincipalGroupMembership sam.patel</code> to list a user's groups.</p>
+      <p><strong>Important:</strong> group membership is read when the user <strong>signs in</strong>. After adding someone, they must <strong>sign out and back in</strong> (or lock and unlock won't do it, a full sign-out). For a computer in a group, restart the computer.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "My account keeps locking every morning"</h3>
+      <p><strong>Symptom:</strong> Sam changed his password on Monday. Since then he's locked out each morning around 8:30, even after unlocks.<br>
+      <strong>Cause:</strong> 4740 on the PDC emulator shows <strong>Caller Computer Name</strong> = the NPS server. His phone is still joining company Wi-Fi with the old password when he arrives.<br>
+      <strong>Fix:</strong> Ask Sam to forget the Wi-Fi network on his phone and rejoin with the new password. Check his other devices too. Then unlock. Confirm next morning that no new 4740 appears.</p>
+      <h3>Ticket 2: "I've been added to the Finance group but still get Access Denied"</h3>
+      <p><strong>Symptom:</strong> The group change was made an hour ago. The share still says access denied.<br>
+      <strong>Cause:</strong> Sam hasn't signed out since. His logon token still has his old groups.<br>
+      <strong>Fix:</strong> Check the membership is right (and has reached his site's DC). Then ask him to sign out fully and back in. If it still fails, check the folder permissions use the group you added him to (AGDLP chain), not a different one.</p>
+      <h3>Ticket 3: "Reset my password, I'm working from home"</h3>
+      <p><strong>Symptom:</strong> After the reset, Windows still accepts only her old password, and Outlook keeps asking for the new one.<br>
+      <strong>Cause:</strong> Her laptop can't reach a DC, so Windows uses the <strong>cached</strong> old password.<br>
+      <strong>Fix:</strong> Have her sign in with the old password, connect the VPN, then <strong>lock</strong> the screen and unlock with the new password. That updates the cached copy. Tell her to use the new password everywhere from now on.</p>
+      <h3>Ticket 4: "A user was deleted instead of disabled"</h3>
+      <p><strong>Symptom:</strong> A leaver's account was deleted by mistake. Their manager needs the mailbox and home folder.<br>
+      <strong>Cause:</strong> Human error during a leaver clean-up.<br>
+      <strong>Fix:</strong> If the AD Recycle Bin is on: <strong>ADAC → Deleted Objects</strong> → select the user → <strong>Restore</strong>. The SID and groups come back, so file permissions work again. Then disable it and move it to the <em>Disabled</em> OU as the process says. If the Recycle Bin is off, escalate straight away. Don't recreate the account.</p>
+      <h3>Ticket 5: "I can't find the Sales email group when I set folder permissions"</h3>
+      <p><strong>Symptom:</strong> The Sales manager wants the whole team to edit a share. <em>Sales-All</em> doesn't show up in the folder's Security tab.<br>
+      <strong>Cause:</strong> <em>Sales-All</em> is a <strong>distribution</strong> group. Distribution groups can't hold permissions.<br>
+      <strong>Fix:</strong> Use (or create) a <strong>security</strong> group for access, following AGDLP: a global role group in a domain local resource group. Don't convert the email group without checking with the mail admins.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Resetting without an identity check.</strong> This is how attackers take over accounts.</li>
+        <li><strong>Unlocking the same account again and again.</strong> Find the source with 4740 first.</li>
+        <li><strong>Searching the wrong DC.</strong> Check the PDC emulator for 4740, not whichever DC you happen to be on.</li>
+        <li><strong>Forgetting "must change password at next logon".</strong> Then you know the user's password. You shouldn't.</li>
+        <li><strong>Copying a real user to make a new starter.</strong> You copy every extra group they've collected. Use a template.</li>
+        <li><strong>Giving permissions straight to users.</strong> Always use groups. Ideally AGDLP.</li>
+        <li><strong>Expecting group changes to apply instantly.</strong> The user must sign out and in; a computer must restart.</li>
+        <li><strong>Deleting leavers straight away.</strong> Disable and move first, delete later, per your leaver process.</li>
+        <li><strong>Tip:</strong> the ADAC <strong>Windows PowerShell History</strong> pane (bottom of the window) shows the cmdlet for every click. A great way to learn PowerShell for AD.</li>
+        <li><strong>Tip:</strong> <code>Search-ADAccount -LockedOut</code> before you start the day shows if a mass lockout (attack or bad change) is under way.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>ADUC</dt><dd>Active Directory Users and Computers, the classic console (<code>dsa.msc</code>).</dd>
+        <dt>ADAC</dt><dd>Active Directory Administrative Center (<code>dsac.exe</code>). Adds Global Search, Recycle Bin and PowerShell history.</dd>
+        <dt>Account lockout threshold</dt><dd>Bad password attempts allowed before an account locks. 0 means never.</dd>
+        <dt>Event 4740</dt><dd>"A user account was locked out". Its Caller Computer Name shows where the bad passwords came from.</dd>
+        <dt>Event 4771</dt><dd>Kerberos pre-authentication failed, logged on DCs. Code 0x18 means wrong password.</dd>
+        <dt>Cached credentials</dt><dd>A copy of the last password, so a laptop can sign in without reaching a DC.</dd>
+        <dt>Security group</dt><dd>A group that can be given permissions.</dd>
+        <dt>Distribution group</dt><dd>An email-only group. Can't be given permissions.</dd>
+        <dt>Global group</dt><dd>Holds users from its own domain. Used to group people by role.</dd>
+        <dt>Domain local group</dt><dd>Grants access to resources in its own domain. Can hold groups from other domains.</dd>
+        <dt>Universal group</dt><dd>Holds members from any domain in the forest. Stored in the global catalog.</dd>
+        <dt>AGDLP</dt><dd>Accounts → Global groups → Domain Local groups → Permissions.</dd>
+        <dt>AD Recycle Bin</dt><dd>Lets you restore deleted objects with their SID and groups, if it was enabled first.</dd>
+        <dt>Fine-grained password policy</dt><dd>A different password and lockout policy for certain users or groups.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"Password resets, unlocks and group changes in Active Directory Users and Computers have been everyday work for me for years, always after checking who I'm talking to. If an account keeps locking, I don't just keep unlocking it. I'd look for event 4740 on the PDC emulator, read the Caller Computer Name, and track down the device with the old password saved. I've also been refreshing group scopes and the AGDLP model in a lab, so access is given to groups, not people."</blockquote>
+      <p class="small">Adjust to your own experience: only say you've traced lockouts with 4740 once you've done it, even in the lab.</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"A user's account keeps locking out. What do you do?"</h3>
+      <p>I'd verify the user, then check the account in ADUC or with <code>Get-ADUser</code>. Rather than just unlocking, I'd look for event 4740 on the PDC emulator and read the Caller Computer Name. That usually points to a phone on Wi-Fi, a mapped drive or saved credential, a disconnected RDP session or a service with the old password. I'd fix the source, then unlock and check it stays unlocked.</p>
+      <h3>"Explain global, domain local and universal groups."</h3>
+      <p>Global groups hold users from their own domain and are used for roles. Domain local groups are used to give permissions on resources in their own domain, and can contain groups from other domains. Universal groups can hold members from any domain in the forest and are stored in the global catalog. Following AGDLP, users go in global groups, global groups go in domain local groups, and permissions go on the domain local group.</p>
+      <h3>"Someone's been added to a group but still can't access the share. Why?"</h3>
+      <p>Group membership is read at sign-in, so they need to sign out and back in. I'd also check the change has replicated to their DC, that the group is a security group not a distribution group, and that the folder permissions actually use that group.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. Where is the best place to search for event 4740?</p>
+        <button class="opt">The user's own PC only</button><button class="opt" data-right>The Security log on the PDC emulator</button><button class="opt">The Application log on any server</button>
+        <div class="why">Lockouts are processed by the PDC emulator, and 4740 is in the Security log. Caller Computer Name shows the source.</div>
+      </div>
+      <div class="q">
+        <p>2. In AGDLP, which group gets the permission on the folder?</p>
+        <button class="opt">The global group</button><button class="opt" data-right>The domain local group</button><button class="opt">The user account directly</button>
+        <div class="why">Users go into global (role) groups, which go into domain local (resource) groups. The permission goes on the domain local group.</div>
+      </div>
+      <div class="q">
+        <p>3. Why can't a distribution group be added to a folder's permissions?</p>
+        <button class="opt">It's in the wrong OU</button><button class="opt">It must be universal first</button><button class="opt" data-right>Distribution groups aren't security-enabled</button>
+        <div class="why">Only security groups can be used in permissions. Distribution groups are for email only.</div>
+      </div>
+      <div class="q">
+        <p>4. You added a user to a security group. Their access hasn't changed. What's the most likely fix?</p>
+        <button class="opt" data-right>Ask them to sign out and back in</button><button class="opt">Reset their password</button><button class="opt">Delete and recreate the group</button>
+        <div class="why">Group membership is added to the user's logon token at sign-in. A new sign-in picks up the new group.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (40 min)</h2>
+      <ol class="steps">
+        <li>Start your <strong>Windows Server 2025</strong> lab DC from Day 11.</li>
+        <li>Open <strong>Group Policy Management</strong> (Server Manager → Tools). Edit the <strong>Default Domain Policy</strong> → <strong>Computer Configuration → Policies → Windows Settings → Security Settings → Account Policies → Account Lockout Policy</strong>. Set the threshold to <strong>5</strong>. Accept the suggested values for the other two. Run <code>gpupdate /force</code>.</li>
+        <li>On a second VM or with <code>runas /user:CORP\testuser1 cmd</code>, type a wrong password six times. Check the user in ADUC: the <strong>Account</strong> tab shows the lockout.</li>
+        <li>In <strong>Event Viewer → Windows Logs → Security</strong>, filter for <strong>4740</strong>. Read the <strong>Caller Computer Name</strong>. Also try <code>Search-ADAccount -LockedOut</code>.</li>
+        <li>Unlock the user in <strong>ADAC</strong> using the reset dialog. Open the <strong>Windows PowerShell History</strong> pane and read the cmdlet it ran.</li>
+        <li>Build AGDLP: create <code>GG-Finance-Staff</code> (global security) and <code>DL-FinanceShare-Modify</code> (domain local security). Put a user in the global group, and the global group in the domain local group.</li>
+        <li>Create a folder <code>C:\Finance</code>, share it, and give <code>DL-FinanceShare-Modify</code> Modify on the <strong>Security</strong> tab. Try to add a distribution group there and note what happens.</li>
+        <li>In ADAC, <strong>Enable Recycle Bin</strong> (it's a lab, so the one-way change is fine). Delete a test user, then restore it from <strong>Deleted Objects</strong>. Check its groups came back.</li>
+        <li>Write two sentences: "How I'd handle a repeat lockout, and how I'd give a new team access to a share."</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage-user-accounts-in-windows-server">Microsoft Learn – Manage user accounts with Active Directory Users and Computers</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4740">Microsoft Learn – Event 4740: A user account was locked out</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4771">Microsoft Learn – Event 4771: Kerberos pre-authentication failed</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/account-lockout-threshold">Microsoft Learn – Account lockout threshold</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-fsmo-roles">Microsoft Learn – FSMO roles (PDC emulator and lockouts)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups">Microsoft Learn – Active Directory security groups (types and scopes)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/activedirectory/unlock-adaccount?view=windowsserver2025-ps">Microsoft Learn – Unlock-ADAccount</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adaccountpassword?view=windowsserver2025-ps">Microsoft Learn – Set-ADAccountPassword</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/active-directory-recycle-bin?tabs=adac">Microsoft Learn – Enable and use the AD Recycle Bin</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/introduction-to-active-directory-administrative-center-enhancements--level-100-">Microsoft Learn – Active Directory Administrative Center (Recycle Bin, fine-grained policies, PowerShell History)</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-11-ad-structure.html">← Day 11: Active Directory structure</a>
+      <a href="day-13-domain-join-dns.html">Day 13: Joining a PC to the domain →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

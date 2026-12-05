@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 14: Group Policy basics · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-14-group-policy">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 3 · Day 14</p>
+      <h1>Group Policy basics</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Active Directory</span><span class="badge">GPMC + GPOs</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>Group Policy</strong> is how Active Directory pushes settings to domain-joined Windows PCs and users: screen lock, drive maps, printers, security rules. Settings live in a <strong>Group Policy Object (GPO)</strong>. A GPO does nothing until you <strong>link</strong> it to a site, the domain or an <strong>OU</strong>.</p>
+      <p>GPOs apply in the order <strong>Local, Site, Domain, OU</strong> (LSDOU). If two GPOs clash, the one applied <strong>last wins</strong>, unless an earlier link is <strong>Enforced</strong>. <strong>Security filtering</strong> and <strong>WMI filters</strong> narrow down who gets a GPO. PCs check for changes about every <strong>90 minutes</strong>.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: the order GPOs apply (LSDOU)</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="Group Policy processing order: local policy first, then site GPOs, then domain GPOs, then OU GPOs from parent to child, each GPO is checked against security and WMI filters, and on a clash the last GPO applied wins unless an earlier link is enforced">
+<defs><marker id="a14" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Local policy first</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Set on the PC itself</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">(gpedit.msc). Easily overruled.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a14)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Site GPOs</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Linked to an AD site,</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">such as the Leeds office.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a14)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Domain GPOs</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Linked to the whole domain,</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">e.g. Default Domain Policy.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a14)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">OU GPOs, parent to child</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">The OU the user or PC sits in</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">is applied last of all.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a14)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Filters can skip a GPO</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Security filter and WMI filter</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">must both allow it to apply.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a14)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Clash? Last one wins</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">The closest GPO wins, except</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">where a link is Enforced.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>Group Policy Management Console (GPMC)</strong>, <code>gpmc.msc</code>. Installed on domain controllers. On a Windows 11 admin PC, add the optional feature <strong>RSAT: Group Policy Management Tools</strong> (Settings → System → Optional features). On a member server: Server Manager → <strong>Add Roles and Features</strong> → Features → <strong>Group Policy Management</strong>.</li>
+        <li><strong>Group Policy Management Editor</strong>. Opens when you right-click a GPO in GPMC and choose <strong>Edit</strong>. This is where the actual settings are.</li>
+        <li><strong>Local Group Policy Editor</strong>, <code>gpedit.msc</code>, on a single PC. It edits <em>local</em> policy only, and isn't included in Windows Home editions.</li>
+        <li><strong>Active Directory Users and Computers</strong> (Day 12). Not for GPOs, but you use it to check which OU a user or PC is in. That decides which GPOs they get.</li>
+      </ul>
+      <h3>Who can do what</h3>
+      <table>
+        <tr><th>Group or permission</th><th>What it lets you do</th></tr>
+        <tr><td>Domain Admins</td><td>Create, edit, link and delete any GPO in the domain.</td></tr>
+        <tr><td>Group Policy Creator Owners</td><td>Create new GPOs and edit the ones they created. They can't link them to OUs unless given that right.</td></tr>
+        <tr><td>Delegated rights (GPMC <strong>Delegation</strong> tab)</td><td>Let a team edit one GPO, or link GPOs to one OU, without being a domain admin.</td></tr>
+      </table>
+      <p class="small">1st line usually reads GPMC and runs <code>gpresult</code> (Day 15). Creating and linking GPOs is normally 2nd line or above, and should go through change control: one bad link can hit every PC in the company.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. What a GPO actually is</h2>
+      <p>A GPO is a named bundle of settings. Each GPO is stored in <strong>two halves</strong>:</p>
+      <ul>
+        <li><strong>Group Policy container</strong>, in Active Directory. Holds the GPO's name, status, version and permissions.</li>
+        <li><strong>Group Policy template</strong>, in the <strong>SYSVOL</strong> share on every domain controller: <code>\\yourdomain\<wbr/>SYSVOL\<wbr/>yourdomain\<wbr/>Policies\<wbr/>{GUID}</code>. Holds the setting files and <code>gpt.ini</code>, which has a version number.</li>
+      </ul>
+      <p>Both halves replicate between domain controllers separately. If they get out of step, PCs get odd results. Day 15 covers how to spot that.</p>
+      <h3>The two GPOs every domain starts with</h3>
+      <table>
+        <tr><th>GPO</th><th>Linked to</th><th>Used for</th></tr>
+        <tr><td><strong>Default Domain Policy</strong></td><td>The domain</td><td>Password policy, account lockout and Kerberos settings for domain accounts</td></tr>
+        <tr><td><strong>Default Domain Controllers Policy</strong></td><td>The Domain Controllers OU</td><td>User rights and security settings for domain controllers</td></tr>
+      </table>
+      <p class="small">Good practice: don't pile extra settings into these two. Create new, clearly named GPOs instead, so you can switch one off without breaking the domain.</p>
+      <h3>A GPO has two halves inside it too</h3>
+      <table>
+        <tr><th>Section</th><th>Applies to</th><th>When</th><th>Examples</th></tr>
+        <tr><td><strong>Computer Configuration</strong></td><td>Computer objects in the linked OU</td><td>At startup, then every refresh</td><td>Screen lock timeout, firewall, BitLocker, Windows Update, local admin rules</td></tr>
+        <tr><td><strong>User Configuration</strong></td><td>User objects in the linked OU</td><td>At sign-in, then every refresh</td><td>Drive maps, printers, desktop wallpaper, Control Panel restrictions</td></tr>
+      </table>
+      <p><strong>Key point:</strong> where the GPO is linked matters. A GPO with only <em>user</em> settings, linked to an OU that only holds <em>computers</em>, does nothing (unless loopback is on, see section 7). This is one of the most common Group Policy mistakes.</p>
+      <p>Each section is split again into <strong>Policies</strong> and <strong>Preferences</strong>:</p>
+      <table>
+        <tr><th></th><th>Policies</th><th>Preferences</th></tr>
+        <tr><td>Can the user change it?</td><td>No. The setting is usually greyed out.</td><td>Yes, but it's put back at the next refresh.</td></tr>
+        <tr><td>If the GPO is removed</td><td>Administrative Template settings are removed</td><td>Stays, unless you ticked <strong>Remove this item when it is no longer applied</strong></td></tr>
+        <tr><td>Typical use</td><td>Security, restrictions, locked-down settings</td><td>Drive maps, printers, shortcuts, registry values, files</td></tr>
+        <tr><td>Targeting</td><td>Whole GPO only</td><td>Each item can have <strong>item-level targeting</strong></td></tr>
+      </table>
+      <p class="small">If a policy and a preference set the same thing, the policy wins.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Create, edit and link a GPO</h2>
+      <p>Example: lock the screen after 10 minutes on all office PCs.</p>
+      <ol class="steps">
+        <li>Open <strong>Group Policy Management</strong>. Expand <strong>Forest → Domains → yourdomain</strong>.</li>
+        <li>Right-click the OU that holds the PCs (for example <em>Computers-Leeds</em>) → <strong>Create a GPO in this domain, and Link it here...</strong></li>
+        <li>Give it a clear name, such as <em>C-Leeds-ScreenLock</em> (C for computer settings). Select <strong>OK</strong>.</li>
+        <li>Right-click the new link → <strong>Edit</strong>. The Group Policy Management Editor opens.</li>
+        <li>Go to <strong>Computer Configuration → Policies → Windows Settings → Security Settings → Local Policies → Security Options</strong>.</li>
+        <li>Open <strong>Interactive logon: Machine inactivity limit</strong>, tick <strong>Define this policy setting</strong>, enter <code>600</code> seconds, <strong>OK</strong>. Close the editor. Changes save straight away.</li>
+        <li>Optional: on the GPO's <strong>Details</strong> tab, set <strong>GPO Status</strong> to <strong>User configuration settings disabled</strong>, as this GPO has none.</li>
+        <li>Test on one PC with <code>gpupdate /force</code>, then <code>gpresult /r</code> (Day 15).</li>
+      </ol>
+      <h3>Link, unlink, delete: know the difference</h3>
+      <ul>
+        <li>The GPO itself lives in the <strong>Group Policy Objects</strong> folder in GPMC. What you see under an OU is a <strong>link</strong> (a shortcut) to it.</li>
+        <li>One GPO can be linked to many OUs. To add a link: right-click the OU → <strong>Link an Existing GPO...</strong></li>
+        <li><strong>Link Enabled</strong> (right-click the link): untick to switch the GPO off for that OU only. Quick and easy to undo.</li>
+        <li><strong>Delete</strong> on a link removes only the link. <strong>Delete</strong> on the GPO in <strong>Group Policy Objects</strong> removes the GPO and all its links. Back up first: right-click the GPO → <strong>Back Up...</strong></li>
+      </ul>
+      <h3>Link order</h3>
+      <p>If several GPOs are linked to the same OU, the OU's <strong>Linked Group Policy Objects</strong> tab shows a <strong>Link Order</strong>. <strong>Link order 1 has the highest precedence</strong>: it's applied last, so it wins a clash. Use the arrow buttons to move links up or down. The <strong>Group Policy Inheritance</strong> tab shows the final list, including GPOs inherited from above.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Processing order: LSDOU</h2>
+      <p>A PC builds its settings in this order. Later ones overwrite earlier ones where they clash. Settings that don't clash all add together.</p>
+      <ol class="steps">
+        <li><strong>Local</strong> policy on the PC.</li>
+        <li><strong>Site</strong> GPOs (AD sites usually match office locations).</li>
+        <li><strong>Domain</strong> GPOs.</li>
+        <li><strong>OU</strong> GPOs, starting at the top OU and working down to the OU that holds the object. The closest OU is applied last.</li>
+      </ol>
+      <p>Example: the domain GPO sets the wallpaper to the company logo. The <em>Sales</em> OU GPO sets a different wallpaper. Sales users see the Sales wallpaper, because their OU was applied last.</p>
+      <h3>Enforced and Block Inheritance</h3>
+      <table>
+        <tr><th>Option</th><th>Set on</th><th>What it does</th></tr>
+        <tr><td><strong>Block Inheritance</strong></td><td>A domain or OU (right-click the OU → <strong>Block Inheritance</strong>)</td><td>Stops GPOs from higher up (site, domain, parent OUs) applying to this OU. Shown as a blue exclamation mark.</td></tr>
+        <tr><td><strong>Enforced</strong></td><td>A GPO link (right-click the link → <strong>Enforced</strong>)</td><td>Lower GPOs can't override its settings, and <strong>Block Inheritance can't stop it</strong>. Shown as a padlock.</td></tr>
+      </table>
+      <p>So the full rule is: <strong>last applied wins, but Enforced beats everything</strong>. If two enforced GPOs clash, the one linked <em>higher</em> (for example, at the domain) wins.</p>
+      <p class="small">Use both sparingly. Lots of Enforced and Block Inheritance makes it very hard to work out why a PC has a setting. Check the OU's <strong>Group Policy Inheritance</strong> tab to see the real precedence.</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Security filtering and WMI filtering</h2>
+      <p>Linking decides <em>where</em> a GPO could apply. Filtering decides <em>who</em> inside that OU actually gets it.</p>
+      <h3>Security filtering</h3>
+      <p>By default every GPO has <strong>Authenticated Users</strong> in <strong>Security Filtering</strong>, with <strong>Read</strong> and <strong>Apply group policy</strong> rights. That means every user and computer in the linked OU gets it. To limit it to one group:</p>
+      <ol class="steps">
+        <li>Select the GPO in GPMC. On the <strong>Scope</strong> tab, under <strong>Security Filtering</strong>, select <strong>Add</strong> and add your group (for example <em>SG-Finance-Users</em>).</li>
+        <li>Select <strong>Authenticated Users</strong> and <strong>Remove</strong>.</li>
+        <li>Open the <strong>Delegation</strong> tab → <strong>Add</strong> → <strong>Domain Computers</strong> (or Authenticated Users) → permission <strong>Read</strong> → <strong>OK</strong>.</li>
+      </ol>
+      <p><strong>Why step 3?</strong> Since security update MS16-072 (2016), Windows reads user GPOs using the <strong>computer's</strong> account. If the computer can't read the GPO, user settings silently fail. Microsoft's fix is to give computers <strong>Read</strong> (not Apply). Forgetting this is a classic cause of "my GPO works for nobody".</p>
+      <p class="small">Group membership is read when the user signs in or the PC starts. After adding a user to a filtering group, they must sign out and back in. After adding a <em>computer</em> to a group, restart the PC.</p>
+      <h3>WMI filtering</h3>
+      <p>A <strong>WMI filter</strong> is a query the PC runs on itself. The GPO only applies if the answer is true. Example: apply only to workstations, not servers:</p>
+      <p><code>SELECT * FROM Win32_OperatingSystem WHERE ProductType = "1"</code></p>
+      <ol class="steps">
+        <li>In GPMC, right-click <strong>WMI Filters</strong> → <strong>New</strong>. Give it a name and description.</li>
+        <li>Select <strong>Add</strong>, keep the namespace <code>root\CIMv2</code>, paste the query, <strong>OK</strong>, then <strong>Save</strong>.</li>
+        <li>Select the GPO. On the <strong>Scope</strong> tab, under <strong>WMI Filtering</strong>, choose the filter.</li>
+      </ol>
+      <p class="small">A GPO can have only one WMI filter, but one filter can be used by many GPOs. A badly written query means the GPO quietly applies to no one. Test it first, for example with <code>Get-CimInstance</code> on a sample PC.</p>
+    </section>
+
+    <section class="card">
+      <h2>5. Preferences: drive maps and printers</h2>
+      <h3>Map a drive for one department</h3>
+      <ol class="steps">
+        <li>Edit a user GPO linked to the users' OU. Go to <strong>User Configuration → Preferences → Windows Settings → Drive Maps</strong>.</li>
+        <li>Right-click → <strong>New → Mapped Drive</strong>.</li>
+        <li><strong>Action</strong>: <strong>Update</strong> is the usual choice (see table). <strong>Location</strong>: <code>\\fileserver\Finance</code>. Tick <strong>Reconnect</strong>. Set a <strong>Label as</strong> and a drive letter, for example <strong>F:</strong>.</li>
+        <li>On the <strong>Common</strong> tab, tick <strong>Item-level targeting</strong> → <strong>Targeting...</strong> → <strong>New Item → Security Group</strong> → choose <em>SG-Finance-Users</em> → <strong>OK</strong>.</li>
+        <li>Select <strong>OK</strong>. On a test PC, sign out and back in, or run <code>gpupdate</code>.</li>
+      </ol>
+      <table>
+        <tr><th>Action</th><th>What it does</th></tr>
+        <tr><td><strong>Create</strong></td><td>Adds the item only if it doesn't exist yet.</td></tr>
+        <tr><td><strong>Replace</strong></td><td>Deletes and recreates the item every time.</td></tr>
+        <tr><td><strong>Update</strong></td><td>Creates it if missing, otherwise changes only the settings you filled in.</td></tr>
+        <tr><td><strong>Delete</strong></td><td>Removes the item, for example an old drive letter.</td></tr>
+      </table>
+      <p class="small">Drive maps and printers run as the signed-in user automatically, so they use the user's own permissions on the share. The user still needs NTFS and share permissions on the folder: Group Policy only maps the drive.</p>
+      <h3>Add a shared printer</h3>
+      <ol class="steps">
+        <li><strong>User Configuration → Preferences → Control Panel Settings → Printers</strong>.</li>
+        <li>Right-click → <strong>New → Shared Printer</strong>. Action <strong>Update</strong>. <strong>Share path</strong>: <code>\\printserver\Leeds-Floor1</code>. Optionally tick <strong>Set this printer as the default printer</strong>.</li>
+        <li>Use <strong>Item-level targeting</strong> to limit it, for example by <strong>Security Group</strong>, or by IP address range for one floor.</li>
+      </ol>
+      <p><strong>Printer drivers:</strong> since the August 2021 Windows updates (KB5005652, after "PrintNightmare"), only <strong>administrators</strong> can install printer drivers through Point and Print by default. If a standard user gets an admin prompt when the printer maps, the driver isn't on the PC yet. Pre-install the driver (in the build or by your deployment tool) rather than relaxing this security setting.</p>
+      <h3>Useful Common tab options</h3>
+      <ul>
+        <li><strong>Remove this item when it is no longer applied</strong>: removes the drive or printer if the user leaves the group or the GPO is unlinked. Switches the action to Replace.</li>
+        <li><strong>Apply once and do not reapply</strong>: sets it once, then leaves the user free to change it.</li>
+        <li><strong>Item-level targeting</strong>: by security group, OU, site, computer name, IP range, operating system and more. Combine with AND/OR.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>6. Refresh: when do changes reach the PC?</h2>
+      <table>
+        <tr><th>What</th><th>When</th></tr>
+        <tr><td>Computer settings</td><td>At startup</td></tr>
+        <tr><td>User settings</td><td>At sign-in</td></tr>
+        <tr><td>Background refresh, PCs and member servers</td><td>Every <strong>90 minutes</strong>, plus a random offset of up to <strong>30 minutes</strong></td></tr>
+        <tr><td>Background refresh, domain controllers</td><td>Every <strong>5 minutes</strong></td></tr>
+        <tr><td>Manual</td><td><code>gpupdate</code> or <code>gpupdate /force</code> on the PC (Day 15)</td></tr>
+      </table>
+      <ul>
+        <li>Some settings only apply at startup or sign-in, not during background refresh. <strong>Software Installation</strong> runs at startup and sign-in. <strong>Folder Redirection</strong> runs only at sign-in.</li>
+        <li>The random offset stops every PC hitting the domain controllers at once.</li>
+        <li>You can change the intervals with the policies <strong>Set Group Policy refresh interval for computers</strong> and <strong>Set Group Policy refresh interval for users</strong>, but Microsoft advises against shortening them: more traffic and more load on domain controllers.</li>
+        <li>On a slow connection (for example home over VPN), some extensions skip processing. Day 15 covers slow link detection.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>7. Loopback processing</h2>
+      <p>Normally, <strong>user</strong> settings come from the OU the <strong>user</strong> is in. Loopback changes that, so user settings come from GPOs linked to the <strong>computer's</strong> OU. It's used for shared PCs, kiosks, meeting-room PCs and Remote Desktop servers, where everyone who signs in should get the same locked-down setup.</p>
+      <p>Turn it on in a GPO linked to the computers' OU: <strong>Computer Configuration → Policies → Administrative Templates → System → Group Policy → Configure user Group Policy loopback processing mode</strong> → <strong>Enabled</strong>, then choose a mode:</p>
+      <table>
+        <tr><th>Mode</th><th>Result</th></tr>
+        <tr><td><strong>Merge</strong></td><td>The user gets their normal user GPOs, <em>plus</em> the user settings from the computer's GPOs. On a clash, the computer's GPOs win.</td></tr>
+        <tr><td><strong>Replace</strong></td><td>The user's normal user GPOs are ignored. Only the user settings from the computer's GPOs apply.</td></tr>
+      </table>
+      <p class="small">The user settings you want must be in the <strong>User Configuration</strong> of a GPO linked to the <strong>computer</strong> OU, and that part of the GPO must not be disabled. Security filtering must still let the user apply it.</p>
+    </section>
+
+    <section class="card">
+      <h2>8. Administrative Templates and the central store</h2>
+      <p>Most settings under <strong>Administrative Templates</strong> come from <strong>.admx</strong> files (the setting definitions) and <strong>.adml</strong> files (the text, per language, in folders like <code>en-US</code>). New Windows versions, Microsoft Edge and Microsoft 365 Apps bring new templates.</p>
+      <p>Without a central store, each admin's editor uses the templates on their own PC, so two admins can see different settings. The <strong>central store</strong> is one shared copy in SYSVOL, used by everyone's editor:</p>
+      <p><code>\\yourdomain\<wbr/>SYSVOL\<wbr/>yourdomain\<wbr/>Policies\<wbr/>PolicyDefinitions</code></p>
+      <ol class="steps">
+        <li>Download the latest <strong>Administrative Templates (.admx) for Windows 11</strong> from Microsoft (for example the 2025 Update, 25H2), or copy <code>C:\Windows\PolicyDefinitions</code> from a fully updated Windows 11 PC.</li>
+        <li>On a domain controller, create the <code>PolicyDefinitions</code> folder at the path above.</li>
+        <li>Copy in the <code>.admx</code> files and the language folder(s), such as <code>en-US</code>. Add extra templates (Edge, Microsoft 365 Apps) into the same folders.</li>
+        <li>Reopen the editor. Administrative Templates now says <strong>Policy definitions (ADMX files) retrieved from the central store</strong>.</li>
+      </ol>
+      <p class="small">When updating, Microsoft suggests building a fresh folder (for example <code>PolicyDefinitions-25H2</code>), then swapping names, and keeping the old one until you're happy. Mixing old and new <code>.admx</code>/<code>.adml</code> files causes "namespace already defined" style errors. Windows 10 reached end of support in October 2025, so manage templates from a Windows 11 or current Windows Server machine.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "The Finance team still don't have their F: drive"</h3>
+      <p><strong>Symptom:</strong> A new drive map GPO was created yesterday. No one in Finance has the drive.<br>
+      <strong>Cause:</strong> The GPO was linked to the <em>Finance Computers</em> OU, but drive maps are <strong>user</strong> settings. The users sit in <em>Finance Users</em>.<br>
+      <strong>Fix:</strong> In GPMC, check the GPO's <strong>Scope</strong> tab: the link is on the wrong OU. Link it to the users' OU instead (and remove the old link). Ask a user to sign out and back in. Confirm with <code>gpresult /r</code> that the GPO now shows under <strong>User Settings → Applied Group Policy Objects</strong>.</p>
+      <h3>Ticket 2: "Our new restriction GPO works for nobody"</h3>
+      <p><strong>Symptom:</strong> A user GPO was filtered to <em>SG-Warehouse</em>. Warehouse users still don't get the settings. <code>gpresult /h</code> shows the GPO as denied, with access denied.<br>
+      <strong>Cause:</strong> Authenticated Users was removed from <strong>Security Filtering</strong>, so computers can no longer <strong>Read</strong> the GPO (the MS16-072 change).<br>
+      <strong>Fix:</strong> GPO → <strong>Delegation</strong> tab → <strong>Add</strong> → <strong>Domain Computers</strong> → <strong>Read</strong>. Run <code>gpupdate /force</code> on a test PC and check again.</p>
+      <h3>Ticket 3: "My USB stick is blocked, but Sam in the same team can use his"</h3>
+      <p><strong>Symptom:</strong> Two PCs in the same department behave differently.<br>
+      <strong>Cause:</strong> The PCs are in different OUs. One was joined to the domain and left in the default <strong>Computers</strong> container, which can't have GPOs linked to it, so it gets only domain-level GPOs.<br>
+      <strong>Fix:</strong> In ADUC, find both computer objects and compare their OUs. Move the stray PC into the right OU (with approval), restart it, and check with <code>gpresult /r</code>. Note in the ticket that new PCs should be pre-staged in the right OU (Day 13).</p>
+      <h3>Ticket 4: "The new printer asks me for an admin password"</h3>
+      <p><strong>Symptom:</strong> A printer preference maps the new floor printer. Users get a prompt for admin credentials, and the printer doesn't install.<br>
+      <strong>Cause:</strong> The driver isn't on the PCs. Since the 2021 Point and Print change, standard users can't install printer drivers from the print server.<br>
+      <strong>Fix:</strong> Don't give the user admin rights or turn off the protection. Escalate to have the driver pre-installed on the PCs. Then sign the user out and in, and confirm the printer appears.</p>
+      <h3>Ticket 5: "Everyone in Leeds suddenly has the wrong wallpaper"</h3>
+      <p><strong>Symptom:</strong> After a change last night, Leeds users see the head-office wallpaper instead of the Leeds one.<br>
+      <strong>Cause:</strong> Someone set the head-office wallpaper GPO, linked at the domain, to <strong>Enforced</strong>. Enforced beats the Leeds OU GPO, even though Leeds is applied later.<br>
+      <strong>Fix:</strong> Check the Leeds OU's <strong>Group Policy Inheritance</strong> tab: the domain GPO is now at the top, with a padlock. Raise it with whoever made the change, because removing Enforced is a change. Once agreed, untick <strong>Enforced</strong> on the link.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Linking user settings to a computer OU</strong> (or the other way round). Check which half of the GPO the setting is in, and where the objects really sit.</li>
+        <li><strong>Leaving PCs in the default Computers container.</strong> You can't link GPOs to it. Move PCs into proper OUs.</li>
+        <li><strong>Removing Authenticated Users without adding Read for computers.</strong> User settings then fail silently.</li>
+        <li><strong>Deleting the GPO when you meant to delete a link.</strong> Delete the link under the OU, not the object in Group Policy Objects. Back up GPOs before big changes.</li>
+        <li><strong>Editing Default Domain Policy for everything.</strong> Keep it for password, lockout and Kerberos settings. Create separate GPOs for the rest.</li>
+        <li><strong>Too much Enforced and Block Inheritance.</strong> It makes results hard to predict. Use the <strong>Group Policy Inheritance</strong> tab to see what really wins.</li>
+        <li><strong>Expecting changes instantly.</strong> Background refresh is every 90 minutes, plus up to 30. Some settings wait for a restart or sign-in.</li>
+        <li><strong>Forgetting group membership timing.</strong> Users must sign in again; computers must restart, before a new group counts for filtering.</li>
+        <li><strong>Expecting GPOs on Entra joined laptops.</strong> Group Policy only reaches domain-joined PCs. Cloud-only devices get settings from Intune (Day 16).</li>
+        <li><strong>Tip:</strong> name GPOs so you can read them at a glance, for example <em>U-Finance-DriveMaps</em> or <em>C-AllPCs-ScreenLock</em>, and fill in the comment.</li>
+        <li><strong>Tip:</strong> right-click a GPO → <strong>Save Report...</strong> for a readable HTML summary of every setting in it.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Group Policy Object (GPO)</dt><dd>A named set of policy settings stored in AD and SYSVOL.</dd>
+        <dt>GPMC</dt><dd>Group Policy Management Console. The tool for creating, linking and reporting on GPOs.</dd>
+        <dt>Link</dt><dd>Connects a GPO to a site, domain or OU. Without a link, a GPO does nothing.</dd>
+        <dt>LSDOU</dt><dd>The processing order: Local, Site, Domain, OU. Later wins a clash.</dd>
+        <dt>Link order</dt><dd>Precedence between GPOs on the same OU. Link order 1 wins.</dd>
+        <dt>Enforced</dt><dd>A link setting. Lower GPOs can't override it, and Block Inheritance can't stop it.</dd>
+        <dt>Block Inheritance</dt><dd>An OU setting that stops GPOs from higher up applying, except Enforced ones.</dd>
+        <dt>Security filtering</dt><dd>Limits a GPO to chosen users, computers or groups.</dd>
+        <dt>WMI filter</dt><dd>A query run on the PC. The GPO applies only if it returns true.</dd>
+        <dt>Preference</dt><dd>A setting such as a drive map or printer that users can change, reapplied at refresh.</dd>
+        <dt>Item-level targeting</dt><dd>Rules on a single preference item, such as "only members of this group".</dd>
+        <dt>Loopback</dt><dd>Applies user settings based on the computer's OU. Merge or Replace mode.</dd>
+        <dt>SYSVOL</dt><dd>A shared folder on every domain controller holding GPO files and logon scripts.</dd>
+        <dt>Central store</dt><dd>A single copy of ADMX/ADML templates in SYSVOL, used by every admin's editor.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"In nearly ten years of IT support I've looked after domain-joined PCs, where things like mapped drives and printers come from Group Policy. I'm refreshing the admin side in a home lab with Windows Server. When a setting doesn't apply, I start with the basics: is the user or PC in the OU the GPO is linked to, and is the setting in the right half of the GPO? Then I check filtering and precedence, remembering it's Local, Site, Domain, OU, and that Enforced beats Block Inheritance."</blockquote>
+      <p class="small">Only say "in a home lab" once you've done this week's hands-on tasks.</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"In what order is Group Policy applied?"</h3>
+      <p>Local, then site, then domain, then OUs from the top down to the object's own OU. The last one applied wins a clash. The exception is an Enforced link, which can't be overridden by lower GPOs and isn't stopped by Block Inheritance. Within one OU, link order 1 has the highest precedence.</p>
+      <h3>"What's the difference between a policy and a preference?"</h3>
+      <p>A policy is enforced: the user can't change it, and Administrative Template policies are removed when the GPO no longer applies. A preference, such as a drive map, sets a starting value the user can change, but it's reapplied at the next refresh. Preferences also support item-level targeting, so one GPO can map different drives for different groups.</p>
+      <h3>"How would you apply a GPO only to one department in an OU?"</h3>
+      <p>Use security filtering: add the department's group and remove Authenticated Users. Then, on the Delegation tab, give Domain Computers or Authenticated Users Read, because computers need to read user GPOs. For a preference like a drive map, item-level targeting by security group is another option.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. The domain GPO and the Sales OU GPO set different wallpapers. Nothing is enforced. Which wallpaper do Sales users get?</p>
+        <button class="opt">The domain GPO's</button><button class="opt" data-right>The Sales OU GPO's</button><button class="opt">Neither: clashes cancel out</button>
+        <div class="why">LSDOU: OU GPOs are applied after domain GPOs, so the OU setting wins. Only an Enforced link on the domain GPO would change that.</div>
+      </div>
+      <div class="q">
+        <p>2. An OU has Block Inheritance turned on. A GPO linked to the domain is set to Enforced. Does it apply to that OU?</p>
+        <button class="opt" data-right>Yes, Enforced beats Block Inheritance</button><button class="opt">No, Block Inheritance stops it</button><button class="opt">Only to computers, not users</button>
+        <div class="why">Enforced is a property of the link and takes priority over Block Inheritance, which is a property of the OU.</div>
+      </div>
+      <div class="q">
+        <p>3. A GPO with only drive maps (user settings) is linked to an OU that holds only computers. What happens?</p>
+        <button class="opt">Every user who signs in to those PCs gets the drives</button><button class="opt">The PCs restart to apply it</button><button class="opt" data-right>Nothing, unless loopback processing is on</button>
+        <div class="why">User settings apply to user objects in the linked OU. Without loopback, a user GPO on a computer OU has no effect.</div>
+      </div>
+      <div class="q">
+        <p>4. How often does a domain-joined Windows 11 PC refresh Group Policy in the background, by default?</p>
+        <button class="opt">Every 5 minutes</button><button class="opt" data-right>Every 90 minutes, plus a random 0–30 minutes</button><button class="opt">Only at restart</button>
+        <div class="why">Clients and member servers refresh every 90 minutes with a random offset of up to 30. Domain controllers refresh every 5 minutes.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <ol class="steps">
+        <li>Use your <strong>Windows Server evaluation</strong> domain controller in VirtualBox and the <strong>Windows 11 Enterprise evaluation</strong> PC you joined on Day 13.</li>
+        <li>In ADUC, create OUs <em>Lab-Users</em> and <em>Lab-Computers</em>. Move your test user and the Windows 11 PC into them. Create a group <em>SG-Lab-Finance</em> and add the user.</li>
+        <li>On the DC, create a share <code>C:\Shares\Finance</code> shared as <em>Finance</em>, and give <em>SG-Lab-Finance</em> access.</li>
+        <li>In GPMC, create and link <em>C-Lab-ScreenLock</em> to <em>Lab-Computers</em>. Set <strong>Interactive logon: Machine inactivity limit</strong> to 120 seconds.</li>
+        <li>Create and link <em>U-Lab-DriveMaps</em> to <em>Lab-Users</em>. Add a drive map <code>\\DC-name\Finance</code> as <strong>F:</strong>, with item-level targeting to <em>SG-Lab-Finance</em>.</li>
+        <li>Restart the PC and sign in as the test user. Check that F: appears and the screen locks after two minutes.</li>
+        <li>Break it on purpose: link <em>U-Lab-DriveMaps</em> to <em>Lab-Computers</em> instead. Sign out and in. Note what happens, then put it back.</li>
+        <li>Turn on <strong>Block Inheritance</strong> on <em>Lab-Users</em> and look at its <strong>Group Policy Inheritance</strong> tab. Then set <strong>Default Domain Policy</strong>'s link to Enforced and look again. Undo both.</li>
+        <li>Create the <strong>central store</strong> by copying <code>C:\Windows\PolicyDefinitions</code> from the Windows 11 PC to SYSVOL. Reopen the editor and check the Administrative Templates label.</li>
+        <li>Write two sentences: "Why a user GPO linked to a computer OU does nothing, and how I'd spot it."</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing">Microsoft Learn – Group Policy processing (order, enforced, refresh, loopback, filtering)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-scope">Microsoft Learn – Group Policy scope</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/create-configure-group-policy-objects-active-directory/3-implement-object-scope-inheritance">Microsoft Learn – Implement GPO scope and inheritance</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-preferences">Microsoft Learn – Group Policy preferences</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/cannot-apply-user-gpo-when-computer-objects-dont-have-read-permissions">Microsoft Learn – User GPOs fail when computers don't have Read permission (MS16-072)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-client/group-policy/create-and-manage-central-store">Microsoft Learn – Create and manage the central store for Administrative Templates</a></li>
+        <li><a href="https://support.microsoft.com/kb/5005652">Microsoft Support – KB5005652: Point and Print default driver installation behaviour</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-13-domain-join-dns.html">← Day 13: Domain join and DNS</a>
+      <a href="day-15-gpo-troubleshooting.html">Day 15: Troubleshooting Group Policy →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

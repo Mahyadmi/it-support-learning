@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 27: DHCP and VLANs · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-27-dhcp-vlans">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 6 · Day 27</p>
+      <h1>DHCP and VLANs</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Networking</span><span class="badge">DHCP + switches</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>DHCP</strong> gives a device its IP address, gateway and DNS servers automatically. It happens in four messages: <strong>Discover, Offer, Request, Acknowledge</strong> (DORA). The address is a <strong>lease</strong>, not a gift: the device must renew it. If no DHCP server answers, Windows gives itself a <strong>169.254.x.x</strong> address and can't reach anything useful.</p>
+      <p>A <strong>VLAN</strong> splits one physical network into separate networks, such as staff, guests, printers and phones. Each VLAN is its own subnet with its own DHCP scope. A <strong>DHCP relay</strong> (the "IP helper" on a router or switch) carries DHCP requests from each VLAN to the central server. Wrong VLAN on a port means wrong network, wrong address, or none at all.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: how a PC on a VLAN gets an address</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="How a PC on a VLAN gets an address: the PC broadcasts a DHCP Discover, the router's IP helper relays it to the DHCP server, the server sends an Offer from that VLAN's scope, the PC Requests that address, the server Acknowledges, and the PC is configured with IP, gateway, DNS and a lease time">
+<defs><marker id="a27" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Discover</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">PC on VLAN 20 shouts (broadcast):</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">"Is there a DHCP server?"</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a27)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Relay (IP helper)</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Router passes it to the server,</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">noting "this came from VLAN 20".</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a27)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Offer</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Server picks a free address</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">from the VLAN 20 scope.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a27)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Request</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">PC replies: "Yes please, I'll</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">take that address."</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a27)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Acknowledge</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Server confirms and records</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">the lease against the MAC.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a27)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">PC is ready</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">IP, gateway, DNS, suffix, and</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">a lease it renews at half-time.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>On the PC:</strong> <code>ipconfig /all</code> shows the address, <strong>DHCP Enabled</strong>, <strong>DHCP Server</strong>, <strong>Lease Obtained</strong> and <strong>Lease Expires</strong>. <code>ipconfig /release</code> and <code>ipconfig /renew</code> ask for a fresh lease.</li>
+        <li><strong>DHCP console</strong> (<code>dhcpmgmt.msc</code>) on a Windows server: scopes, <strong>Address Leases</strong>, <strong>Reservations</strong>, scope options. PowerShell equivalents are in the <strong>DhcpServer</strong> module, such as <code>Get-DhcpServerv4Lease</code>.</li>
+        <li><strong>Firewall or router web console</strong>: small offices often run DHCP on the firewall instead of a server.</li>
+        <li><strong>Switch management</strong> (web console or command line): VLANs, port settings and trunks. Usually the network team's job. 1st line may be allowed to read, not change.</li>
+      </ul>
+      <h3>Who does what</h3>
+      <table>
+        <tr><th>Task</th><th>Usually</th></tr>
+        <tr><td>Renew a PC's lease, read the leases list, check a port's VLAN</td><td>1st line</td></tr>
+        <tr><td>Create a reservation, add an exclusion</td><td>1st or 2nd line, depending on the organisation (<strong>DHCP Administrators</strong> group on Windows)</td></tr>
+        <tr><td>New scope, scope options, failover, IP helper, VLAN or trunk changes</td><td>2nd line or network team, under change control</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>1. DHCP: DORA and leases</h2>
+      <p>A device set to "obtain an IP address automatically" knows nothing at first. So it <strong>broadcasts</strong>, a message to every device on its local network:</p>
+      <table>
+        <tr><th>Step</th><th>Message</th><th>In plain English</th></tr>
+        <tr><td>D</td><td><strong>Discover</strong></td><td>Client: "Any DHCP servers out there?" (broadcast)</td></tr>
+        <tr><td>O</td><td><strong>Offer</strong></td><td>Server: "You can have 10.20.0.57, with these settings."</td></tr>
+        <tr><td>R</td><td><strong>Request</strong></td><td>Client: "I'll take 10.20.0.57." (Tells any other servers it chose this one.)</td></tr>
+        <tr><td>A</td><td><strong>Acknowledge</strong></td><td>Server: "Confirmed. It's yours for the lease time."</td></tr>
+      </table>
+      <h3>Leases</h3>
+      <ul>
+        <li>The address is <strong>leased</strong> for a set time. On a Windows DHCP server, a new scope defaults to <strong>8 days</strong>. Guest Wi-Fi scopes are often set much shorter, such as a few hours, because devices come and go.</li>
+        <li>The client tries to <strong>renew at 50%</strong> of the lease, quietly, by asking the same server. If that server is down, it tries any server later on (at 87.5%). If the lease runs out with no answer, the address is lost.</li>
+        <li>That's why a DHCP server outage often doesn't show for hours: existing PCs still have valid leases. New devices, and PCs coming back from a long weekend, are hit first.</li>
+        <li><code>ipconfig /all</code> shows <strong>Lease Obtained</strong> and <strong>Lease Expires</strong>. Useful to see if a PC really did get a fresh address.</li>
+      </ul>
+      <h3>Scope options: more than just an IP</h3>
+      <p>The server also hands out <strong>options</strong>. The three you'll check most:</p>
+      <table>
+        <tr><th>Option</th><th>Name</th><th>What goes wrong if it's missing</th></tr>
+        <tr><td>003</td><td>Router (default gateway)</td><td>Can talk on the local subnet only. No internet, no other sites.</td></tr>
+        <tr><td>006</td><td>DNS Servers</td><td>Names don't resolve (Day 26).</td></tr>
+        <tr><td>015</td><td>DNS Domain Name</td><td>Short names fail; the DNS suffix is blank.</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>2. Scopes, exclusions and reservations</h2>
+      <ul>
+        <li>A <strong>scope</strong> is the range of addresses the server can hand out on one subnet, with its subnet mask, lease time and options. One subnet (one VLAN) = one scope.</li>
+        <li>An <strong>exclusion</strong> is a part of the range the server must never hand out, because those addresses are set by hand (servers, switches, printers with static IPs).</li>
+        <li>A <strong>reservation</strong> ties one address to one device's <strong>MAC address</strong>. The device still uses DHCP, but always gets the same IP. Good for printers and devices other systems need to find by IP.</li>
+        <li><strong>Failover</strong> lets two Windows DHCP servers share a scope, so one can go down without stopping new leases.</li>
+      </ul>
+      <h3>Find a device's lease</h3>
+      <ol class="steps">
+        <li>Open the <strong>DHCP</strong> console. Expand the server → <strong>IPv4</strong> → the scope (for example <em>Scope [10.20.0.0] Staff</em>).</li>
+        <li>Select <strong>Address Leases</strong>. Sort by <strong>Name</strong> or <strong>Unique ID</strong> (the MAC address).</li>
+        <li>Check the lease expiry. If the device isn't there at all, its request never reached the server (wrong VLAN, relay problem) or the scope is full.</li>
+      </ol>
+      <h3>Create a reservation (for a printer)</h3>
+      <ol class="steps">
+        <li>Get the printer's <strong>MAC address</strong> from its configuration page, or from its current lease under <strong>Address Leases</strong>.</li>
+        <li>In the scope, right-click <strong>Reservations → New Reservation</strong>.</li>
+        <li>Enter a <strong>Reservation name</strong>, the <strong>IP address</strong> (inside the scope) and the <strong>MAC address</strong>. Leave <strong>Supported types</strong> as <strong>Both</strong> unless told otherwise. Select <strong>Add</strong>.</li>
+        <li>Shortcut: right-click an existing lease → <strong>Add to Reservation</strong> keeps its current address.</li>
+        <li>On the printer, renew its address (or power-cycle it). Update the print server port if the IP changed.</li>
+      </ol>
+      <p class="small">PowerShell equivalent: <code>Add-DhcpServerv4Reservation -ScopeId 10.20.0.0 -IPAddress 10.20.0.50 -ClientId "00-11-22-33-44-55" -Name "PRN-Finance"</code>.</p>
+      <h3>Scope full?</h3>
+      <p>The scope's <strong>Display Statistics</strong> (right-click the scope) shows how many addresses are in use. A full scope looks just like a DHCP outage for new devices. Common causes: more devices than planned, long leases on a busy guest network, or phones and laptops using <strong>random hardware (MAC) addresses</strong> on Wi-Fi, so one device can hold more than one lease. Escalate with the numbers.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. APIPA: the 169.254 warning sign</h2>
+      <p>When a Windows PC set to DHCP gets <strong>no answer</strong>, it gives itself an address from <strong>169.254.0.0/16</strong> (mask <code>255.255.0.0</code>). This is <strong>APIPA</strong>, Automatic Private IP Addressing. It keeps trying DHCP in the background, every few minutes.</p>
+      <ul>
+        <li>A 169.254 address can only talk to other 169.254 devices on the same cable. No gateway, no internet, no servers.</li>
+        <li>It never means "DHCP gave a bad address". It always means <strong>DHCP didn't answer at all</strong>.</li>
+      </ul>
+      <h3>1st-line checks for a 169.254 address</h3>
+      <ol class="steps">
+        <li><strong>Is it just this device?</strong> Ask a neighbour on the same network or port. If they're fine, it's local. If not, it's the DHCP server, the relay or the switch.</li>
+        <li><strong>Is it plugged in, and is the link up?</strong> Check the cable, the wall port, the lights on the network port. On Wi-Fi, check it's really connected to the right network (Day 28).</li>
+        <li><strong>Release and renew:</strong> <code>ipconfig /release</code> then <code>ipconfig /renew</code>. Note any error message.</li>
+        <li><strong>Try a known good port or cable.</strong> If it works on another port, the first port may be in the wrong VLAN, disabled, or blocked by port security.</li>
+        <li><strong>Check the scope:</strong> is the scope full, or is the server's DHCP service stopped?</li>
+        <li><strong>Escalate</strong> with: MAC address, switch and port (from the patch panel label), VLAN expected, what you tried, and whether neighbours are affected.</li>
+      </ol>
+      <p class="small">Don't fix a 169.254 problem by typing a static IP on the PC. It hides the real fault and can clash with another device later.</p>
+    </section>
+
+    <section class="card">
+      <h2>4. DHCP relay (IP helper)</h2>
+      <p>A DHCP Discover is a <strong>broadcast</strong>. Routers don't forward broadcasts between networks. So if the DHCP server is on VLAN 10 and the PC is on VLAN 20, the Discover never arrives on its own.</p>
+      <p>A <strong>DHCP relay agent</strong> fixes this. It's a setting on the router or layer 3 switch interface that faces the clients (on Cisco kit, <code>ip helper-address</code>). It:</p>
+      <ol class="steps">
+        <li>Catches the client's broadcast on VLAN 20.</li>
+        <li>Sends it to the DHCP server as a normal (unicast) message.</li>
+        <li>Adds the <strong>gateway address</strong> of VLAN 20 (the <strong>giaddr</strong> field), so the server knows which scope to use.</li>
+        <li>Passes the server's reply back to the client.</li>
+      </ol>
+      <p>Example on a Cisco router or layer 3 switch:</p>
+      <pre><code>interface Vlan20
+ ip address 10.20.0.1 255.255.255.0
+ ip helper-address 10.10.0.5</code></pre>
+      <ul>
+        <li><strong>New VLAN, no addresses?</strong> Usually either the IP helper wasn't added to the new VLAN interface, or the matching scope wasn't created on the server. Both are network/server changes: escalate.</li>
+        <li><strong>DHCP server replaced or moved?</strong> Every IP helper must point to the new address, on every VLAN. One missed VLAN = one floor with 169.254 addresses.</li>
+        <li>You can list more than one helper address, for example both failover servers.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>5. VLANs, tagging and trunks</h2>
+      <p>A <strong>VLAN</strong> (virtual LAN) splits one switch, or many switches, into separate networks. Devices on different VLANs can't talk directly; traffic must go through a router or firewall, where rules can control it. Typical VLANs:</p>
+      <table>
+        <tr><th>VLAN</th><th>Example ID</th><th>Who's on it</th></tr>
+        <tr><td>Staff data</td><td>20</td><td>Company PCs and laptops</td></tr>
+        <tr><td>Voice</td><td>30</td><td>Desk phones</td></tr>
+        <tr><td>Printers</td><td>40</td><td>Printers and copiers</td></tr>
+        <tr><td>Guest</td><td>50</td><td>Visitors' Wi-Fi: internet only</td></tr>
+        <tr><td>Management</td><td>99</td><td>Switches, access points, server admin ports</td></tr>
+      </table>
+      <h3>Access ports and trunk ports</h3>
+      <ul>
+        <li>An <strong>access port</strong> belongs to one VLAN. Its traffic is <strong>untagged</strong>; the PC doesn't know VLANs exist. Most desk ports are access ports.</li>
+        <li>A <strong>trunk port</strong> carries many VLANs over one cable, such as between switches, or to a Wi-Fi access point that broadcasts several networks. Each frame carries a small <strong>802.1Q tag</strong> (4 bytes) with its VLAN ID, so the other end knows which network it belongs to.</li>
+        <li>VLAN IDs run from 1 to 4094. On a trunk, one VLAN can be sent untagged: the <strong>native VLAN</strong>. Both ends must agree on it.</li>
+        <li>If a trunk doesn't <strong>allow</strong> a VLAN, devices on that VLAN beyond that link get no DHCP and no network, even though the cable is fine.</li>
+      </ul>
+      <h3>Voice VLANs</h3>
+      <p>Most office desks have one wall port. The phone plugs into it and the PC plugs into the phone. The switch port is set up with two VLANs:</p>
+      <ul>
+        <li>An <strong>access (data) VLAN</strong> for the PC, untagged.</li>
+        <li>A <strong>voice VLAN</strong> for the phone. The switch tells the phone which VLAN to use (Cisco uses <strong>CDP</strong>; many other switches use <strong>LLDP-MED</strong>). The phone then tags its own traffic and gets its address from the voice VLAN's DHCP scope.</li>
+      </ul>
+      <p>Keeping voice separate lets the network give calls priority (QoS) and keeps phones out of the data network. If a phone gets an address from the <em>data</em> scope, or a PC gets one from the <em>voice</em> scope, the port settings or the phone's VLAN discovery are wrong.</p>
+      <h3>Reading a switch port (Cisco examples, read-only)</h3>
+      <table>
+        <tr><th>Command</th><th>Shows</th></tr>
+        <tr><td><code>show vlan brief</code></td><td>Each VLAN and which access ports are in it</td></tr>
+        <tr><td><code>show interfaces status</code></td><td>Each port: connected or not, VLAN, speed</td></tr>
+        <tr><td><code>show interfaces Gi1/0/12 switchport</code></td><td>One port's mode, access VLAN and voice VLAN</td></tr>
+        <tr><td><code>show interfaces trunk</code></td><td>Trunk ports, native VLAN and allowed VLANs</td></tr>
+        <tr><td><code>show mac address-table address 0011.2233.4455</code></td><td>Which port (and VLAN) a device's MAC is seen on</td></tr>
+      </table>
+      <p class="small">Other brands (HPE Aruba, Juniper, Ubiquiti, Meraki) use different commands or web screens, but the same ideas: access VLAN, voice VLAN, trunk, allowed VLANs. Ask for read-only access before you need it.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "My PC says No internet and has a 169.254 address"</h3>
+      <p><strong>Symptom:</strong> One user after a desk move. <code>ipconfig /all</code> shows 169.254.83.12 and no gateway.<br>
+      <strong>Cause:</strong> The new desk's wall port is patched to a switch port set to the <strong>guest VLAN</strong>, which has no relay to the staff DHCP server and blocks staff devices.<br>
+      <strong>Fix:</strong> Confirm by trying a colleague's working port (it gets an address). Record the wall port label and the switch port it patches to. Ask the network team to set the port to the staff access VLAN (and the voice VLAN if a phone is used). Then <code>ipconfig /renew</code> and check the address is in the staff range.</p>
+      <h3>Ticket 2: "Nobody on the second floor can connect this morning"</h3>
+      <p><strong>Symptom:</strong> Laptops arriving on floor 2 get 169.254 addresses. Desktops left on overnight are fine.<br>
+      <strong>Cause:</strong> The second-floor scope is <strong>full</strong>. Desktops still have valid leases; new arrivals can't get one. <strong>Display Statistics</strong> shows 100% in use. A training event yesterday added dozens of devices.<br>
+      <strong>Fix:</strong> Escalate as a priority incident with the statistics. 2nd line may shorten the lease time, delete stale leases, or extend the scope. Explain why it hit laptops and not desktops.</p>
+      <h3>Ticket 3: "The finance printer keeps going offline"</h3>
+      <p><strong>Symptom:</strong> Every week or so, nobody can print to the finance printer. Power-cycling it "fixes" it.<br>
+      <strong>Cause:</strong> The print server port points to a fixed IP, but the printer uses DHCP with no reservation. After a lease change it gets a different address.<br>
+      <strong>Fix:</strong> In the DHCP console, find the printer's lease and <strong>Add to Reservation</strong> (or create a reservation with its MAC). Check the print server port uses that IP. Note it in the asset record.</p>
+      <h3>Ticket 4: "The new meeting-room VLAN gives no addresses"</h3>
+      <p><strong>Symptom:</strong> Network team created VLAN 60 for meeting-room screens. Devices plugged in get 169.254.<br>
+      <strong>Cause:</strong> The VLAN 60 interface has no <code>ip helper-address</code>, so Discovers never leave the VLAN. (The scope exists on the server, but no request has reached it.)<br>
+      <strong>Fix:</strong> Check the DHCP console: no leases at all in the VLAN 60 scope. Pass that evidence to the network team. Once the helper is added, renew on a test device and confirm a lease appears.</p>
+      <h3>Ticket 5: "My desk phone works, but my PC plugged into it doesn't"</h3>
+      <p><strong>Symptom:</strong> The phone has a dial tone. The PC behind it gets an address in the <em>voice</em> range and can't reach any servers.<br>
+      <strong>Cause:</strong> The switch port has the voice VLAN set as its access VLAN by mistake, so the PC's untagged traffic lands in the voice network.<br>
+      <strong>Fix:</strong> Note the address range the PC got. Ask the network team to check the port with <code>show interfaces ... switchport</code>: access VLAN should be the data VLAN, voice VLAN the voice one. After the fix, renew the PC's address.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Typing a static IP to "fix" 169.254.</strong> It hides the fault and risks an address clash. Find out why DHCP isn't answering.</li>
+        <li><strong>Making a reservation outside the scope</strong>, or for an address in an exclusion range, or using the wrong MAC (Wi-Fi vs Ethernet have different MACs).</li>
+        <li><strong>Forgetting random MAC addresses.</strong> If Wi-Fi uses a random hardware address, a reservation on the "real" MAC won't match.</li>
+        <li><strong>Assuming a DHCP outage shows at once.</strong> Leases hide it for hours. New devices fail first.</li>
+        <li><strong>Moving a desk and not checking the port.</strong> Wall port labels map to switch ports. Wrong VLAN = wrong network.</li>
+        <li><strong>Forgetting the relay.</strong> A new VLAN or a new DHCP server needs the IP helpers updated on every VLAN interface.</li>
+        <li><strong>Rogue DHCP.</strong> A home router plugged in at a desk can hand out wrong addresses (often 192.168.x.x). If <code>ipconfig /all</code> shows an unexpected <strong>DHCP Server</strong>, find and unplug the device.</li>
+        <li><strong>Tip:</strong> <code>ipconfig /all</code> shows which DHCP server gave the lease. That one line often solves the ticket.</li>
+        <li><strong>Tip:</strong> always record MAC address, wall port and switch port in network tickets. The network team will ask for them.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>DHCP</dt><dd>Dynamic Host Configuration Protocol. Hands out IP addresses and settings automatically.</dd>
+        <dt>DORA</dt><dd>Discover, Offer, Request, Acknowledge: the four DHCP messages.</dd>
+        <dt>Lease</dt><dd>The time a device may use its address before renewing. Windows scopes default to 8 days.</dd>
+        <dt>Scope</dt><dd>The address range, mask, lease time and options for one subnet.</dd>
+        <dt>Exclusion</dt><dd>Addresses inside a scope the server must not hand out.</dd>
+        <dt>Reservation</dt><dd>A fixed address for one MAC address, still given by DHCP.</dd>
+        <dt>Scope options</dt><dd>Extra settings, such as 003 Router, 006 DNS Servers, 015 DNS Domain Name.</dd>
+        <dt>APIPA</dt><dd>A 169.254.x.x address Windows gives itself when no DHCP server answers.</dd>
+        <dt>DHCP relay / IP helper</dt><dd>Forwards DHCP broadcasts from a VLAN to a DHCP server on another network.</dd>
+        <dt>VLAN</dt><dd>A separate logical network on shared switches.</dd>
+        <dt>Access port</dt><dd>A switch port in one VLAN, with untagged traffic.</dd>
+        <dt>Trunk</dt><dd>A link carrying many VLANs, using 802.1Q tags.</dd>
+        <dt>Native VLAN</dt><dd>The one VLAN sent untagged on a trunk.</dd>
+        <dt>Voice VLAN</dt><dd>A separate VLAN for IP phones on the same port as a PC.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"After nearly ten years in IT support, I treat a 169.254 address as a clear sign: the PC didn't hear back from DHCP at all. So I check whether it's one device or many, try a known good port, release and renew, and then look at the scope and the switch port. I've been brushing up on the network side in Packet Tracer, setting up VLANs, a DHCP relay and a voice VLAN, so I can give the network team exactly what they need: MAC, port, VLAN and what I've already ruled out."</blockquote>
+      <p class="small">Only mention Packet Tracer once you've done this lesson's hands-on.</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"A user has a 169.254 address. What does it mean and what do you do?"</h3>
+      <p>It means the PC is set to DHCP but no DHCP server answered, so Windows gave itself an APIPA address. I'd check if others nearby are affected, check the cable and link, release and renew, and try a known good port. If it works elsewhere, the port's VLAN may be wrong. If many users are affected, I'd check the scope and server and escalate quickly.</p>
+      <h3>"What's a DHCP reservation and when would you use one?"</h3>
+      <p>It ties an IP address to a device's MAC address, so it always gets the same IP while still using DHCP. I'd use it for printers or devices other systems connect to by IP. It's easier to manage than a static IP, because it's all in one place on the server.</p>
+      <h3>"What's the difference between an access port and a trunk?"</h3>
+      <p>An access port carries one VLAN, untagged, which is normal for a PC. A trunk carries many VLANs over one link, with 802.1Q tags to mark each one. Trunks connect switches together, or go to access points that broadcast several networks.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. What's the correct order of DHCP messages?</p>
+        <button class="opt">Request, Offer, Discover, Acknowledge</button><button class="opt" data-right>Discover, Offer, Request, Acknowledge</button><button class="opt">Discover, Request, Offer, Acknowledge</button>
+        <div class="why">DORA: the client Discovers, the server Offers, the client Requests that offer, and the server Acknowledges.</div>
+      </div>
+      <div class="q">
+        <p>2. A PC shows 169.254.10.20. What does that tell you?</p>
+        <button class="opt">DHCP gave it a guest address</button><button class="opt">DNS isn't working</button><button class="opt" data-right>No DHCP server answered</button>
+        <div class="why">169.254.x.x is APIPA. Windows uses it only when it gets no reply from DHCP at all.</div>
+      </div>
+      <div class="q">
+        <p>3. A new VLAN was created and its scope exists, but no device gets an address. What's the most likely missing piece?</p>
+        <button class="opt" data-right>The DHCP relay (IP helper) on the new VLAN's interface</button><button class="opt">A reservation for each device</button><button class="opt">A longer lease time</button>
+        <div class="why">DHCP Discovers are broadcasts and don't cross routers. Without a relay on that VLAN, they never reach the server.</div>
+      </div>
+      <div class="q">
+        <p>4. What does a voice VLAN allow?</p>
+        <button class="opt">Phones to work without power</button><button class="opt" data-right>A phone and a PC on one port, on separate VLANs</button><button class="opt">Calls to skip DHCP</button>
+        <div class="why">The PC's traffic stays on the untagged data VLAN; the phone tags its traffic into the voice VLAN, which gets its own scope and priority.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <ol class="steps">
+        <li>On your own PC, run <code>ipconfig /all</code>. Find <strong>DHCP Server</strong>, <strong>Lease Obtained</strong> and <strong>Lease Expires</strong>. Work out your home router's lease time.</li>
+        <li>Run <code>ipconfig /release</code> then <code>ipconfig /renew</code>. Did you get the same address? (Usually yes: the server remembers you.)</li>
+        <li>Install <strong>Cisco Packet Tracer</strong> (free with a Cisco Networking Academy account). Add one switch, one router, a <strong>Server</strong>, two PCs and an IP phone.</li>
+        <li>On the switch, create VLAN 20 (staff) and VLAN 30 (voice). Put one PC port in VLAN 20 (<code>switchport mode access</code>, <code>switchport access vlan 20</code>). Make the router link a trunk.</li>
+        <li>On the router, create sub-interfaces for VLAN 20 and 30, each with a gateway address and <code>ip helper-address</code> pointing at the server.</li>
+        <li>On the server, turn on the <strong>DHCP</strong> service and create two pools, one per VLAN, with the right gateway and DNS.</li>
+        <li>Set the PCs to DHCP. Check they get addresses. Then remove the helper from VLAN 20 and renew: you should see a 169.254 address. Put it back.</li>
+        <li>Optional: add <code>switchport voice vlan 30</code> on the phone's port, plug the PC into the phone, and check each gets an address from its own pool.</li>
+        <li>Optional (Windows Server evaluation in VirtualBox): install the DHCP role, create a scope, and make a reservation from an existing lease with <strong>Add to Reservation</strong>.</li>
+        <li>Write three sentences: "What a 169.254 address means, and the first four things I'd check."</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top">Microsoft Learn – What is DHCP Server in Windows Server?</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-scopes">Microsoft Learn – DHCP scopes in Windows Server</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/quickstart-install-configure-dhcp-server">Microsoft Learn – Install and configure DHCP Server</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/dhcpserver/add-dhcpserverv4scope?view=windowsserver2025-ps">Microsoft Learn – Add-DhcpServerv4Scope (default lease duration)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/dhcpserver/add-dhcpserverv4reservation?view=windowsserver2025-ps">Microsoft Learn – Add-DhcpServerv4Reservation</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/troubleshoot/how-to-use-automatic-tcpip-addressing-without-a-dh">Microsoft Learn – Automatic TCP/IP addressing (APIPA)</a></li>
+        <li><a href="https://www.rfc-editor.org/rfc/rfc2131">IETF RFC 2131 – Dynamic Host Configuration Protocol</a></li>
+        <li><a href="https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipaddr_dhcp/configuration/xe-16-12/dhcp-xe-16-12-book/dhcp-relay-agent-xe.html">Cisco – Configuring the DHCP relay agent (ip helper-address)</a></li>
+        <li><a href="https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9600/software/release/17-15/configuration_guide/vlan/b_1715_vlan_9600_cg/configuring_voice_vlans.html">Cisco – Configuring voice VLANs</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-26-dns-troubleshooting.html">← Day 26: DNS troubleshooting</a>
+      <a href="day-28-wifi-vpn.html">Day 28: Wi-Fi and VPN client problems →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

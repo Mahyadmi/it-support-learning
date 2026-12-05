@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 24: PowerShell for Active Directory · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-24-powershell-ad">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 5 · Day 24</p>
+      <h1>PowerShell for Active Directory</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Active Directory</span><span class="badge">PowerShell</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>The <strong>ActiveDirectory</strong> PowerShell module does everything Active Directory Users and Computers (ADUC) does, but faster and for many users at once. You get it with <strong>RSAT</strong> on your admin PC. The everyday cmdlets are <code>Get-ADUser</code>, <code>Search-ADAccount</code>, <code>Unlock-ADAccount</code>, <code>Set-ADAccountPassword</code>, <code>Add-ADGroupMember</code> and <code>New-ADUser</code>.</p>
+      <p>The safe habit is always the same: <strong>find</strong> the objects, <strong>check</strong> the list, run the change with <strong>-WhatIf</strong>, then run it for real and <strong>verify</strong>. One typo in a filter can hit hundreds of accounts.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: a safe AD change in PowerShell</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="A safe Active Directory change in PowerShell: load the AD module, find the accounts with Get-ADUser, check and export the list, dry-run the change with -WhatIf, run it for real on a small set first, then verify and record the result in the ticket">
+<defs><marker id="a24" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Load the AD module</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">RSAT on your admin PC.</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">Import-Module ActiveDirectory</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a24)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Find the accounts</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Get-ADUser -Filter ...</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">-Properties for extra fields.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a24)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Check the list</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Count it, read it, and export</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">it to CSV for the ticket.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a24)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Dry run with -WhatIf</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">It says what would change,</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">but changes nothing.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a24)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Run it for real</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Remove -WhatIf. Start small:</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">one user before a whole OU.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a24)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Verify and record</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Run Get-ADUser again, and</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">paste the result in the ticket.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>Your admin PC</strong> (Windows 11 Pro or Enterprise) with <strong>RSAT: Active Directory Domain Services and Lightweight Directory Services Tools</strong> installed. This gives you ADUC and the ActiveDirectory PowerShell module. This is the normal place to work.</li>
+        <li><strong>A domain controller.</strong> The module is already there when the AD DS role is installed. Many organisations don't want support staff signing in to DCs for daily tasks, so use your PC.</li>
+        <li><strong>Windows PowerShell 5.1</strong> (built into Windows) runs the module. Day 23 covered the basics you need here: <code>Get-Help</code>, the pipeline, <code>Where-Object</code>, <code>Select-Object</code> and <code>Export-Csv</code>.</li>
+      </ul>
+      <h3>Rights you'll meet</h3>
+      <table>
+        <tr><th>Account or rights</th><th>What it lets you do</th></tr>
+        <tr><td>Your normal user account</td><td>Read most user and group details. Fine for <code>Get-ADUser</code> look-ups.</td></tr>
+        <tr><td>Delegated helpdesk rights on an OU</td><td>Reset passwords and unlock accounts in that OU. Typical 1st line set-up (Day 12).</td></tr>
+        <tr><td>Delegated account admin rights</td><td>Create, edit, move and disable users, and change group members in set OUs.</td></tr>
+        <tr><td>Domain Admins</td><td>Everything. Not for day-to-day tickets.</td></tr>
+      </table>
+      <p class="small">PowerShell can only do what your account is allowed to do. If ADUC says "Access is denied", so will PowerShell. Use a separate admin account for changes, not your everyday account.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. Get the ActiveDirectory module</h2>
+      <h3>On Windows 11 (Settings)</h3>
+      <ol class="steps">
+        <li>Select <strong>Start</strong>, type <em>Optional features</em> and open it.</li>
+        <li>Next to <strong>Add an optional feature</strong>, select <strong>View features</strong>.</li>
+        <li>Search for <strong>RSAT: Active Directory Domain Services and Lightweight Directory Services Tools</strong>. Tick it, select <strong>Next</strong>, then <strong>Install</strong> (the button may say <strong>Add</strong>).</li>
+        <li>Wait for it to finish. Open a new PowerShell window.</li>
+      </ol>
+      <h3>Or with PowerShell (run as administrator)</h3>
+      <pre><code>Get-WindowsCapability -Online -Name "Rsat.ActiveDirectory*"
+Add-WindowsCapability -Online -Name "Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0"</code></pre>
+      <p>On a Windows Server member server, add it with <strong>Server Manager → Manage → Add Roles and Features → Features → Remote Server Administration Tools → Role Administration Tools</strong>.</p>
+      <h3>Check it works</h3>
+      <pre><code>Get-Module -ListAvailable ActiveDirectory
+Import-Module ActiveDirectory
+Get-Command -Module ActiveDirectory | Measure-Object
+Get-ADDomain</code></pre>
+      <p>PowerShell loads the module by itself the first time you run an AD cmdlet, so <code>Import-Module</code> is optional. <code>Get-ADDomain</code> is a quick test: if it shows your domain name, you're connected.</p>
+      <p class="small">RSAT is for Windows Pro and Enterprise only, not Home. The module talks to <strong>Active Directory Web Services</strong> on the domain controller (TCP port 9389). If that's blocked or the service is stopped, you get "Unable to contact the server".</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Finding users: Get-ADUser</h2>
+      <p><code>Get-ADUser</code> needs either <strong>-Identity</strong> (one user) or <strong>-Filter</strong> (search). It returns only a small default set of properties. Ask for more with <strong>-Properties</strong>.</p>
+      <h3>One user</h3>
+      <pre><code>Get-ADUser -Identity jsmith
+Get-ADUser -Identity jsmith -Properties LockedOut, LastLogonDate, PasswordLastSet, Department
+Get-ADUser -Identity jsmith -Properties *     # every property (slow, for one user only)</code></pre>
+      <p><strong>-Identity</strong> accepts the <strong>SAM account name</strong> (jsmith), the distinguished name, the GUID or the SID. It does <strong>not</strong> accept the display name ("John Smith"). Use a filter for that.</p>
+      <h3>Searching with -Filter</h3>
+      <table>
+        <tr><th>Goal</th><th>Command</th></tr>
+        <tr><td>Find by display name</td><td><code>Get-ADUser -Filter 'Name -like "John*"'</code></td></tr>
+        <tr><td>Find by email or UPN</td><td><code>Get-ADUser -Filter 'UserPrincipalName -eq "jsmith@contoso.com"'</code></td></tr>
+        <tr><td>Everyone in a department</td><td><code>Get-ADUser -Filter 'Department -eq "Sales"' -Properties Department</code></td></tr>
+        <tr><td>Disabled users</td><td><code>Get-ADUser -Filter 'Enabled -eq $false'</code></td></tr>
+        <tr><td>All users in one OU</td><td><code>Get-ADUser -Filter * -SearchBase "OU=Leeds,OU=Staff,DC=contoso,DC=com"</code></td></tr>
+      </table>
+      <p class="small">Operators include <code>-eq</code>, <code>-ne</code>, <code>-like</code>, <code>-notlike</code>, <code>-and</code>, <code>-or</code>. The only wildcard is <code>*</code>. Put the whole filter in single quotes and text values in double quotes, as above. OUs are explained on Day 11.</p>
+      <h3>Make the output useful</h3>
+      <pre><code>Get-ADUser -Filter 'Department -eq "Sales"' -Properties Department, LastLogonDate |
+  Select-Object Name, SamAccountName, Enabled, LastLogonDate |
+  Sort-Object Name |
+  Export-Csv C:\Temp\sales-users.csv -NoTypeInformation</code></pre>
+      <p>Add <code>| Measure-Object</code> to count results before you change anything. If you expected 12 people and get 340, stop and check your filter.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Lockouts and password resets</h2>
+      <h3>Find and unlock a locked account</h3>
+      <ol class="steps">
+        <li>Check the user's identity using your service desk's process (call-back, manager, or known details). Never unlock or reset for an unverified caller.</li>
+        <li>Check the account: <code>Get-ADUser jsmith -Properties LockedOut, LastBadPasswordAttempt, BadLogonCount, PasswordLastSet</code></li>
+        <li>Unlock it: <code>Unlock-ADAccount -Identity jsmith</code></li>
+        <li>Check again: <code>(Get-ADUser jsmith -Properties LockedOut).LockedOut</code> should say <code>False</code>.</li>
+      </ol>
+      <p>To list <strong>everyone</strong> who is locked out right now:</p>
+      <pre><code>Search-ADAccount -LockedOut -UsersOnly | Select-Object Name, SamAccountName, LastLogonDate</code></pre>
+      <p class="small"><code>BadLogonCount</code> and <code>LastBadPasswordAttempt</code> are held on each domain controller separately, so different DCs can show different values. If an account keeps locking, the source is usually an old password saved on a phone, a mapped drive or a service. The lockout event is <strong>4740</strong> in the Security log of the DC holding the <strong>PDC emulator</strong> role. That's often a 2nd line check.</p>
+      <h3>Reset a password</h3>
+      <ol class="steps">
+        <li>Verify the user, as above.</li>
+        <li>Run the reset. <code>Read-Host -AsSecureString</code> hides what you type, so the password isn't on screen or in your history:
+          <pre><code>$pw = Read-Host -Prompt "New password" -AsSecureString
+Set-ADAccountPassword -Identity jsmith -Reset -NewPassword $pw</code></pre></li>
+        <li>Make them choose their own at next sign-in: <code>Set-ADUser -Identity jsmith -ChangePasswordAtLogon $true</code></li>
+        <li>If they were locked out too: <code>Unlock-ADAccount -Identity jsmith</code></li>
+        <li>Give the temporary password through your agreed channel. Never by plain email.</li>
+      </ol>
+      <p class="small"><strong>-Reset</strong> is the admin reset: you don't need the old password. Without it, PowerShell expects the old password, which is what a user does when changing their own. If the new password breaks the domain policy (length, complexity, history), the cmdlet fails with a clear error and nothing changes. If the user is synced to Entra ID (Day 6), the new password reaches Microsoft 365 after the next password hash sync, usually within a few minutes.</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Group membership</h2>
+      <table>
+        <tr><th>Task</th><th>Command</th></tr>
+        <tr><td>Add one or more users</td><td><code>Add-ADGroupMember -Identity "SG-Finance-Share" -Members jsmith, akhan</code></td></tr>
+        <tr><td>Remove a user (asks to confirm)</td><td><code>Remove-ADGroupMember -Identity "SG-Finance-Share" -Members jsmith</code></td></tr>
+        <tr><td>Who is in a group?</td><td><code>Get-ADGroupMember -Identity "SG-Finance-Share" | Select-Object Name</code></td></tr>
+        <tr><td>Which groups is a user in?</td><td><code>Get-ADPrincipalGroupMembership jsmith | Select-Object Name</code></td></tr>
+      </table>
+      <p>Note the direction: <code>-Identity</code> is the <strong>group</strong>, <code>-Members</code> is the <strong>user</strong>.</p>
+      <h3>"Give her the same access as her colleague"</h3>
+      <p>A common request. Don't copy blindly. Look first, then dry-run:</p>
+      <pre><code># 1. See what the colleague has
+Get-ADPrincipalGroupMembership akhan | Select-Object Name
+
+# 2. Dry run: what would be added?
+Get-ADPrincipalGroupMembership akhan |
+  Where-Object Name -ne "Domain Users" |
+  ForEach-Object { Add-ADGroupMember -Identity $_ -Members pjones -WhatIf }</code></pre>
+      <p>Check the list with the manager. Some groups may be personal to the colleague (an admin group, a project they lead). Then remove <code>-WhatIf</code> and run it.</p>
+      <p class="small">New group membership reaches the user's PC when they get a new sign-in ticket. Ask them to <strong>sign out and back in</strong> (or lock and unlock won't do it). Synced groups appear in Entra ID after the next sync.</p>
+    </section>
+
+    <section class="card">
+      <h2>5. New starters from a CSV file</h2>
+      <p>When HR sends ten new starters, a CSV and a short script beats ten rounds of the ADUC wizard. It also makes every account consistent.</p>
+      <h3>The CSV (C:\Temp\starters.csv)</h3>
+      <pre><code>GivenName,Surname,SamAccountName,Department,Title,OU
+Priya,Shah,pshah,Finance,Accounts Assistant,"OU=Finance,OU=Staff,DC=contoso,DC=com"
+Tom,Reed,treed,Sales,Sales Executive,"OU=Sales,OU=Staff,DC=contoso,DC=com"</code></pre>
+      <p class="small">Don't put passwords in the CSV. It's a plain text file that gets emailed and copied around.</p>
+      <h3>The script</h3>
+      <pre><code>$pw = Read-Host -Prompt "Temporary password for all new starters" -AsSecureString
+Import-Csv C:\Temp\starters.csv | ForEach-Object {
+    $params = @{
+        Name                  = "$($_.GivenName) $($_.Surname)"
+        GivenName             = $_.GivenName
+        Surname               = $_.Surname
+        SamAccountName        = $_.SamAccountName
+        UserPrincipalName     = "$($_.SamAccountName)@contoso.com"
+        Department            = $_.Department
+        Title                 = $_.Title
+        Path                  = $_.OU
+        AccountPassword       = $pw
+        ChangePasswordAtLogon = $true
+        Enabled               = $true
+    }
+    New-ADUser @params -WhatIf
+}</code></pre>
+      <ol class="steps">
+        <li>Run it with <strong>-WhatIf</strong> first. Read every line it prints: names, OUs, UPNs.</li>
+        <li>Remove <code>-WhatIf</code> and run it again.</li>
+        <li>Check the results: <code>Get-ADUser -Filter 'Department -eq "Finance"' -Properties Department, Created | Sort-Object Created</code></li>
+        <li>Add group memberships (section 4). Licences come from Entra groups after sync (Day 7).</li>
+      </ol>
+      <p class="small">The <code>@params</code> trick is called <strong>splatting</strong>: one parameter per line, easier to read and check. <code>SamAccountName</code> should be 20 characters or fewer. A new account with no valid password stays <strong>disabled</strong>, even if you said <code>Enabled = $true</code>. If one row fails (for example, the name already exists), PowerShell shows a red error for that row and carries on with the next.</p>
+    </section>
+
+    <section class="card">
+      <h2>6. Finding inactive accounts</h2>
+      <p>Old, unused accounts are a security risk (Cyber Essentials, Day 1, expects you to remove or disable them). Two ways to find them:</p>
+      <pre><code># Users who haven't signed in for 90 days
+Search-ADAccount -AccountInactive -TimeSpan 90.00:00:00 -UsersOnly |
+  Where-Object Enabled |
+  Select-Object Name, SamAccountName, LastLogonDate, DistinguishedName
+
+# The same idea with Get-ADUser, so you can add more properties
+$cutoff = (Get-Date).AddDays(-90)
+Get-ADUser -Filter 'Enabled -eq $true -and LastLogonDate -lt $cutoff' -Properties LastLogonDate, Department, Description |
+  Select-Object Name, SamAccountName, Department, LastLogonDate, Description |
+  Export-Csv C:\Temp\inactive-90.csv -NoTypeInformation</code></pre>
+      <h3>Read the results carefully</h3>
+      <ul>
+        <li><strong>LastLogonDate is approximate.</strong> It comes from the <code>lastLogonTimestamp</code> attribute, which is only updated if the old value is more than a set interval old (about two weeks by default). Use 90 days, not 7.</li>
+        <li><strong>Accounts that never signed in</strong> have an empty LastLogonDate, so the filter above skips them. Find them with <code>Get-ADUser -Filter 'lastLogonTimestamp -notlike "*"' -Properties WhenCreated</code>. A new starter who hasn't begun yet will show here too.</li>
+        <li><strong>Cloud-only workers</strong> may sign in to Microsoft 365 but not to the domain, so AD thinks they're inactive. Check before you act.</li>
+        <li><strong>Service accounts</strong> may never sign in interactively. Never disable one without its owner's agreement.</li>
+      </ul>
+      <h3>Disable, don't delete</h3>
+      <ol class="steps">
+        <li>Export the list. Get it approved by the manager or the person who owns the process.</li>
+        <li>Dry run: <code>Import-Csv C:\Temp\inactive-approved.csv | ForEach-Object { Disable-ADAccount -Identity $_.SamAccountName -WhatIf }</code></li>
+        <li>Remove <code>-WhatIf</code>. Optionally move them to a "Disabled users" OU with <code>Move-ADObject</code>, and add the date to the Description.</li>
+        <li>Delete later, after your agreed waiting period. Leavers are covered in full on Day 10.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>7. -WhatIf and -Confirm: your safety net</h2>
+      <table>
+        <tr><th>Switch</th><th>What it does</th><th>When to use it</th></tr>
+        <tr><td><code>-WhatIf</code></td><td>Prints "What if: Performing the operation..." for each object. Changes nothing.</td><td>Before every bulk change, and any change built from a filter or CSV.</td></tr>
+        <tr><td><code>-Confirm</code></td><td>Asks Yes / No for each object before changing it.</td><td>A short list you want to approve one by one.</td></tr>
+        <tr><td><code>-Confirm:$false</code></td><td>Skips the prompt (for example on <code>Remove-ADGroupMember</code>).</td><td>Only once you've tested with <code>-WhatIf</code>.</td></tr>
+      </table>
+      <p>All the AD cmdlets that change things support both: <code>Set-ADUser</code>, <code>Set-ADAccountPassword</code>, <code>Unlock-ADAccount</code>, <code>Disable-ADAccount</code>, <code>Add-ADGroupMember</code>, <code>New-ADUser</code>, <code>Move-ADObject</code> and <code>Remove-ADUser</code>. <code>Get-</code> and <code>Search-</code> cmdlets only read, so they don't need it.</p>
+      <p class="small">Also turn on the <strong>AD Recycle Bin</strong> (2nd line, once per forest) so a deleted object can be restored with its groups. And keep scripts in one shared, version-controlled place, not on your desktop.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "I'm locked out again, third time this week"</h3>
+      <p><strong>Symptom:</strong> A user is locked out every morning, even after changing their password on Monday.<br>
+      <strong>Cause:</strong> The old password is still saved somewhere that keeps trying it: their phone's work email, a mapped drive with stored credentials, or a second PC they're still signed in to.<br>
+      <strong>Fix:</strong> Verify the user, then <code>Unlock-ADAccount jsmith</code>. Check <code>Get-ADUser jsmith -Properties LastBadPasswordAttempt, BadLogonCount</code> to see when the bad attempts happen. Ask them to update the password on their phone and in <strong>Credential Manager</strong>, and sign out of other PCs. If it keeps happening, escalate to 2nd line to check event 4740 on the PDC emulator, which names the source computer.</p>
+      <h3>Ticket 2: "Can you list everyone who's locked out? The phones are ringing"</h3>
+      <p><strong>Symptom:</strong> After a password policy change, lots of calls come in at once.<br>
+      <strong>Cause:</strong> Many users entered old passwords, or one service is locking accounts in bulk.<br>
+      <strong>Fix:</strong> Run <code>Search-ADAccount -LockedOut -UsersOnly | Select-Object Name, SamAccountName</code> and share the count with your team lead. Unlock users as they're verified. Don't mass-unlock without checking with 2nd line: if something is attacking accounts, unlocking just lets it try again. Log it as one major incident, not 40 tickets (Day 21).</p>
+      <h3>Ticket 3: "Please create these eight new starters for Monday"</h3>
+      <p><strong>Symptom:</strong> HR sends a spreadsheet with names, departments and job titles.<br>
+      <strong>Cause:</strong> Normal joiner request. Eight runs through ADUC invites typos.<br>
+      <strong>Fix:</strong> Save it as a CSV with clean headers. Run the section 5 script with <code>-WhatIf</code> and check every name, OU and UPN. Run it for real. Confirm with <code>Get-ADUser -Filter 'Created -gt $since'</code> (set <code>$since</code> to today). Add groups, wait for sync, then check licences in Microsoft 365. Attach the CSV to the ticket.</p>
+      <h3>Ticket 4: "Get-ADUser says it can't find John Smith"</h3>
+      <p><strong>Symptom:</strong> A colleague runs <code>Get-ADUser "John Smith"</code> and gets "Cannot find an object with identity".<br>
+      <strong>Cause:</strong> <code>-Identity</code> doesn't accept the display name. It wants the SAM account name, DN, GUID or SID.<br>
+      <strong>Fix:</strong> Search instead: <code>Get-ADUser -Filter 'Name -like "John Smith*"'</code>. That shows his SAM account name (for example <em>jsmith2</em>), which you then use with other cmdlets.</p>
+      <h3>Ticket 5: "Audit wants a list of accounts unused for 90 days"</h3>
+      <p><strong>Symptom:</strong> Security or an auditor asks for stale accounts before a Cyber Essentials assessment.<br>
+      <strong>Cause:</strong> Leavers who were never disabled, test accounts, and old shared logins pile up over time.<br>
+      <strong>Fix:</strong> Run the section 6 export. Mark which rows are service accounts or people on long leave. Send the CSV for approval. Disable the approved ones with <code>-WhatIf</code> first, then for real, and note the date in each Description. Don't delete anything until the agreed waiting period ends.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Skipping -WhatIf on a bulk change.</strong> A filter of <code>Department -like "*"</code> instead of <code>"Sales"</code> hits everyone. Always dry-run and count first.</li>
+        <li><strong>Expecting properties that aren't there.</strong> <code>Get-ADUser jsmith</code> shows no Department or LastLogonDate. Add <code>-Properties</code>.</li>
+        <li><strong>Using -Properties * on thousands of users.</strong> It's slow and heavy on the DC. Name only the properties you need.</li>
+        <li><strong>Mixing up -Identity and -Members.</strong> In <code>Add-ADGroupMember</code>, the group is <code>-Identity</code>.</li>
+        <li><strong>Typing passwords in plain text</strong> with <code>ConvertTo-SecureString -AsPlainText</code> in a saved script. Use <code>Read-Host -AsSecureString</code>.</li>
+        <li><strong>"Unable to contact the server".</strong> Check you're on the network or VPN, DNS points at a DC (Day 13), and Active Directory Web Services is running on the DC.</li>
+        <li><strong>"Access is denied".</strong> Your account lacks the delegated right for that OU. Use your admin account, or escalate. Don't ask for Domain Admins to get around it.</li>
+        <li><strong>"The term 'Get-ADUser' is not recognised".</strong> RSAT isn't installed, or you're on Windows Home. Install the optional feature.</li>
+        <li><strong>Editing a synced user in Entra ID.</strong> For synced users, AD is the source. Change them here, then wait for sync.</li>
+        <li><strong>Tip:</strong> <code>Get-Help Get-ADUser -Examples</code> shows working examples without leaving PowerShell.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>RSAT</dt><dd>Remote Server Administration Tools. Admin consoles and PowerShell modules you add to Windows Pro or Enterprise.</dd>
+        <dt>ActiveDirectory module</dt><dd>The PowerShell module with the <code>*-AD*</code> cmdlets, such as <code>Get-ADUser</code>.</dd>
+        <dt>-Filter</dt><dd>A search expression, such as <code>'Department -eq "Sales"'</code>.</dd>
+        <dt>-Properties</dt><dd>Asks for extra attributes beyond the default set.</dd>
+        <dt>-SearchBase</dt><dd>Limits a search to one OU and the OUs below it.</dd>
+        <dt>SAM account name</dt><dd>The short pre-Windows 2000 logon name, such as <em>jsmith</em>.</dd>
+        <dt>Distinguished name (DN)</dt><dd>An object's full path, such as <code>CN=John Smith,OU=Sales,DC=contoso,DC=com</code>.</dd>
+        <dt>-WhatIf</dt><dd>Shows what a command would do, without doing it.</dd>
+        <dt>Splatting</dt><dd>Passing parameters from a hash table with <code>@params</code>.</dd>
+        <dt>LastLogonDate</dt><dd>A readable form of <code>lastLogonTimestamp</code>. Accurate to within about two weeks.</dd>
+        <dt>Active Directory Web Services</dt><dd>The service on a DC that the PowerShell module talks to (TCP 9389).</dd>
+        <dt>PDC emulator</dt><dd>The DC role that handles password changes and records account lockouts.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I've done password resets, unlocks and new starters in Active Directory for years, mostly through ADUC. I'm now practising the same tasks in PowerShell in a home lab: <code>Get-ADUser</code> with filters, <code>Search-ADAccount</code> for lockouts and inactive accounts, and creating users from a CSV. The habit I've built is to find and count the objects first, run the change with <code>-WhatIf</code>, then verify afterwards and note it in the ticket."</blockquote>
+      <p class="small">Only say "in a home lab" once you've done today's hands-on tasks.</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"How would you find all locked-out users and unlock one?"</h3>
+      <p><code>Search-ADAccount -LockedOut -UsersOnly</code> lists them. After verifying the caller, I'd run <code>Unlock-ADAccount</code> with their SAM account name, then check <code>LockedOut</code> is false. If it keeps happening, I'd look for a saved old password on a phone or mapped drive, and escalate to check the lockout event on the PDC emulator.</p>
+      <h3>"How do you make sure a bulk change doesn't go wrong?"</h3>
+      <p>I run the <code>Get-</code> part on its own and count the results. I export the list for the ticket. Then I add <code>-WhatIf</code> to the change, read the output, and try it on one test account before the rest. Afterwards I verify with <code>Get-ADUser</code> again.</p>
+      <h3>"How would you find inactive accounts?"</h3>
+      <p><code>Search-ADAccount -AccountInactive -TimeSpan 90.00:00:00 -UsersOnly</code>, or <code>Get-ADUser</code> filtered on <code>LastLogonDate</code>. I'd remember that LastLogonDate can be up to about two weeks behind, that service accounts and cloud-only users can look inactive, and that we'd disable after approval rather than delete.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. <code>Get-ADUser jsmith</code> doesn't show the user's department. Why?</p>
+        <button class="opt">The department field is empty</button><button class="opt" data-right>Department isn't in the default set; add -Properties Department</button><button class="opt">You need Domain Admins to read it</button>
+        <div class="why">Get-ADUser returns only a small default set of properties. Ask for others by name with -Properties.</div>
+      </div>
+      <div class="q">
+        <p>2. What does <code>-WhatIf</code> do on <code>Disable-ADAccount</code>?</p>
+        <button class="opt">Disables the account and logs it</button><button class="opt">Asks "Are you sure?" for each account</button><button class="opt" data-right>Shows what would be disabled, and changes nothing</button>
+        <div class="why">-WhatIf is a dry run. -Confirm is the one that asks before each change.</div>
+      </div>
+      <div class="q">
+        <p>3. Which command resets a password without knowing the old one?</p>
+        <button class="opt" data-right>Set-ADAccountPassword -Identity jsmith -Reset -NewPassword $pw</button><button class="opt">Unlock-ADAccount -Identity jsmith -NewPassword $pw</button><button class="opt">Set-ADUser -Identity jsmith -Password $pw</button>
+        <div class="why">-Reset is the admin reset. $pw should be a SecureString, for example from Read-Host -AsSecureString.</div>
+      </div>
+      <div class="q">
+        <p>4. You find accounts with a LastLogonDate of 20 days ago. What's true?</p>
+        <button class="opt">They signed in exactly 20 days ago</button><button class="opt" data-right>It's approximate; the real last sign-in could be more recent</button><button class="opt">They have never signed in</button>
+        <div class="why">LastLogonDate comes from lastLogonTimestamp, which only updates every couple of weeks or so. Use long windows such as 90 days.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (40 min)</h2>
+      <ol class="steps">
+        <li>Start your <strong>Windows Server evaluation</strong> domain controller in VirtualBox from Week 3. Sign in as an admin, and open <strong>Windows PowerShell</strong>. (Or install RSAT on a domain-joined Windows 11 Enterprise evaluation VM.)</li>
+        <li>Run <code>Get-ADDomain</code> and <code>Get-Command -Module ActiveDirectory | Measure-Object</code>. Note how many cmdlets there are.</li>
+        <li>Create a <code>C:\Temp\starters.csv</code> with five made-up users in two departments. Run the section 5 script with <code>-WhatIf</code>, read the output, then run it for real.</li>
+        <li>List them: <code>Get-ADUser -Filter 'Department -eq "Sales"' -Properties Department | Select-Object Name, Department</code>.</li>
+        <li>Lock one out on purpose: sign in to a client VM with a wrong password until it locks (check your lockout policy first). Then find it with <code>Search-ADAccount -LockedOut -UsersOnly</code> and unlock it.</li>
+        <li>Reset that user's password with <code>Read-Host -AsSecureString</code> and <code>Set-ADAccountPassword -Reset</code>, then set <code>-ChangePasswordAtLogon $true</code>.</li>
+        <li>Create a group <code>New-ADGroup -Name "SG-Lab-Sales" -GroupScope Global -GroupCategory Security</code>, then add both Sales users with one <code>Add-ADGroupMember</code> command. Check with <code>Get-ADGroupMember</code>.</li>
+        <li>Run <code>Search-ADAccount -AccountInactive -TimeSpan 1.00:00:00 -UsersOnly</code> and the "never signed in" filter. Explain to yourself why the results differ.</li>
+        <li>Disable one test user with <code>-WhatIf</code>, then for real. Write two sentences: "How I'd handle a request to disable 50 inactive accounts safely."</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/install-remote-server-administration-tools">Microsoft Learn – Install and manage Remote Server Administration Tools</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod?view=windows-11">Microsoft Learn – Available Features on Demand (RSAT capability names)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/activedirectory/">Microsoft Learn – ActiveDirectory module reference</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-aduser">Microsoft Learn – Get-ADUser</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/activedirectory/search-adaccount">Microsoft Learn – Search-ADAccount</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/activedirectory/unlock-adaccount">Microsoft Learn – Unlock-ADAccount</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adaccountpassword">Microsoft Learn – Set-ADAccountPassword</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/activedirectory/add-adgroupmember">Microsoft Learn – Add-ADGroupMember</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-aduser">Microsoft Learn – New-ADUser</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows/win32/adschema/a-lastlogontimestamp">Microsoft Learn – Last-Logon-Timestamp attribute</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_commonparameters">Microsoft Learn – About common parameters (-WhatIf, -Confirm)</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-23-powershell-basics.html">← Day 23: PowerShell basics</a>
+      <a href="day-25-powershell-m365.html">Day 25: PowerShell for Microsoft 365 →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

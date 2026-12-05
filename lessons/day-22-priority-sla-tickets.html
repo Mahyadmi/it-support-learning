@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 22: Priorities, SLAs and good ticket notes · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-22-priority-sla-tickets">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 5 · Day 22</p>
+      <h1>Priorities, SLAs and good ticket notes</h1>
+      <div class="meta"><span class="badge">23 min read</span><span class="badge">ITIL in practice</span><span class="badge">Ticket writing</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>Priority</strong> isn't how loud the caller is. It comes from two questions: <strong>impact</strong> (how many people, or how much of the business, is hit?) and <strong>urgency</strong> (how quickly does it start to hurt?). Put them in a <strong>priority matrix</strong> and you get P1 to P5. Each priority has targets in the <strong>SLA</strong>, the agreement with the business.</p>
+      <p>If you can't fix it, <strong>escalate</strong>: <strong>functional</strong> escalation goes to people with more skills, <strong>hierarchical</strong> escalation goes to managers with more authority. And write <strong>ticket notes</strong> the next person can act on without calling you: what you saw, what you tried, what happened, what's next.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: from call to closed ticket</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="How a ticket is prioritised and worked: log the facts while the user talks, work out impact, work out urgency, use the matrix to get a priority which starts the SLA clock, escalate early if needed, then resolve, write clear notes, confirm with the user and close">
+<defs><marker id="a22" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Log it while they talk</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Who, what, since when, which</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">device, the exact error.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a22)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Work out the impact</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">One person, a team, a site,</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">or the whole business?</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a22)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Work out the urgency</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">How fast does it hurt? Is there</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">a deadline or a workaround?</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a22)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">The matrix sets priority</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Impact × urgency = P1 to P5.</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">The SLA clock starts.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a22)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Escalate early if needed</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Functional: more skills.</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">Hierarchical: more authority.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a22)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Resolve, note, confirm</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Clear notes, the user agrees</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">it works, then close.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>The ITSM tool</strong> (ServiceNow, Jira Service Management, Freshservice, TOPdesk and others). Look for the <strong>Impact</strong>, <strong>Urgency</strong> and <strong>Priority</strong> fields. In many tools, you set impact and urgency, and the tool calculates priority for you.</li>
+        <li><strong>SLA timers</strong> on the ticket: time to first response and time to resolve, often shown as a bar that turns amber, then red.</li>
+        <li><strong>Assignment group</strong> and <strong>Assigned to</strong>: who owns it now. Changing the group is functional escalation.</li>
+        <li><strong>Two kinds of notes.</strong> <em>Internal</em> (work) notes, only IT can see. <em>Public</em> comments or replies, which the user sees and usually gets by email. Check which box you're typing in.</li>
+        <li><strong>States</strong> such as New, In progress, On hold / Pending (with a reason), Resolved, Closed.</li>
+      </ul>
+      <h3>Who you'll deal with</h3>
+      <table>
+        <tr><th>Role</th><th>Why it matters today</th></tr>
+        <tr><td>Service desk analyst</td><td>Sets impact and urgency, owns the user contact.</td></tr>
+        <tr><td>Team lead / desk manager</td><td>First stop for hierarchical escalation; can change a priority.</td></tr>
+        <tr><td>Resolver groups (2nd/3rd line)</td><td>Where functional escalation goes.</td></tr>
+        <tr><td>Major incident manager</td><td>Takes over P1s and runs communication.</td></tr>
+        <tr><td>Service level manager / service owner</td><td>Agrees SLA targets with the business and reviews breaches.</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>1. Impact and urgency</h2>
+      <p>ITIL says incidents should be prioritised by their <strong>impact on the business</strong>, not by who shouts loudest. Two ingredients:</p>
+      <table>
+        <tr><th></th><th>Impact</th><th>Urgency</th></tr>
+        <tr><td><strong>Question</strong></td><td>How big is the damage?</td><td>How soon does it matter?</td></tr>
+        <tr><td><strong>Things to ask</strong></td><td>How many users? A whole site? A critical system (payroll, production line, tills)? Customers affected? Money, safety or legal risk?</td><td>Is there a deadline (payroll run at 3pm)? Is it getting worse? Is there a workaround? Can they work on something else?</td></tr>
+        <tr><td><strong>High</strong></td><td>Whole company, a site, or a critical system.</td><td>Damage grows fast; no workaround.</td></tr>
+        <tr><td><strong>Low</strong></td><td>One user, minor feature.</td><td>Can wait; workaround works fine.</td></tr>
+      </table>
+      <h3>Questions that get you the answers quickly</h3>
+      <ol class="steps">
+        <li>"Is anyone else near you having the same problem?"</li>
+        <li>"Can you do your work another way for now?"</li>
+        <li>"Is there a deadline we need to know about?"</li>
+        <li>"When did it last work? Has anything changed since?"</li>
+      </ol>
+      <p class="small">A director's broken mouse is still low impact. Many organisations do give VIPs faster handling, but that should be a written rule, not a guess.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. The priority matrix</h2>
+      <p>Most service desks use a matrix like this. ITIL gives the idea; each organisation sets its own grid and labels, so learn the one where you work.</p>
+      <table>
+        <tr><th>Impact ↓ / Urgency →</th><th>High</th><th>Medium</th><th>Low</th></tr>
+        <tr><td><strong>High</strong></td><td><strong>P1</strong> Critical</td><td><strong>P2</strong> High</td><td><strong>P3</strong> Medium</td></tr>
+        <tr><td><strong>Medium</strong></td><td><strong>P2</strong> High</td><td><strong>P3</strong> Medium</td><td><strong>P4</strong> Low</td></tr>
+        <tr><td><strong>Low</strong></td><td><strong>P3</strong> Medium</td><td><strong>P4</strong> Low</td><td><strong>P5</strong> Planning</td></tr>
+      </table>
+      <h3>Worked examples</h3>
+      <table>
+        <tr><th>Situation</th><th>Impact</th><th>Urgency</th><th>Priority</th></tr>
+        <tr><td>Nobody can sign in to Microsoft 365</td><td>High</td><td>High</td><td>P1</td></tr>
+        <tr><td>Payroll can't run, due out at 3pm today</td><td>Medium (one team)</td><td>High</td><td>P2</td></tr>
+        <tr><td>Whole office printer down, but a second printer works</td><td>Medium</td><td>Medium</td><td>P3</td></tr>
+        <tr><td>One user's second monitor flickers</td><td>Low</td><td>Medium</td><td>P4</td></tr>
+        <tr><td>"Can you change my email signature some time?"</td><td>Low</td><td>Low</td><td>P5 (or a request)</td></tr>
+      </table>
+      <h3>Re-prioritise when facts change</h3>
+      <p>Priority isn't fixed. If one call becomes ten, raise it. If a workaround now works, it may drop. Write <strong>why</strong> you changed it in the notes.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. SLAs, OLAs and supplier contracts</h2>
+      <p>A <strong>service level agreement (SLA)</strong> is a documented agreement between a service provider and a customer that sets out the services and the expected level of service. For the desk, it usually means <strong>target times per priority</strong>.</p>
+      <h3>Example SLA targets (illustrative only)</h3>
+      <table>
+        <tr><th>Priority</th><th>Respond within</th><th>Resolve within</th><th>Hours</th></tr>
+        <tr><td>P1 Critical</td><td>15 minutes</td><td>4 hours</td><td>24/7</td></tr>
+        <tr><td>P2 High</td><td>30 minutes</td><td>8 hours</td><td>Business hours</td></tr>
+        <tr><td>P3 Medium</td><td>4 hours</td><td>3 business days</td><td>Business hours</td></tr>
+        <tr><td>P4 Low</td><td>1 business day</td><td>5 business days</td><td>Business hours</td></tr>
+        <tr><td>P5 Planning</td><td>2 business days</td><td>Agreed date</td><td>Business hours</td></tr>
+      </table>
+      <ul>
+        <li><strong>Response</strong> means a real person has picked it up and contacted the user. An auto-reply usually doesn't count.</li>
+        <li><strong>Resolution</strong> means service is restored (a workaround can count), not that the root cause is gone.</li>
+        <li><strong>Business hours</strong> matter: a P3 logged at 4.55pm Friday may not be "late" on Monday morning.</li>
+        <li><strong>On hold / pending</strong> can pause the clock when you're genuinely waiting for the user or a supplier. Use it honestly, with a reason. Pausing just to avoid a breach is gaming the numbers.</li>
+        <li>A <strong>breach</strong> is a missed target. Most tools warn you before it happens (often at 50% and 75% of the time used).</li>
+      </ul>
+      <h3>SLA vs OLA vs underpinning contract</h3>
+      <table>
+        <tr><th>Agreement</th><th>Between</th><th>Example</th></tr>
+        <tr><td><strong>SLA</strong></td><td>IT and its customer (the business)</td><td>"P2 incidents resolved within 8 business hours."</td></tr>
+        <tr><td><strong>OLA</strong> (operational level agreement)</td><td>Two teams <strong>inside</strong> the same organisation</td><td>"The network team picks up P2 tickets assigned to them within 1 hour."</td></tr>
+        <tr><td><strong>Underpinning contract</strong></td><td>IT and an <strong>external</strong> supplier</td><td>"The printer supplier sends an engineer within 1 business day."</td></tr>
+      </table>
+      <p>OLAs and contracts exist to make the SLA achievable. If 2nd line has no target, the desk can't promise the business anything. "OLA" and "underpinning contract" are terms from earlier ITIL versions; ITIL 4 covers the same idea under <strong>service level management</strong> and <strong>supplier management</strong>, and they're still widely used.</p>
+      <h3>The watermelon effect</h3>
+      <p>ITIL 4 warns about SLAs that are <strong>green on the outside, red on the inside</strong>: every target met, yet users are unhappy. For example, tickets closed fast but reopened, or "resolved" without checking with the user. Good desks also look at user satisfaction and reopened tickets, not only the clock.</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Escalation: functional vs hierarchical</h2>
+      <table>
+        <tr><th></th><th>Functional</th><th>Hierarchical</th></tr>
+        <tr><td><strong>Goes to</strong></td><td>People with more <strong>skills or access</strong>: 2nd line, 3rd line, a specialist team, a supplier.</td><td>People with more <strong>authority</strong>: team lead, service desk manager, IT manager.</td></tr>
+        <tr><td><strong>Why</strong></td><td>You can't fix it, or you've hit your time limit for this ticket.</td><td>SLA about to breach, needs a decision or money, conflicting priorities, unhappy customer, major incident.</td></tr>
+        <tr><td><strong>Example</strong></td><td>Assign to the Network team: switch port is down.</td><td>Tell the desk manager: P2 will breach in 30 minutes and the supplier isn't answering.</td></tr>
+      </table>
+      <p>They can happen together. A P1 usually goes to the right specialists (functional) <strong>and</strong> to management (hierarchical) at the same time.</p>
+      <h3>How to escalate well</h3>
+      <ol class="steps">
+        <li><strong>Escalate early,</strong> not when the SLA is already red. Many desks set a time box, for example 15–20 minutes at 1st line.</li>
+        <li>Pick the <strong>right group</strong>. Bounced tickets waste the SLA. If unsure, ask a colleague rather than guessing.</li>
+        <li>Write a <strong>handover note</strong> (see below) so nobody repeats your checks or calls the user to ask the same questions.</li>
+        <li>For urgent tickets, <strong>also phone or message</strong> the team. Don't just drop it in a queue.</li>
+        <li><strong>Tell the user</strong> who has it now and when they'll next hear. You still own the communication.</li>
+        <li><strong>Major incident?</strong> Follow the major incident procedure straight away. Don't wait until you've finished troubleshooting.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>5. Good ticket notes</h2>
+      <p>Write for someone who has never met the user, at 7am, during an outage. They should be able to carry on without calling you.</p>
+      <h3>What a good note contains</h3>
+      <ol class="steps">
+        <li><strong>Who and where:</strong> user, contact number, location, device name or asset tag.</li>
+        <li><strong>Symptom:</strong> exactly what they see, with the <strong>exact error text</strong> or a screenshot.</li>
+        <li><strong>Scope and timing:</strong> since when, how many people, what changed.</li>
+        <li><strong>What you checked and found,</strong> including what was normal. "DNS resolves fine" saves the next person time.</li>
+        <li><strong>What you tried, and the result</strong> of each step.</li>
+        <li><strong>Next step and owner,</strong> and what the user has been told.</li>
+      </ol>
+      <h3>Bad vs good</h3>
+      <p><strong>Bad:</strong> "User can't get on S drive. Tried stuff. Passing to 2nd line."</p>
+      <p><strong>Good (internal work note):</strong></p>
+      <pre>09:12 Spoke to user, ext 4410.
+PC: LT-0231, Windows 11, office 2.
+Symptom: S: shows red X since 08:30.
+"Windows cannot access \\fs01\shared"
+Scope: 3 users in Accounts, same.
+Other shares (H:) work. Internet OK.
+Checked: Test-NetConnection fs01
+ -Port 445 = TcpTestSucceeded False.
+Ping fs01 OK. No change on calendar.
+Tried: re-map drive, reboot. No change.
+Next: assigned to Server team (P2,
+3 users, month-end today). Rang
+Sam in Server team 09:25.
+User told: update by 10:00.</pre>
+      <h3>The public update to the user</h3>
+      <p>Plain English, no jargon, a time for the next update:</p>
+      <blockquote>"Hi Priya, thanks for your patience. The S: drive problem affects three people in Accounts, and our server team is now working on it. I'll update you by 10am. In the meantime you can still save to your H: drive."</blockquote>
+      <h3>The resolution note</h3>
+      <pre>Cause: File server firewall rule for
+SMB (445) removed by last night's
+change CHG0042. Rule restored by
+Server team.
+Fix confirmed: user opened S: 10:05,
+and the other two users confirmed.
+Linked to CHG0042 for review.</pre>
+      <h3>Writing rules</h3>
+      <ul>
+        <li><strong>Facts, not opinions.</strong> "User says it worked yesterday", not "user broke it".</li>
+        <li><strong>Timestamps</strong> on each update. Most tools add them, but times inside a note help.</li>
+        <li><strong>Never write passwords</strong>, MFA codes or recovery keys in a ticket, even internal notes.</li>
+        <li><strong>Only the personal data you need.</strong> Under UK GDPR, people can ask to see data held about them, and ticket notes can be included. Write as if the user will read it.</li>
+        <li><strong>Link related records</strong>: the problem, the change, the knowledge article, the parent major incident.</li>
+        <li><strong>Pick the right category and closure code.</strong> Reports and problem spotting depend on them.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>6. Closing the loop</h2>
+      <ol class="steps">
+        <li><strong>Confirm with the user</strong> that it's fixed. Many tools set the ticket to <em>Resolved</em> and close it automatically after a few days if the user doesn't reply.</li>
+        <li>Write the <strong>resolution note</strong>: cause, fix, how it was confirmed.</li>
+        <li>If the fix could help others, <strong>create or update a knowledge article</strong>.</li>
+        <li>If it's the third time you've seen it, <strong>flag a possible problem</strong> (Day 21).</li>
+        <li>Read the <strong>satisfaction survey</strong> results when they come back. They tell you what the SLA can't.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "This is urgent! The MD's second screen isn't working"</h3>
+      <p><strong>Symptom:</strong> The caller insists on P1 because it's for the managing director.<br>
+      <strong>Cause:</strong> One user, a working main screen. Low impact, medium urgency.<br>
+      <strong>Fix:</strong> Use the matrix: P4. If your organisation has a written VIP rule, apply that and note it. Be polite and quick, maybe swap the cable today, but don't log it as P1. False P1s pull engineers away from real outages and damage trust in priorities.</p>
+      <h3>Ticket 2: "Three people in the warehouse can't print labels"</h3>
+      <p><strong>Symptom:</strong> Logged as P4 at 08:00 by email. By 09:00 trucks are waiting and the shift manager rings, angry.<br>
+      <strong>Cause:</strong> The urgency was missed. Without labels, goods can't ship. Medium impact, high urgency.<br>
+      <strong>Fix:</strong> Re-prioritise to P2 and note why. Escalate functionally to whoever supports the label printers, and phone them. Tell the desk manager (hierarchical) as a P2 has been sitting for an hour. Lesson: ask "what can't you do because of this?" on every call.</p>
+      <h3>Ticket 3: "My ticket breached, but I was waiting for the user all week"</h3>
+      <p><strong>Symptom:</strong> A P3 breached. The notes show four days with no reply from the user.<br>
+      <strong>Cause:</strong> The ticket was left <em>In progress</em> instead of <em>On hold – awaiting user</em>, so the SLA clock kept running.<br>
+      <strong>Fix:</strong> Use the pending state with a reason whenever you're genuinely waiting, and note each chase ("Emailed 10:00 Tue, rang 14:00 Wed, no answer"). Follow your desk's rule for closing tickets after a set number of chases.</p>
+      <h3>Ticket 4: "This ticket has been to five teams"</h3>
+      <p><strong>Symptom:</strong> A user's app error went desktop → network → apps → desktop → supplier. Ten days, no fix.<br>
+      <strong>Cause:</strong> Each team checked its part and passed it on. Notes just said "not network" or "not us".<br>
+      <strong>Fix:</strong> Escalate hierarchically to the desk manager to get one owner. Suggest a short <strong>swarm</strong> call with all teams. Each "not us" note should say <strong>what was checked and the evidence</strong>, so the next team doesn't start from scratch.</p>
+      <h3>Ticket 5: "You closed my ticket, but it's still broken"</h3>
+      <p><strong>Symptom:</strong> The user reopens a ticket closed with "Done".<br>
+      <strong>Cause:</strong> The analyst cleared a cache, assumed it worked and closed it without asking the user. No notes to show what was done.<br>
+      <strong>Fix:</strong> Apologise, reopen and work it with full notes. Confirm with the user before resolving. Reopened tickets are part of the <strong>watermelon effect</strong>: the SLA looked green, but the user wasn't helped.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Prioritising by job title or volume.</strong> Use impact and urgency. Follow written VIP rules only.</li>
+        <li><strong>Never re-prioritising.</strong> When facts change, change the priority and say why.</li>
+        <li><strong>Escalating too late.</strong> A handover with 10 minutes left on the SLA sets the next team up to fail.</li>
+        <li><strong>Escalating to a queue and walking away.</strong> For P1 and P2, phone the team too.</li>
+        <li><strong>"Tried stuff" notes.</strong> List each check and its result, even the ones that were normal.</li>
+        <li><strong>Jargon in public replies.</strong> Users don't need "SMB port 445". Tell them what's happening and when they'll hear next.</li>
+        <li><strong>Typing internal notes in the public reply box.</strong> Check before you save.</li>
+        <li><strong>Passwords in tickets.</strong> Never. Ticket history is kept for years and read by many people.</li>
+        <li><strong>Misusing "On hold" to stop the clock.</strong> It shows up in audits and damages trust.</li>
+        <li><strong>Tip:</strong> keep a short template in your notes app (Who / Symptom / Scope / Checked / Tried / Next) and paste it into each ticket.</li>
+        <li><strong>Tip:</strong> the first sentence of the ticket title should make sense in a list: "S: drive unavailable – 3 users Accounts", not "Help!!".</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Impact</dt><dd>How much of the business is affected: users, sites, critical systems, money or safety.</dd>
+        <dt>Urgency</dt><dd>How quickly the impact grows, or how soon it must be fixed.</dd>
+        <dt>Priority</dt><dd>The order to work tickets in, usually worked out from impact × urgency.</dd>
+        <dt>Priority matrix</dt><dd>A grid that turns impact and urgency into P1–P5.</dd>
+        <dt>SLA</dt><dd>Service level agreement. A documented agreement between a service provider and a customer about services and expected service levels.</dd>
+        <dt>OLA</dt><dd>Operational level agreement. Targets between teams inside the same organisation that support the SLA.</dd>
+        <dt>Underpinning contract</dt><dd>A contract with an external supplier that supports the SLA.</dd>
+        <dt>Response time</dt><dd>Time until a person picks up the ticket and contacts the user.</dd>
+        <dt>Resolution time</dt><dd>Time until service is restored, which can be by a workaround.</dd>
+        <dt>SLA breach</dt><dd>A missed target.</dd>
+        <dt>Functional escalation</dt><dd>Passing a ticket to people with more skills or access.</dd>
+        <dt>Hierarchical escalation</dt><dd>Informing or involving managers with more authority.</dd>
+        <dt>Watermelon effect</dt><dd>Green SLA reports while users are unhappy.</dd>
+        <dt>Work notes / public comments</dt><dd>Internal notes for IT, and replies the user can see.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I prioritise on impact and urgency, not on who's calling. So I ask how many people are affected, whether there's a workaround, and whether there's a deadline. In nearly ten years of support I've learned that clear notes save more time than anything: what I saw, what I checked, what I tried, and what's next, so whoever picks it up doesn't have to start again. And I escalate early, to the right team, with a proper handover, and I keep the user updated while it's with them."</blockquote>
+      <p class="small">If you've worked to SLAs before, mention the kind of targets in general terms. Don't name a former employer.</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"How do you decide the priority of a ticket?"</h3>
+      <p>I work out the impact (how many users, which systems, any money or safety risk) and the urgency (how fast it gets worse, any deadline, any workaround). Then I use the organisation's priority matrix. I re-check it as facts change. For example, if more people call about the same thing, I raise it.</p>
+      <h3>"What's the difference between an SLA and an OLA?"</h3>
+      <p>An SLA is the agreement between IT and the business: for example, P2 incidents fixed within eight business hours. An OLA is between teams inside IT, like the network team agreeing to pick up P2s within an hour. OLAs, and contracts with suppliers, are what make the SLA achievable.</p>
+      <h3>"What's functional versus hierarchical escalation?"</h3>
+      <p>Functional is passing the ticket to people with more skills or access, like 2nd line or a supplier. Hierarchical is involving management, because you need a decision, more resources, or an SLA is at risk. A major incident usually needs both at once.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. The whole finance team can't open the payment system, and payments must go out by 2pm. Impact and urgency?</p>
+        <button class="opt">Low impact, low urgency</button><button class="opt" data-right>Medium or high impact, high urgency</button><button class="opt">Low impact, high urgency</button>
+        <div class="why">A whole team and a key system (impact), with a hard deadline today (urgency). That points to P1 or P2 depending on your matrix.</div>
+      </div>
+      <div class="q">
+        <p>2. Which agreement is between two teams inside the same organisation?</p>
+        <button class="opt">SLA</button><button class="opt" data-right>OLA</button><button class="opt">Underpinning contract</button>
+        <div class="why">An operational level agreement sets targets between internal teams. An underpinning contract is with an external supplier.</div>
+      </div>
+      <div class="q">
+        <p>3. A P2 will breach in 20 minutes and the supplier isn't answering. What kind of escalation is telling your manager?</p>
+        <button class="opt">Functional</button><button class="opt" data-right>Hierarchical</button><button class="opt">Proactive</button>
+        <div class="why">You're going up the management chain for authority and help, not to someone with more technical skill.</div>
+      </div>
+      <div class="q">
+        <p>4. Which note is most useful to the next engineer?</p>
+        <button class="opt">"Still not working, passing on."</button><button class="opt">"User is difficult, tried everything."</button><button class="opt" data-right>"Error 0x80070035 on \\fs01. Ping OK, port 445 fails. Remapped and rebooted, no change."</button>
+        <div class="why">It gives the exact error, what was checked, the results and what was tried. Nobody needs to repeat those steps.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (30 min)</h2>
+      <ol class="steps">
+        <li>Open the <strong>Microsoft Lists</strong> issue tracker you made on Day 21 (or a spreadsheet). Add columns <strong>Impact</strong>, <strong>Urgency</strong> and <strong>Priority</strong> (choices High/Medium/Low and P1–P5).</li>
+        <li>Copy the priority matrix from this lesson onto one sheet of paper. Keep it by your desk this week.</li>
+        <li>Prioritise these: email down for one site; CEO can't print; payroll app error before the 3pm run; one user wants a bigger monitor; a shared mailbox missing for the whole sales team. Write one line on why for each.</li>
+        <li>Pick a real fault you've fixed before (no names). Write a full <strong>internal note</strong> using Who / Symptom / Scope / Checked / Tried / Next.</li>
+        <li>Write the <strong>public update</strong> for the same ticket in three plain sentences, including when the user will hear next.</li>
+        <li>Write the <strong>resolution note</strong>: cause, fix, how you confirmed it.</li>
+        <li>Write one example of functional and one of hierarchical escalation from your own experience.</li>
+        <li>Read your notes out loud. If a stranger couldn't carry on from them, rewrite them.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://www.axelos.com/resource-hub/practice/incident-management-itil-4-practice-guide">AXELOS/PeopleCert – Incident management ITIL 4 practice guide</a></li>
+        <li><a href="https://www.axelos.com/certifications/itil-service-management/itil-practices-manager/itil-4-specialist-collaborate-assure-and-improve/itil-4-practitioner-service-level-management">AXELOS/PeopleCert – ITIL 4 Practitioner: Service Level Management</a></li>
+        <li><a href="https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/itil-1/itil4-practices-service-desk-3706/">PeopleCert – ITIL 4 Practitioner: Service Desk</a></li>
+        <li><a href="https://www.peoplecert.org/help-and-support/faq-itil">PeopleCert – ITIL FAQ</a></li>
+        <li><a href="https://support.microsoft.com/en-us/office/list-templates-in-microsoft-365-62f0e4cf-d55d-4f89-906f-4a34e036ded1">Microsoft Support – List templates in Microsoft 365 (Issue tracker)</a></li>
+        <li><a href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/subject-access-requests/a-guide-to-subject-access/">ICO – A guide to subject access</a></li>
+        <li><a href="https://www.ncsc.gov.uk/collection/incident-management">NCSC – Incident management</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-21-itil-basics.html">← Day 21: ITIL basics</a>
+      <a href="day-23-powershell-basics.html">Day 23: PowerShell basics →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
