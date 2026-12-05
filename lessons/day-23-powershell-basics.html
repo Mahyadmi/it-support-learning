@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 23: PowerShell basics for support · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-23-powershell-basics">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 5 · Day 23</p>
+      <h1>PowerShell basics for support</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">PowerShell</span><span class="badge">Windows troubleshooting</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>PowerShell</strong> is Windows' command line and scripting language. Every command (a <strong>cmdlet</strong>) is named <strong>Verb-Noun</strong>, such as <code>Get-Service</code> or <code>Restart-Computer</code>. You find commands with <code>Get-Command</code> and learn them with <code>Get-Help</code>. Two versions sit side by side: <strong>Windows PowerShell 5.1</strong> (built in) and <strong>PowerShell 7</strong> (the modern one you install).</p>
+      <p>The big idea: PowerShell passes <strong>objects</strong>, not text, along the <strong>pipeline</strong> (<code>|</code>). So you can filter with <code>Where-Object</code>, pick columns with <code>Select-Object</code>, sort, count and export to CSV without any text tricks. Before anything that changes a system, add <strong>-WhatIf</strong> to see what would happen.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: from question to answer</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="How a support task flows in PowerShell: open the right shell, find the command with Get-Command, read the help and examples with Get-Help, get objects such as services, filter and pick the properties you need with the pipeline, then make changes safely with -WhatIf and check the result">
+<defs><marker id="a23" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Open the right shell</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">PowerShell 7 (pwsh) or 5.1.</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">Admin only when you need it.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a23)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Find the command</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Get-Command *service*</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">Names are always Verb-Noun.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a23)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Read the help</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Get-Help Get-Service -Examples</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">Copy an example, then adapt it.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a23)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Get objects</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Get-Service returns objects,</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">not text. Get-Member shows why.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a23)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Filter, pick, sort</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">| Where-Object | Select-Object</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">| Sort-Object | Export-Csv</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a23)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Change it safely</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">-WhatIf first, then for real.</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">Check again, note it in ticket.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>Windows Terminal</strong> on your own or your admin PC. It opens tabs for PowerShell 7, Windows PowerShell and Command Prompt. Right-click its Start menu entry → <strong>Run as administrator</strong> for an elevated window.</li>
+        <li><strong>PowerShell 7</strong> (<code>pwsh.exe</code>). Install it yourself. Use it for daily work and for Microsoft 365 modules (Day 25).</li>
+        <li><strong>Windows PowerShell 5.1</strong> (<code>powershell.exe</code>). Already on every Windows 10 and 11 PC and every Windows Server. Day 24 uses it for the ActiveDirectory module.</li>
+        <li><strong>Visual Studio Code</strong> with the PowerShell extension, for writing and saving scripts (<code>.ps1</code> files). The old PowerShell ISE only works with 5.1.</li>
+      </ul>
+      <h3>Rights you'll meet</h3>
+      <table>
+        <tr><th>Window</th><th>What it can do</th></tr>
+        <tr><td>Normal (not elevated)</td><td>Read most things: services, processes, network settings, the System and Application logs. Start here.</td></tr>
+        <tr><td>Run as administrator</td><td>Start, stop and restart services, read the Security log, change machine settings, install modules for all users.</td></tr>
+        <tr><td>Your separate admin account</td><td>Changes on other machines and in AD or Microsoft 365. Use it only for the change, not for browsing or email.</td></tr>
+      </table>
+      <p class="small">PowerShell can't do more than your account is allowed to do. If a task fails with "Access is denied" in the normal window, it will also fail in a script. Elevate on purpose, for the one task that needs it.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. Two PowerShells: 5.1 and 7</h2>
+      <table>
+        <tr><th></th><th>Windows PowerShell 5.1</th><th>PowerShell 7</th></tr>
+        <tr><td>Program</td><td><code>powershell.exe</code></td><td><code>pwsh.exe</code></td></tr>
+        <tr><td>Built on</td><td>.NET Framework, Windows only</td><td>Modern .NET. Windows, macOS and Linux</td></tr>
+        <tr><td>How you get it</td><td>Built into Windows</td><td>Install it (winget, MSI or Microsoft Store)</td></tr>
+        <tr><td>Updates</td><td>Security fixes only. No new features</td><td>New features. LTS and short-term releases</td></tr>
+        <tr><td>Script editor</td><td>PowerShell ISE or VS Code</td><td>VS Code only</td></tr>
+      </table>
+      <p>They install <strong>side by side</strong>. PowerShell 7 doesn't replace 5.1. In November 2026 Microsoft announced that PowerShell 7 will come with the <em>next</em> release of Windows, still alongside 5.1. For now you install it yourself.</p>
+      <h3>Which version should I install?</h3>
+      <ul>
+        <li><strong>PowerShell 7.6</strong> is the current <strong>LTS</strong> (long-term support) release, supported until November 2028. Pick this for work machines.</li>
+        <li><strong>PowerShell 7.7</strong> came out in November 2026. It's a short-term release.</li>
+        <li><strong>7.4 and 7.5 left support on 10 November 2026.</strong> If you find them on a PC, upgrade.</li>
+        <li>The latest Exchange Online module (3.10 and later) needs <strong>PowerShell 7.6 or later</strong>, so 7.6 is also the right base for Day 25.</li>
+      </ul>
+      <h3>Install and check</h3>
+      <pre><code># Install the latest stable PowerShell 7 with winget
+winget install --id Microsoft.PowerShell --source winget
+
+# Which version am I in?
+$PSVersionTable.PSVersion</code></pre>
+      <p>Close and reopen Windows Terminal. A <strong>PowerShell</strong> profile (PowerShell 7) now appears next to <strong>Windows PowerShell</strong>. Set it as the default in <strong>Settings → Startup → Default profile</strong>.</p>
+      <h3>What changed in 7 that can catch you out</h3>
+      <ul>
+        <li><code>Get-WmiObject</code> is gone. Use <code>Get-CimInstance</code> instead.</li>
+        <li><code>Get-EventLog</code> is gone. Use <code>Get-WinEvent</code>.</li>
+        <li><code>Get-Service</code> has no <code>-ComputerName</code>. For remote PCs, use <code>Invoke-Command</code> (it needs PowerShell remoting turned on).</li>
+        <li><code>Export-Csv</code> no longer writes a <code>#TYPE</code> line at the top, so <code>-NoTypeInformation</code> isn't needed. It does no harm in 5.1 scripts.</li>
+        <li>Most Windows modules work in both. A few older ones still need 5.1. If a module fails in 7, try the same command in Windows PowerShell before you escalate.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>2. Finding commands and reading help</h2>
+      <h3>Verb-Noun</h3>
+      <p>Every cmdlet is a <strong>verb</strong> from an approved list, a dash, then a <strong>noun</strong> (singular). Learn the verbs and you can guess commands:</p>
+      <table>
+        <tr><th>Verb</th><th>Means</th><th>Example</th></tr>
+        <tr><td>Get</td><td>Read. Changes nothing</td><td><code>Get-Process</code></td></tr>
+        <tr><td>Set</td><td>Change a setting</td><td><code>Set-ExecutionPolicy</code></td></tr>
+        <tr><td>New / Remove</td><td>Create / delete</td><td><code>New-Item</code>, <code>Remove-Item</code></td></tr>
+        <tr><td>Start / Stop / Restart</td><td>Run state</td><td><code>Restart-Service</code></td></tr>
+        <tr><td>Test</td><td>Check, answer true/false</td><td><code>Test-NetConnection</code></td></tr>
+      </table>
+      <p class="small"><code>Get-Verb</code> lists every approved verb. A <code>Get-</code> command is always safe to run. Be careful with anything else.</p>
+      <h3>Get-Command: what can I run?</h3>
+      <pre><code>Get-Command *dns*                  # anything with "dns" in the name
+Get-Command -Verb Restart          # every Restart- command
+Get-Command -Noun Service          # every command for services
+Get-Command -Module NetTCPIP       # everything in one module</code></pre>
+      <h3>Get-Help: how do I use it?</h3>
+      <ol class="steps">
+        <li>Download the latest help once: <code>Update-Help</code>. In PowerShell 7 it saves help for your user, so no admin needed. In 5.1 run it as administrator. Some modules may show errors; that's normal.</li>
+        <li>Quick summary: <code>Get-Help Get-Service</code></li>
+        <li>Working examples (the most useful one): <code>Get-Help Get-Service -Examples</code></li>
+        <li>One parameter only: <code>Get-Help Restart-Computer -Parameter Force</code></li>
+        <li>The web page on Microsoft Learn: <code>Get-Help Get-WinEvent -Online</code></li>
+      </ol>
+      <p class="small">Read the syntax lines like this: <code>[-Name]</code> in square brackets is optional or positional, <code>&lt;string[]&gt;</code> means one or more text values. Tab completion helps: type <code>Get-Serv</code>, press <strong>Tab</strong>; type <code>-</code> after a cmdlet and press <strong>Tab</strong> to cycle through its parameters.</p>
+      <h3>Aliases</h3>
+      <p>Short names for common cmdlets. <code>ls</code> and <code>dir</code> are <code>Get-ChildItem</code>, <code>cd</code> is <code>Set-Location</code>, <code>?</code> is <code>Where-Object</code>, <code>select</code> is <code>Select-Object</code>. Fine at the prompt. In saved scripts and ticket notes, write the full name so the next person can read it. <code>Get-Alias ls</code> tells you what an alias means.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Objects and the pipeline</h2>
+      <p>In Command Prompt, <code>ipconfig</code> gives you text, and you read it with your eyes. In PowerShell, <code>Get-Service</code> gives you <strong>objects</strong>: each service is a little record with <strong>properties</strong> (Name, Status, StartType) and <strong>methods</strong> (things it can do). The table you see on screen is just one way of showing them.</p>
+      <h3>Get-Member: what's inside?</h3>
+      <pre><code>Get-Service | Get-Member</code></pre>
+      <p>It shows the object type (a <code>ServiceController</code>) and every property. Now you know what you can filter and sort on. Use it whenever you wonder "what can I select here?".</p>
+      <h3>The pipeline, one step at a time</h3>
+      <p>The <code>|</code> sends the objects from the left into the command on the right. Build it up slowly and run it after each step:</p>
+      <pre><code># 1. Everything
+Get-Service
+
+# 2. Only automatic services that are stopped
+Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' }
+
+# 3. Only the columns I need, sorted
+Get-Service |
+  Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' } |
+  Select-Object Name, DisplayName, Status |
+  Sort-Object DisplayName</code></pre>
+      <p><code>$_</code> means "the object currently going through the pipe". For one simple test you can skip the braces: <code>Get-Service | Where-Object Status -eq 'Stopped'</code>.</p>
+      <h3>The tools you'll use every day</h3>
+      <table>
+        <tr><th>Cmdlet</th><th>Job</th></tr>
+        <tr><td><code>Where-Object</code></td><td>Keep only objects that match a test (filter rows).</td></tr>
+        <tr><td><code>Select-Object</code></td><td>Keep only some properties (columns). <code>-First 5</code> keeps the first five objects.</td></tr>
+        <tr><td><code>Sort-Object</code></td><td>Sort by a property. Add <code>-Descending</code> for biggest first.</td></tr>
+        <tr><td><code>Measure-Object</code></td><td>Count them. Also sums and averages with <code>-Sum</code>, <code>-Average</code>.</td></tr>
+        <tr><td><code>ForEach-Object</code></td><td>Run something once for each object.</td></tr>
+        <tr><td><code>Format-Table</code> / <code>Format-List</code></td><td>Change how it looks on screen. Always the <strong>last</strong> step.</td></tr>
+      </table>
+      <h3>Comparison operators</h3>
+      <p>PowerShell uses words, not symbols: <code>-eq</code> (equals), <code>-ne</code> (not equal), <code>-gt</code> / <code>-lt</code> (greater / less than), <code>-like</code> (wildcard <code>*</code>), <code>-match</code> (pattern), <code>-and</code>, <code>-or</code>. They're <strong>not</strong> case sensitive by default. <code>=</code> on its own sets a variable; it never compares.</p>
+      <p class="small">Filter early. If a cmdlet has its own filter parameter, such as <code>Get-Service -Name Spooler</code> or <code>Get-WinEvent -FilterHashtable</code>, use that instead of getting everything and piping it to <code>Where-Object</code>. It's much faster.</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Variables and CSV files</h2>
+      <h3>Variables</h3>
+      <p>A variable starts with <code>$</code> and holds anything: text, a number, or a whole list of objects.</p>
+      <pre><code>$pc = 'LEEDS-LT-042'
+$stopped = Get-Service | Where-Object Status -eq 'Stopped'
+$stopped.Count                 # how many?
+$stopped[0].DisplayName        # the first one's display name
+$since = (Get-Date).AddDays(-1)  # this time yesterday</code></pre>
+      <p class="small">Single quotes <code>'...'</code> keep text exactly as typed. Double quotes <code>"..."</code> fill in variables: <code>"Checking $pc"</code> prints <em>Checking LEEDS-LT-042</em>. Variables vanish when you close the window.</p>
+      <h3>Export-Csv: give the results to someone</h3>
+      <pre><code>New-Item -ItemType Directory -Path C:\Temp -Force
+
+Get-Process |
+  Sort-Object WorkingSet64 -Descending |
+  Select-Object -First 10 Name, Id, WorkingSet64 |
+  Export-Csv C:\Temp\top-memory.csv -NoTypeInformation</code></pre>
+      <p>Open it in Excel, or attach it to the ticket. <strong>Select before you export.</strong> If you export after <code>Format-Table</code>, the CSV is full of formatting junk instead of data.</p>
+      <h3>Import-Csv: work through a list</h3>
+      <p>Each row becomes an object, and each column header becomes a property. Given <code>C:\Temp\pcs.csv</code>:</p>
+      <pre><code>ComputerName,Site
+LEEDS-LT-042,Leeds
+HULL-DT-007,Hull</code></pre>
+      <pre><code>Import-Csv C:\Temp\pcs.csv | ForEach-Object {
+    $ok = Test-Connection -TargetName $_.ComputerName -Count 1 -Quiet
+    [pscustomobject]@{ PC = $_.ComputerName; Site = $_.Site; Online = $ok }
+}</code></pre>
+      <p class="small"><code>[pscustomobject]@{...}</code> builds your own object, so the result is a tidy table you can sort or export. Day 24 uses the same <code>Import-Csv | ForEach-Object</code> pattern to create AD users. <code>Test-Connection -TargetName</code> is the PowerShell 7 form; in 5.1 the parameter is <code>-ComputerName</code>.</p>
+    </section>
+
+    <section class="card">
+      <h2>5. Scripts, execution policy and running as admin</h2>
+      <h3>Execution policy</h3>
+      <p>A <strong>script</strong> is a <code>.ps1</code> text file of commands. Windows decides whether scripts may run using the <strong>execution policy</strong>. Typing commands at the prompt is never blocked; only script files and module files are.</p>
+      <table>
+        <tr><th>Policy</th><th>What it allows</th></tr>
+        <tr><td>Restricted</td><td>No scripts at all. Commands at the prompt only. What a Windows PC falls back to if nothing is set.</td></tr>
+        <tr><td>RemoteSigned</td><td>Your own local scripts run. Scripts downloaded from the internet must be signed, or unblocked. The usual choice, and the default on Windows Server.</td></tr>
+        <tr><td>AllSigned</td><td>Only scripts signed by a trusted publisher, even your own.</td></tr>
+        <tr><td>Bypass / Unrestricted</td><td>Almost anything. Don't set these as a fix.</td></tr>
+      </table>
+      <pre><code>Get-ExecutionPolicy -List
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+Unblock-File -Path .\Get-DiskReport.ps1   # only after you've read it</code></pre>
+      <ul>
+        <li><strong>-Scope CurrentUser</strong> changes it for you only, and needs no admin rights. The default scope, <strong>LocalMachine</strong>, affects everyone and needs <strong>Run as administrator</strong>.</li>
+        <li>If <strong>MachinePolicy</strong> or <strong>UserPolicy</strong> shows a value, Group Policy sets it (Day 14). Your setting is ignored. That's your organisation's decision; don't try to get round it.</li>
+        <li>Microsoft calls execution policy a <strong>safety feature, not a security boundary</strong>. It stops accidents, not attackers. Real protection comes from limited rights, application control and Defender.</li>
+      </ul>
+      <h3>Running a script</h3>
+      <p>Go to the folder and type <code>.\Get-DiskReport.ps1</code>. The <code>.\</code> is required: PowerShell won't run a script from the current folder by its name alone. That's deliberate, so a planted file can't pretend to be a real command.</p>
+      <h3>Running as administrator</h3>
+      <ol class="steps">
+        <li>Right-click <strong>Terminal</strong> (or <strong>PowerShell 7</strong>) in the Start menu → <strong>Run as administrator</strong>. Approve the UAC prompt with your admin account.</li>
+        <li>The title bar says <strong>Administrator:</strong>. That's your reminder to be careful.</li>
+        <li>Do the one task that needs it. Close the window when you're done.</li>
+      </ol>
+      <p class="small">A script can refuse to start unless it's elevated: put <code>#Requires -RunAsAdministrator</code> on its first line. To keep a record of a session for the ticket, run <code>Start-Transcript -Path C:\Temp\ticket-48213.txt</code> at the start and <code>Stop-Transcript</code> at the end.</p>
+    </section>
+
+    <section class="card">
+      <h2>6. Support cmdlets worth knowing</h2>
+      <h3>Services</h3>
+      <pre><code>Get-Service -Name Spooler
+Get-Service -DisplayName *print*
+Restart-Service -Name Spooler -WhatIf
+Restart-Service -Name Spooler          # needs an elevated window</code></pre>
+      <h3>Processes</h3>
+      <pre><code># Top five by CPU time
+Get-Process | Sort-Object CPU -Descending | Select-Object -First 5 Name, Id, CPU
+
+Get-Process -Name outlook
+Stop-Process -Name outlook -WhatIf     # then without -WhatIf, if the user agrees</code></pre>
+      <p class="small">Stopping a process loses unsaved work. Ask the user first, and try closing the app normally before you force it.</p>
+      <h3>Network</h3>
+      <pre><code>Get-NetIPConfiguration                          # IP, gateway, DNS servers per adapter
+Resolve-DnsName intranet.contoso.local          # does the name resolve?
+Test-NetConnection intranet.contoso.local -Port 443   # does the service answer?
+Test-NetConnection -ComputerName fs01 -CommonTCPPort SMB</code></pre>
+      <p>In <code>Test-NetConnection</code>, read <strong>TcpTestSucceeded</strong>. <em>True</em> means the name resolved and the port answered. Day 26 turns these into a full DNS troubleshooting routine.</p>
+      <h3>The PC itself</h3>
+      <pre><code>Get-ComputerInfo -Property CsName, CsManufacturer, CsModel, OsName, OsVersion, OsLastBootUpTime
+Get-CimInstance -ClassName Win32_BIOS | Select-Object SerialNumber
+Get-CimInstance -ClassName Win32_LogicalDisk -Filter "DriveType=3" |
+  Select-Object DeviceID, @{n='FreeGB'; e={[math]::Round($_.FreeSpace/1GB,1)}}</code></pre>
+      <p class="small"><code>Get-ComputerInfo</code> takes a few seconds; ask for the properties you need. <code>-Property "os*"</code> works too. The serial number is what the hardware warranty desk will ask for. <code>@{n=...; e={...}}</code> is a <strong>calculated property</strong>: a new column worked out from the object.</p>
+      <h3>Event logs</h3>
+      <pre><code># Errors in the System log in the last 24 hours
+Get-WinEvent -FilterHashtable @{ LogName='System'; Level=2; StartTime=(Get-Date).AddDays(-1) }
+
+# The last 20 unexpected shutdowns and restarts
+Get-WinEvent -FilterHashtable @{ LogName='System'; Id=41,1074,6008 } -MaxEvents 20 |
+  Select-Object TimeCreated, Id, ProviderName, Message</code></pre>
+      <p class="small">Level <strong>1</strong> is Critical, <strong>2</strong> Error, <strong>3</strong> Warning, <strong>4</strong> Information. Event <strong>41</strong> (Kernel-Power) means the PC lost power or hung; <strong>6008</strong> means the previous shutdown was unexpected; <strong>1074</strong> records who or what asked for a restart. Reading the Security log needs an elevated window.</p>
+      <h3>Restart a PC</h3>
+      <pre><code>Restart-Computer -WhatIf                            # this PC
+Restart-Computer -ComputerName LEEDS-LT-042 -Confirm  # a remote PC, asks first</code></pre>
+      <p class="small">Never restart someone's PC without telling them: they may have unsaved work or be on a call. <code>-Force</code> restarts even if users are signed in, so use it only when agreed. Remote restarts need admin rights on that PC and the firewall to allow remote management.</p>
+    </section>
+
+    <section class="card">
+      <h2>7. -WhatIf, -Confirm and safe habits</h2>
+      <table>
+        <tr><th>Switch</th><th>What it does</th></tr>
+        <tr><td><code>-WhatIf</code></td><td>A dry run. Prints "What if: Performing the operation..." and changes nothing.</td></tr>
+        <tr><td><code>-Confirm</code></td><td>Asks Yes / Yes to All / No before each change.</td></tr>
+        <tr><td><code>-Confirm:$false</code></td><td>Skips the prompt. Only once you've tested.</td></tr>
+      </table>
+      <p>Cmdlets that change things (<code>Stop-</code>, <code>Restart-</code>, <code>Set-</code>, <code>Remove-</code> and friends) usually support both. Check with <code>Get-Help &lt;cmdlet&gt; -Parameter WhatIf</code>. Note that <code>-WhatIf</code> does nothing on a <code>Get-</code> cmdlet, because reading never changes anything.</p>
+      <h3>Seven habits to keep</h3>
+      <ol class="steps">
+        <li><strong>Read first.</strong> Run the <code>Get-</code> half on its own. Count it with <code>Measure-Object</code>. Does the number match what you expected?</li>
+        <li><strong>Dry run.</strong> Add <code>-WhatIf</code> to the change. Read every line.</li>
+        <li><strong>Start small.</strong> One test object, then the rest.</li>
+        <li><strong>Verify.</strong> Run the <code>Get-</code> again and check the result.</li>
+        <li><strong>Record.</strong> Paste the command and output into the ticket (Day 22).</li>
+        <li><strong>Don't run what you don't understand.</strong> Never paste a script from a forum or an email straight into an admin window. Read it, look up each cmdlet, test on your own PC.</li>
+        <li><strong>No passwords in scripts.</strong> Use <code>Read-Host -AsSecureString</code> to type them, as Day 24 shows.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "Nothing will print, the queue is stuck"</h3>
+      <p><strong>Symptom:</strong> Jobs sit in the queue with "Error - Printing". Turning the printer off and on didn't help. Other users on the same printer are fine.<br>
+      <strong>Cause:</strong> The Print Spooler service on this PC is hung, or a corrupt job is blocking the queue.<br>
+      <strong>Fix:</strong> Run <code>Get-Service Spooler</code> to see its status. In an <strong>elevated</strong> window run <code>Restart-Service Spooler</code>. (In a normal window you get "Cannot open Spooler service on computer '.'": that's a rights problem, not a fault.) Ask the user to print a test page. If it hangs again, check <code>Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Service Control Manager'} -MaxEvents 20</code> for spooler crashes, and escalate a possible driver issue.</p>
+      <h3>Ticket 2: "Running scripts is disabled on this system"</h3>
+      <p><strong>Symptom:</strong> A colleague tries to run a <code>.ps1</code> from the team share and gets a red error mentioning <code>about_Execution_Policies</code>.<br>
+      <strong>Cause:</strong> The effective execution policy is <strong>Restricted</strong>, or the file came from the internet and is blocked under <strong>RemoteSigned</strong>.<br>
+      <strong>Fix:</strong> Run <code>Get-ExecutionPolicy -List</code>. If MachinePolicy is set, Group Policy controls it: raise it with whoever owns that policy. Otherwise, <code>Set-ExecutionPolicy RemoteSigned -Scope CurrentUser</code>. If the file was downloaded, check it's from a trusted source and read it, then <code>Unblock-File</code>. Don't set Unrestricted or Bypass machine-wide to make the error go away.</p>
+      <h3>Ticket 3: "The term 'Get-WmiObject' is not recognised"</h3>
+      <p><strong>Symptom:</strong> An old team script that lists disk space works in the blue window but fails in PowerShell 7.<br>
+      <strong>Cause:</strong> The WMI v1 cmdlets were removed from PowerShell 7.<br>
+      <strong>Fix:</strong> Swap <code>Get-WmiObject -Class Win32_LogicalDisk</code> for <code>Get-CimInstance -ClassName Win32_LogicalDisk</code>. The properties are the same. Test it, save the updated script, and note the change in the script's comments. Until it's fixed, it still runs in Windows PowerShell 5.1.</p>
+      <h3>Ticket 4: "I can't open the finance app, but the internet works"</h3>
+      <p><strong>Symptom:</strong> The browser shows "can't reach this page" for the internal finance site only.<br>
+      <strong>Cause:</strong> Could be name resolution, the network path, or the app server. You need to know which.<br>
+      <strong>Fix:</strong> <code>Get-NetIPConfiguration</code> to check the DNS servers. <code>Resolve-DnsName finance.contoso.local</code> to see if the name resolves. <code>Test-NetConnection finance.contoso.local -Port 443</code>: if <code>TcpTestSucceeded</code> is <em>True</em>, the PC can reach the service and the problem is the app or the user's access. If it's <em>False</em>, ask a colleague to run the same test. If it fails for them too, escalate to the app or network team with both outputs. Full routine on Day 26.</p>
+      <h3>Ticket 5: "My PC restarts by itself overnight"</h3>
+      <p><strong>Symptom:</strong> The user comes in to find their PC restarted and work lost, two or three times a week.<br>
+      <strong>Cause:</strong> Either a planned restart (Windows Update, a deployment tool) or a crash or power loss.<br>
+      <strong>Fix:</strong> <code>Get-WinEvent -FilterHashtable @{LogName='System'; Id=41,1074,6008} -MaxEvents 20</code>. <strong>1074</strong> names the process that asked for the restart, often the update service: check the update settings and active hours. <strong>41</strong> or <strong>6008</strong> without a 1074 means an unexpected stop: check power, then look for driver or hardware errors around that time. Export the events to CSV and attach them to the ticket.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>"Access is denied" or "Cannot open ... service".</strong> The window isn't elevated. Open a new one with Run as administrator. Check the title bar.</li>
+        <li><strong>Formatting before exporting.</strong> <code>Format-Table | Export-Csv</code> gives a useless file. Use <code>Select-Object</code>, then export. <code>Format-*</code> is only ever the last step on screen.</li>
+        <li><strong>Using <code>=</code> to compare.</strong> <code>Where-Object { $_.Status = 'Stopped' }</code> is wrong. Use <code>-eq</code>.</li>
+        <li><strong>A property is missing from the output.</strong> The screen shows only a few default columns. Run <code>| Get-Member</code>, or <code>| Select-Object *</code> on one object, to see them all.</li>
+        <li><strong>Commands from old blog posts.</strong> <code>Get-WmiObject</code> and <code>Get-EventLog</code> don't exist in PowerShell 7. Use <code>Get-CimInstance</code> and <code>Get-WinEvent</code>.</li>
+        <li><strong>Curly quotes from Word or Teams.</strong> Pasted “smart quotes” can break commands. Retype the quotes, or paste through Notepad.</li>
+        <li><strong>Running a script by name.</strong> <code>myscript.ps1</code> fails; <code>.\myscript.ps1</code> works.</li>
+        <li><strong>Module installed in one version only.</strong> Modules installed in PowerShell 7 aren't always visible in 5.1, and the other way round. Check with <code>Get-Module -ListAvailable</code> in each.</li>
+        <li><strong>Tip:</strong> press the <strong>up arrow</strong> to recall the last command, and <code>Get-History</code> to see this session's commands.</li>
+        <li><strong>Tip:</strong> <code>Get-Help about_*</code> lists the concept help pages, such as <code>about_Comparison_Operators</code> and <code>about_Pipelines</code>.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Cmdlet</dt><dd>A built-in PowerShell command, named Verb-Noun, such as <code>Get-Service</code>.</dd>
+        <dt>Module</dt><dd>A package of cmdlets, such as NetTCPIP or ActiveDirectory. Installed with <code>Install-Module</code> or Windows features.</dd>
+        <dt>Object</dt><dd>A structured record with properties and methods. What cmdlets output, instead of plain text.</dd>
+        <dt>Property</dt><dd>One piece of data on an object, such as a service's Status.</dd>
+        <dt>Pipeline</dt><dd>The <code>|</code> symbol, passing objects from one command to the next.</dd>
+        <dt><code>$_</code></dt><dd>The current object in the pipeline, inside <code>Where-Object</code> or <code>ForEach-Object</code>.</dd>
+        <dt>Variable</dt><dd>A named store starting with <code>$</code>, such as <code>$pc</code>.</dd>
+        <dt>Alias</dt><dd>A short name for a cmdlet, such as <code>ls</code> for <code>Get-ChildItem</code>.</dd>
+        <dt>Execution policy</dt><dd>The setting that controls whether script files can run. A safety feature, not a security boundary.</dd>
+        <dt>Elevated</dt><dd>Running with administrator rights, after a UAC prompt.</dd>
+        <dt>-WhatIf</dt><dd>Shows what a command would do, without doing it.</dd>
+        <dt>LTS</dt><dd>Long-term support. A PowerShell release supported for about three years, such as 7.6.</dd>
+        <dt>CIM</dt><dd>The modern way to query Windows management data (<code>Get-CimInstance</code>), replacing the old WMI cmdlets.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"After nearly ten years in IT support, I know the everyday checks well: services, network, event logs, disk space. I'm now doing them in PowerShell on my own PC, because the output is objects I can filter, export and paste into a ticket. My MSc in Software Engineering means things like variables, loops and objects come naturally, so the language itself isn't the hard part. The discipline is: run the Get part first and count it, use -WhatIf before any change, and never run a script I haven't read."</blockquote>
+      <p class="small">Only say "I'm now doing them in PowerShell on my own PC" once you've done today's hands-on tasks.</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"What's the difference between Windows PowerShell and PowerShell 7?"</h3>
+      <p>Windows PowerShell 5.1 is built into Windows, runs on .NET Framework, and only gets security fixes. PowerShell 7 is the modern version: cross-platform, actively developed, installed separately as <code>pwsh</code>. They run side by side. Some old cmdlets, like <code>Get-WmiObject</code>, aren't in 7, so a few older scripts or modules still need 5.1.</p>
+      <h3>"What does the pipeline do, and why is it useful?"</h3>
+      <p>It passes the objects from one command to the next. Because they're objects, not text, I can filter on a property with <code>Where-Object</code>, pick columns with <code>Select-Object</code>, sort and count, then export to CSV. For example, list the automatic services that aren't running on a PC, in one line.</p>
+      <h3>"How do you make sure a command doesn't do something you didn't intend?"</h3>
+      <p>I run the read-only <code>Get-</code> part first and check the results. Then I add <code>-WhatIf</code> to the change to see exactly what it would affect. I try it on one object, run it for real, check the result again, and record it in the ticket. And I never run a script I haven't read.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. You want to see every property a service object has. What do you run?</p>
+        <button class="opt">Get-Help Get-Service</button><button class="opt" data-right>Get-Service | Get-Member</button><button class="opt">Get-Command Get-Service</button>
+        <div class="why">Get-Member shows the type and all properties and methods of the objects in the pipeline. Get-Help explains the cmdlet; Get-Command only finds it.</div>
+      </div>
+      <div class="q">
+        <p>2. A colleague exports a list with <code>Get-Process | Format-Table | Export-Csv</code>. The CSV is gibberish. Why?</p>
+        <button class="opt">Export-Csv only works in PowerShell 5.1</button><button class="opt">They needed -NoTypeInformation</button><button class="opt" data-right>Format-Table turns objects into display data; use Select-Object instead</button>
+        <div class="why">Format-* cmdlets produce formatting instructions for the screen, not data. Pick properties with Select-Object, then export.</div>
+      </div>
+      <div class="q">
+        <p>3. <code>Restart-Service Spooler -WhatIf</code> runs. What happens to the spooler?</p>
+        <button class="opt" data-right>Nothing. PowerShell only says what it would do</button><button class="opt">It restarts, and PowerShell logs it</button><button class="opt">It asks "Are you sure?" first</button>
+        <div class="why">-WhatIf is a dry run. -Confirm is the one that asks before each change.</div>
+      </div>
+      <div class="q">
+        <p>4. <code>Get-ExecutionPolicy -List</code> shows MachinePolicy = AllSigned. What does that mean?</p>
+        <button class="opt">You can change it with -Scope CurrentUser</button><button class="opt" data-right>Group Policy sets it, and it overrides your own settings</button><button class="opt">Scripts are fully blocked</button>
+        <div class="why">MachinePolicy and UserPolicy come from Group Policy and take priority over Process, CurrentUser and LocalMachine. AllSigned still lets signed scripts run.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (40 min)</h2>
+      <ol class="steps">
+        <li>On your own Windows PC, open Terminal and run <code>$PSVersionTable.PSVersion</code> in <strong>Windows PowerShell</strong>. Then install PowerShell 7: <code>winget install --id Microsoft.PowerShell --source winget</code>. Reopen Terminal, open a <strong>PowerShell</strong> tab, and check the version again.</li>
+        <li>Run <code>Update-Help</code>. Then <code>Get-Command -Noun Service</code> and <code>Get-Help Restart-Service -Examples</code>.</li>
+        <li><code>Get-Service | Get-Member</code>. Write down three properties you didn't know about.</li>
+        <li>Build the "automatic but not running" pipeline from section 3, one step at a time. Export it to <code>C:\Temp\stopped-services.csv</code> and open it in Excel.</li>
+        <li><code>Restart-Service Spooler -WhatIf</code>. Then try it for real in a normal window and read the error. Then in an elevated window. Note the difference.</li>
+        <li>Run <code>Get-ExecutionPolicy -List</code>. Create <code>C:\Temp\hello.ps1</code> containing <code>Get-Date; Get-ComputerInfo -Property CsName, OsName</code>. Try <code>hello.ps1</code>, then <code>.\hello.ps1</code>. If it's blocked, set RemoteSigned for <code>CurrentUser</code> only.</li>
+        <li>Network: <code>Get-NetIPConfiguration</code>, <code>Resolve-DnsName www.microsoft.com</code>, <code>Test-NetConnection www.microsoft.com -Port 443</code>.</li>
+        <li>Events: list the last 10 System log errors, and any 41, 1074 or 6008 events. What restarted your PC most recently?</li>
+        <li>Make <code>C:\Temp\pcs.csv</code> with your PC's name and a made-up one. Run the section 4 <code>Import-Csv</code> loop and see which is "online".</li>
+        <li>Write two sentences: "How I'd use PowerShell to check a PC that 'keeps restarting', and how I'd record it in the ticket."</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows">Microsoft Learn – Install PowerShell on Windows</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle">Microsoft Learn – PowerShell support lifecycle</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/scripting/whats-new/differences-from-windows-powershell">Microsoft Learn – Differences between Windows PowerShell 5.1 and PowerShell 7.x</a></li>
+        <li><a href="https://devblogs.microsoft.com/powershell/powershell-7-coming-to-windows/">PowerShell Team Blog (Microsoft) – PowerShell 7 coming to Windows</a></li>
+        <li><a href="https://devblogs.microsoft.com/powershell/announcing-powershell-7-7/">PowerShell Team Blog (Microsoft) – Announcing PowerShell 7.7</a></li>
+        <li><a href="https://learn.microsoft.com/en-gb/powershell/module/microsoft.powershell.core/about/about_execution_policies?view=powershell-7.6">Microsoft Learn – About execution policies</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/set-executionpolicy">Microsoft Learn – Set-ExecutionPolicy</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent">Microsoft Learn – Get-WinEvent</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-computerinfo">Microsoft Learn – Get-ComputerInfo</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection?view=windowsserver2025-ps">Microsoft Learn – Test-NetConnection</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/dnsclient/resolve-dnsname?view=windowsserver2025-ps">Microsoft Learn – Resolve-DnsName</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/exchange/exchange-online-powershell-v2">Microsoft Learn – About the Exchange Online PowerShell module (PowerShell version support)</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-22-priority-sla-tickets.html">← Day 22: Priorities, SLAs and ticket notes</a>
+      <a href="day-24-powershell-ad.html">Day 24: PowerShell for Active Directory →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
