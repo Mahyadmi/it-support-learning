@@ -34,7 +34,7 @@
     { "day": 22, "week": 5, "slug": "day-22-priority-sla-tickets", "title": "Priorities, SLAs and good ticket notes", "published": true },
     { "day": 23, "week": 5, "slug": "day-23-powershell-basics", "title": "PowerShell basics for support", "published": true },
     { "day": 24, "week": 5, "slug": "day-24-powershell-ad", "title": "PowerShell for Active Directory", "published": true },
-    { "day": 25, "week": 5, "slug": "day-25-powershell-m365", "title": "PowerShell for Microsoft 365", "published": false },
+    { "day": 25, "week": 5, "slug": "day-25-powershell-m365", "title": "PowerShell for Microsoft 365", "published": true },
     { "day": 26, "week": 6, "slug": "day-26-dns-troubleshooting", "title": "DNS troubleshooting step by step", "published": false },
     { "day": 27, "week": 6, "slug": "day-27-dhcp-vlans", "title": "DHCP and VLANs", "published": false },
     { "day": 28, "week": 6, "slug": "day-28-wifi-vpn", "title": "Wi-Fi and VPN client problems", "published": false },

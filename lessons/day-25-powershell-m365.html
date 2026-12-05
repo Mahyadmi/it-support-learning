@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 25: PowerShell for Microsoft 365 · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-25-powershell-m365">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 5 · Day 25</p>
+      <h1>PowerShell for Microsoft 365</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Microsoft Graph PowerShell</span><span class="badge">Exchange Online</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Microsoft 365 has no single PowerShell module. You use <strong>Microsoft Graph PowerShell</strong> for users, groups and licences in Entra ID (<code>Connect-MgGraph</code>, <code>Get-MgUser</code>, <code>Set-MgUserLicense</code>), and the <strong>Exchange Online</strong> module for mailboxes (<code>Connect-ExchangeOnline</code>, <code>Get-EXOMailbox</code>, <code>Set-Mailbox</code>). Teams has its own module too.</p>
+      <p>The old <strong>MSOnline</strong> and <strong>AzureAD</strong> modules are <strong>retired</strong> and no longer work, so ignore any guide that uses <code>Connect-MsolService</code> or <code>Connect-AzureAD</code>. With Graph you ask for <strong>scopes</strong> (permissions) when you connect. Ask for the fewest you need.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: a leaver, done in PowerShell</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="A leaver handled in PowerShell: connect to Microsoft Graph and Exchange Online with the scopes you need, find and check the user, block sign-in and revoke sessions, convert the mailbox to shared and give the manager access, remove the licence once the mailbox is shared, then verify, record and disconnect">
+<defs><marker id="a25" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Connect with scopes</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Connect-MgGraph -Scopes ...</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">and Connect-ExchangeOnline.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a25)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Find and check the user</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Get-MgUser: right person?</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">Approved leaver request?</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a25)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Block sign-in</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Update-MgUser, then</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">Revoke-MgUserSignInSession.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a25)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Keep the mailbox</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Set-Mailbox -Type Shared.</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">Manager gets Full Access.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a25)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Free the licence</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Set-MgUserLicense, but only</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">once the mailbox is shared.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a25)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Verify and disconnect</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Check again, note the ticket.</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">Disconnect-MgGraph and EXO.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>PowerShell 7.6 or later</strong> on your admin PC (Day 23). The latest Exchange Online module (3.10 and later) won't load in older PowerShell 7 versions. Windows PowerShell 5.1 also works for these modules, if your organisation still uses it.</li>
+        <li>Modules installed from the <strong>PowerShell Gallery</strong>: <code>Microsoft.Graph</code>, <code>ExchangeOnlineManagement</code> and, if you manage Teams, <code>MicrosoftTeams</code>.</li>
+        <li><strong>Your admin account</strong> in the tenant, with MFA. You sign in through a browser pop-up; no passwords go in scripts.</li>
+        <li>The admin centres are still there. PowerShell is for bulk jobs, reports, and the few settings the portals don't show (like Send on Behalf on a shared mailbox, Day 3).</li>
+      </ul>
+      <h3>Admin roles you'll meet</h3>
+      <table>
+        <tr><th>Role</th><th>What it lets you do in PowerShell</th></tr>
+        <tr><td>User Administrator</td><td>Edit users with <code>Update-MgUser</code>, block sign-in, revoke sessions, manage groups.</td></tr>
+        <tr><td>License Administrator</td><td><code>Set-MgUserLicense</code> and usage location.</td></tr>
+        <tr><td>Exchange Recipient Administrator</td><td>Mailboxes and mailbox permissions in Exchange Online.</td></tr>
+        <tr><td>Exchange Administrator</td><td>All of Exchange Online, including message trace and mail flow.</td></tr>
+        <tr><td>Teams Administrator</td><td>Teams settings and membership with the Teams module.</td></tr>
+        <tr><td>Privileged Role Administrator or Global Administrator</td><td>Grants admin consent to Graph scopes the first time. Usually a one-off, 2nd line job.</td></tr>
+      </table>
+      <p class="small">With Graph you need <strong>both</strong>: a scope that allows the action, and an admin role that allows it. The scope is what the PowerShell app may do on your behalf; your role is what you're allowed to do. You get whichever is smaller.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. Which module? Old and new</h2>
+      <table>
+        <tr><th>Module</th><th>Status (December 2026) and use</th></tr>
+        <tr><td><strong>MSOnline</strong><br><code>Connect-MsolService</code></td><td><strong>Retired</strong> since May 2025. Don't use; rewrite old scripts.</td></tr>
+        <tr><td><strong>AzureAD</strong><br><code>Connect-AzureAD</code></td><td><strong>Retired</strong>. Stopped working from mid-October 2025. Rewrite old scripts.</td></tr>
+        <tr><td><strong>Microsoft Graph PowerShell</strong><br><code>Microsoft.Graph</code></td><td>Current, the main replacement. Users, groups, licences, devices: anything in Entra ID.</td></tr>
+        <tr><td><strong>Microsoft Entra PowerShell</strong><br><code>Microsoft.Entra</code></td><td>Current, built on Graph PowerShell. Friendlier names for Entra tasks; eases old AzureAD scripts across.</td></tr>
+        <tr><td><strong>Exchange Online</strong><br><code>ExchangeOnline&#8203;Management</code></td><td>Current (v3.10). Mailboxes, permissions, message trace.</td></tr>
+        <tr><td><strong>Teams</strong><br><code>MicrosoftTeams</code></td><td>Current. Teams, members, Teams policies.</td></tr>
+      </table>
+      <p class="small">You'll still find blog posts and team scripts full of <code>Get-MsolUser</code> and <code>Set-AzureADUser</code>. Microsoft publishes a <strong>cmdlet map</strong> from the old names to the Graph ones. Microsoft Entra PowerShell can also run many old AzureAD commands after <code>Enable-EntraAzureADAlias</code>, which helps when updating a big script. This lesson uses Graph PowerShell, because most examples on Microsoft Learn do.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Install and connect: Microsoft Graph</h2>
+      <h3>Install (once)</h3>
+      <pre><code>Install-Module Microsoft.Graph -Scope CurrentUser -Repository PSGallery -Force
+Get-InstalledModule Microsoft.Graph     # check it's there
+Update-Module Microsoft.Graph           # every month or so</code></pre>
+      <p class="small">It's big: more than 40 sub-modules. Installing it in PowerShell 7 doesn't install it for 5.1, so install it in the version you use. There's also a <code>Microsoft.Graph.Beta</code> module; stick to the normal one for anything that matters, because beta can change.</p>
+      <h3>Connect with scopes</h3>
+      <ol class="steps">
+        <li>Decide what you need to do, and pick the scopes for it. Reading users: <code>User.Read.All</code>. Changing users: <code>User.ReadWrite.All</code>. Reading licence counts: <code>Organization.Read.All</code>.</li>
+        <li>Connect: <code>Connect-MgGraph -Scopes "User.Read.All", "Organization.Read.All"</code></li>
+        <li>A browser window opens. Sign in with your admin account and do MFA. The first time, you may see a <strong>Permissions requested</strong> screen. If you're not allowed to consent, ask 2nd line to grant admin consent.</li>
+        <li>Check who and what you're connected as: <code>Get-MgContext</code> shows the account, tenant and <strong>Scopes</strong>.</li>
+        <li>When you finish: <code>Disconnect-MgGraph</code>.</li>
+      </ol>
+      <h3>Not sure which scope?</h3>
+      <pre><code>Find-MgGraphCommand -Command Get-MgUser | Select-Object -First 1 -ExpandProperty Permissions</code></pre>
+      <p class="small">Need another scope halfway through? Run <code>Connect-MgGraph</code> again with the extra scope. Consented scopes show up in Entra under <strong>Enterprise applications → Microsoft Graph Command Line Tools</strong>. Unattended scripts use app-only sign-in with a certificate; that's for 2nd line to set up, not something to do with your own account.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Users with Graph PowerShell</h2>
+      <h3>Look up one user</h3>
+      <pre><code>Get-MgUser -UserId tom.reed@contoso.co.uk
+
+Get-MgUser -UserId tom.reed@contoso.co.uk `
+  -Property DisplayName, Department, JobTitle, AccountEnabled, UsageLocation |
+  Select-Object DisplayName, Department, JobTitle, AccountEnabled, UsageLocation</code></pre>
+      <p><strong>-UserId</strong> takes the UPN or the object ID. Like <code>Get-ADUser</code> on Day 24, Graph only returns a small default set of properties (name, UPN, job title, mail, phone...). <strong>Department</strong>, <strong>AccountEnabled</strong> and <strong>UsageLocation</strong> come back blank unless you list them in <code>-Property</code>, then pick them again with <code>Select-Object</code> so they show on screen. The backtick <code>`</code> at the end of a line carries the command on to the next.</p>
+      <h3>Search for users</h3>
+      <pre><code># Name starts with "Tom"
+Get-MgUser -Filter "startsWith(displayName,'Tom')"
+
+# Everyone in Sales
+Get-MgUser -Filter "department eq 'Sales'" -ConsistencyLevel eventual -CountVariable n -All
+
+# Unlicensed users
+Get-MgUser -Filter 'assignedLicenses/$count eq 0' -ConsistencyLevel eventual -CountVariable n -All
+
+# All users (not just the first 100)
+Get-MgUser -All</code></pre>
+      <p class="small">Graph filters use <strong>OData</strong> syntax: <code>eq</code>, <code>ne</code>, <code>startsWith()</code>, with lowercase property names and single-quoted values. That's different from the <code>-eq</code> you use in <code>Where-Object</code> and the AD module. Some "advanced" filters need <code>-ConsistencyLevel eventual</code> and <code>-CountVariable</code>. <strong>Without -All, you get only the first 100 users</strong>, with no warning.</p>
+      <h3>Change user details</h3>
+      <pre><code>Update-MgUser -UserId tom.reed@contoso.co.uk -Department "Sales" -JobTitle "Sales Executive" -WhatIf
+Update-MgUser -UserId tom.reed@contoso.co.uk -Department "Sales" -JobTitle "Sales Executive"
+Update-MgUser -UserId tom.reed@contoso.co.uk -UsageLocation GB</code></pre>
+      <p class="small">Department drives dynamic groups (Day 7), so a typo here can move someone's access. Usage location is a two-letter country code: <strong>GB</strong> for the UK, not "UK". <strong>Synced users</strong> (Day 6) can't be changed this way: edit them in AD (Day 24) and wait for sync.</p>
+      <h3>Block sign-in and sign them out everywhere</h3>
+      <pre><code>Update-MgUser -UserId tom.reed@contoso.co.uk -AccountEnabled:$false
+Revoke-MgUserSignInSession -UserId tom.reed@contoso.co.uk</code></pre>
+      <p>Blocking stops <em>new</em> sign-ins. <code>Revoke-MgUserSignInSession</code> cancels the refresh tokens and browser session cookies the user already has, so their apps must sign in again, and fail. Do both for a leaver or a compromised account (Day 5). It needs the <code>User.RevokeSessions.All</code> scope. To unblock, use <code>-AccountEnabled</code> on its own (or <code>-AccountEnabled:$true</code>).</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Licences</h2>
+      <h3>What have we got?</h3>
+      <pre><code>Connect-MgGraph -Scopes "User.ReadWrite.All","Organization.Read.All"
+
+Get-MgSubscribedSku -All |
+  Select-Object SkuPartNumber, ConsumedUnits, @{n='Bought'; e={$_.PrepaidUnits.Enabled}}</code></pre>
+      <p>Each licence has a <strong>SkuPartNumber</strong> (a code name) and a <strong>SkuId</strong> (a GUID). Microsoft 365 Business Premium shows as <strong>SPB</strong>; E3 as <strong>SPE_E3</strong>. <strong>ConsumedUnits</strong> is how many are assigned. If it equals what you bought, the next assignment will fail.</p>
+      <h3>Give a user a licence</h3>
+      <ol class="steps">
+        <li>Check the usage location is set: <code>Get-MgUser -UserId $upn -Property UsageLocation | Select-Object UsageLocation</code>. If blank: <code>Update-MgUser -UserId $upn -UsageLocation GB</code>.</li>
+        <li>Find the SKU:
+          <pre><code>$upn = 'priya.shah@contoso.co.uk'
+$sku = Get-MgSubscribedSku -All | Where-Object SkuPartNumber -eq 'SPB'</code></pre></li>
+        <li>Assign it:
+          <pre><code>Set-MgUserLicense -UserId $upn -AddLicenses @{SkuId = $sku.SkuId} -RemoveLicenses @()</code></pre></li>
+        <li>Check it: <code>Get-MgUserLicenseDetail -UserId $upn | Select-Object SkuPartNumber</code></li>
+      </ol>
+      <h3>Remove a licence</h3>
+      <pre><code>Set-MgUserLicense -UserId $upn -AddLicenses @{} -RemoveLicenses @($sku.SkuId)</code></pre>
+      <p class="small">Both <code>-AddLicenses</code> and <code>-RemoveLicenses</code> must be there, even if one is empty. If the licence comes from a <strong>group</strong> (group-based licensing, Day 7), you can't remove it from the user directly: take them out of the group instead. For a leaver, remove the licence only <strong>after</strong> the mailbox is converted to shared, or the mailbox is lost after the grace period.</p>
+    </section>
+
+    <section class="card">
+      <h2>5. Groups</h2>
+      <pre><code>Connect-MgGraph -Scopes "Group.ReadWrite.All","User.Read.All"
+
+$group = Get-MgGroup -Filter "displayName eq 'SG-Finance-SharePoint-Edit'"
+$user  = Get-MgUser -UserId priya.shah@contoso.co.uk
+
+New-MgGroupMember -GroupId $group.Id -DirectoryObjectId $user.Id       # add
+Get-MgGroupMember -GroupId $group.Id -All                              # list (IDs)
+Remove-MgGroupMemberByRef -GroupId $group.Id -DirectoryObjectId $user.Id   # remove</code></pre>
+      <p class="small">Graph works with <strong>IDs</strong>, not names, so you look up the group and user first and use <code>.Id</code>. <code>Get-MgGroupMember</code> returns IDs; pipe them to <code>Get-MgUser</code> if you need names. You can't add members to a <strong>dynamic</strong> group, or to a group <strong>synced from AD</strong> (Day 7). Distribution lists and mail-enabled security groups are managed in Exchange Online instead, with <code>Add-DistributionGroupMember</code>.</p>
+    </section>
+
+    <section class="card">
+      <h2>6. Exchange Online PowerShell</h2>
+      <h3>Install and connect</h3>
+      <pre><code>Install-Module ExchangeOnlineManagement -Scope CurrentUser
+Connect-ExchangeOnline -UserPrincipalName admin@contoso.onmicrosoft.com -ShowBanner:$false
+Get-ConnectionInformation          # am I connected, and to which tenant?
+Disconnect-ExchangeOnline -Confirm:$false</code></pre>
+      <p class="small">Always disconnect when you finish. Microsoft warns that closing the window without disconnecting can use up your available sessions, and you then have to wait for them to expire. If you see a "running scripts is disabled" error, fix the execution policy first (Day 23).</p>
+      <h3>Get-EXO cmdlets for looking things up</h3>
+      <p>The module has fast <strong>Get-EXO</strong> versions of the common look-ups: <code>Get-EXOMailbox</code>, <code>Get-EXOMailboxStatistics</code>, <code>Get-EXOMailboxPermission</code>, <code>Get-EXORecipientPermission</code> and a few more. Use them for reading; use the normal cmdlets (<code>Set-Mailbox</code>, <code>Add-MailboxPermission</code>) for changes.</p>
+      <pre><code># All shared mailboxes
+Get-EXOMailbox -RecipientTypeDetails SharedMailbox -ResultSize Unlimited |
+  Select-Object DisplayName, PrimarySmtpAddress
+
+# How big is this mailbox?
+Get-EXOMailboxStatistics -Identity tom.reed@contoso.co.uk |
+  Select-Object DisplayName, ItemCount, TotalItemSize
+
+# Who has Full Access and Send As?
+Get-EXOMailboxPermission -Identity sales@contoso.co.uk
+Get-EXORecipientPermission -Identity sales@contoso.co.uk</code></pre>
+      <p class="small"><code>Get-EXOMailbox</code> returns only a minimum set of properties unless you add <code>-Properties</code> or <code>-PropertySets</code>, and only <strong>1,000</strong> results unless you add <code>-ResultSize Unlimited</code>. Careful: an empty or misspelled <code>-Identity</code> variable returns <strong>every</strong> mailbox.</p>
+      <h3>Leaver mailbox: convert, delegate, auto-reply</h3>
+      <ol class="steps">
+        <li>Check the size: under 50 GB, no archive and no hold means it won't need a licence once shared (Day 3).</li>
+        <li>Convert: <code>Set-Mailbox -Identity tom.reed@contoso.co.uk -Type Shared -WhatIf</code>, then without <code>-WhatIf</code>.</li>
+        <li>Give the manager Full Access:
+          <pre><code>Add-MailboxPermission -Identity tom.reed@contoso.co.uk -User sara.lee@contoso.co.uk -AccessRights FullAccess -InheritanceType All</code></pre></li>
+        <li>Set an auto-reply:
+          <pre><code>Set-MailboxAutoReplyConfiguration -Identity tom.reed@contoso.co.uk -AutoReplyState Enabled `
+  -InternalMessage "Tom has left. Please contact Sara Lee." `
+  -ExternalMessage "Tom has left the company. Please email sales@contoso.co.uk." -ExternalAudience All</code></pre></li>
+        <li>Check: <code>Get-EXOMailbox -Identity tom.reed@contoso.co.uk -Properties RecipientTypeDetails | Select-Object DisplayName, RecipientTypeDetails</code> should say <strong>SharedMailbox</strong>.</li>
+      </ol>
+      <p class="small">Day 3 covers Send As (<code>Add-RecipientPermission</code>), Send on Behalf and automapping. Add <code>-AutoMapping $false</code> to <code>Add-MailboxPermission</code> if the manager doesn't want it to appear in Outlook by itself.</p>
+      <h3>Message trace: "did my email arrive?"</h3>
+      <pre><code>Get-MessageTraceV2 -SenderAddress invoices@supplier.co.uk -RecipientAddress priya.shah@contoso.co.uk `
+  -StartDate (Get-Date).AddDays(-2) -EndDate (Get-Date) |
+  Select-Object Received, SenderAddress, RecipientAddress, Subject, Status</code></pre>
+      <ul>
+        <li>Use <strong>Get-MessageTraceV2</strong>. The old <code>Get-MessageTrace</code> is replaced by it, and Microsoft began deprecating the old cmdlet from September 2025. Old scripts need updating.</li>
+        <li>It searches the last <strong>90 days</strong>, but only <strong>10 days per query</strong>. With no dates, you get the last 48 hours.</li>
+        <li>Up to 1,000 results by default (<code>-ResultSize</code> up to 5,000).</li>
+        <li><strong>Status</strong> tells you the story: <em>Delivered</em>, <em>Failed</em>, <em>FilteredAsSpam</em>, <em>Quarantined</em>, <em>Pending</em>.</li>
+      </ul>
+      <p class="small">Passing <code>(Get-Date).AddDays(-2)</code> avoids date format mix-ups: typed dates follow your PC's regional format, so 06/12 could mean June or December.</p>
+    </section>
+
+    <section class="card">
+      <h2>7. Teams, briefly</h2>
+      <pre><code>Install-Module MicrosoftTeams -Scope CurrentUser
+Connect-MicrosoftTeams
+
+Get-Team -User priya.shah@contoso.co.uk          # which Teams is she in?
+$team = Get-Team -DisplayName "Finance"          # careful: partial match
+$team | Select-Object DisplayName, GroupId
+Add-TeamUser -GroupId $team.GroupId -User priya.shah@contoso.co.uk
+Add-TeamUser -GroupId $team.GroupId -User sara.lee@contoso.co.uk -Role Owner</code></pre>
+      <p class="small"><code>Get-Team -DisplayName</code> matches any Team <em>containing</em> that text, so "Finance" may also return "Finance Leeds". Check the list and use the exact <strong>GroupId</strong>. Microsoft says membership changes can take <strong>24 to 48 hours</strong> to show in the Teams app. Every Team is a Microsoft 365 group, so you can also add members with Graph.</p>
+    </section>
+
+    <section class="card">
+      <h2>8. Safe habits for tenant-wide changes</h2>
+      <p>Day 24's routine applies here too: find, count, dry-run, small first, verify, record. Three extras for the cloud:</p>
+      <ul>
+        <li><strong>Check which tenant you're in.</strong> <code>Get-MgContext</code> and <code>Get-ConnectionInformation</code>. If you support more than one company, this matters.</li>
+        <li><strong>Least scope.</strong> Connect with <code>User.Read.All</code> for reports. Reconnect with write scopes only for the change.</li>
+        <li><strong>Bulk changes from a CSV, dry-run first:</strong>
+          <pre><code>Import-Csv C:\Temp\movers.csv | ForEach-Object {
+    Update-MgUser -UserId $_.UPN -Department $_.Department -JobTitle $_.JobTitle -WhatIf
+}</code></pre>
+          Read the output, run it on one row, then remove <code>-WhatIf</code>. Dynamic groups then follow the new departments (Day 7).</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "The old leaver script has stopped working"</h3>
+      <p><strong>Symptom:</strong> A team script that starts with <code>Connect-MsolService</code> fails with errors, or the cmdlet isn't recognised.<br>
+      <strong>Cause:</strong> MSOnline was retired in 2025, and AzureAD stopped working from mid-October 2025.<br>
+      <strong>Fix:</strong> Rewrite it with Graph PowerShell. Use Microsoft's cmdlet map: <code>Get-MsolUser</code> → <code>Get-MgUser</code>, <code>Set-MsolUserLicense</code> → <code>Set-MgUserLicense</code>, and so on. Work out the scopes with <code>Find-MgGraphCommand</code>. Test every step against a test user with <code>-WhatIf</code> where it's supported, then swap it into the shared script folder and tell the team.</p>
+      <h3>Ticket 2: "Insufficient privileges to complete the operation"</h3>
+      <p><strong>Symptom:</strong> <code>Update-MgUser</code> fails with <em>Authorization_RequestDenied</em> and "Insufficient privileges", even though you're an admin.<br>
+      <strong>Cause:</strong> You connected with read-only scopes (for example only <code>User.Read.All</code>), or your admin role doesn't cover that user. For example, a Helpdesk Administrator can't change a Global Administrator's account.<br>
+      <strong>Fix:</strong> Run <code>Get-MgContext</code> and look at <strong>Scopes</strong>. Reconnect with the right one, such as <code>Connect-MgGraph -Scopes "User.ReadWrite.All"</code>, and accept the consent prompt. If you can't consent, or the target is an admin account, escalate. Don't ask for Global Administrator to get round it.</p>
+      <h3>Ticket 3: "New starter has no licence, the script errored"</h3>
+      <p><strong>Symptom:</strong> <code>Set-MgUserLicense</code> fails with a message that the licence can't be assigned because of an <strong>invalid usage location</strong>.<br>
+      <strong>Cause:</strong> The user's UsageLocation is empty. Licences can't be assigned without it.<br>
+      <strong>Fix:</strong> <code>Update-MgUser -UserId $upn -UsageLocation GB</code>, then run <code>Set-MgUserLicense</code> again. Check with <code>Get-MgUserLicenseDetail</code>. If it fails because none are left, run <code>Get-MgSubscribedSku</code> and compare ConsumedUnits with what's bought. Tell whoever approves purchases. Ask for usage location to be part of the new starter process.</p>
+      <h3>Ticket 4: "Customer says they sent an invoice yesterday; we never got it"</h3>
+      <p><strong>Symptom:</strong> Accounts haven't received an invoice from a supplier. The supplier insists they sent it.<br>
+      <strong>Cause:</strong> Unknown: it could be spam filtering, quarantine, a typo in the address, or never sent.<br>
+      <strong>Fix:</strong> <code>Get-MessageTraceV2 -SenderAddress</code> the supplier's address, <code>-StartDate (Get-Date).AddDays(-2)</code>. No result: it never reached Microsoft 365, so ask the supplier for their bounce or sent-item details. <em>Quarantined</em> or <em>FilteredAsSpam</em>: check it in the Defender portal's quarantine and release it if it's genuine (Day 5 on phishing first). <em>Delivered</em>: check the user's Junk folder and inbox rules.</p>
+      <h3>Ticket 5: "Get-MgUser says Department is empty, but it's set in the portal"</h3>
+      <p><strong>Symptom:</strong> A report of users and departments has a blank Department column for everyone.<br>
+      <strong>Cause:</strong> Graph returns only default properties. Department isn't one of them.<br>
+      <strong>Fix:</strong> Add <code>-Property DisplayName, UserPrincipalName, Department</code> to <code>Get-MgUser</code>, then <code>Select-Object</code> the same names before <code>Export-Csv</code>. Also add <code>-All</code>: without it the report stops at 100 users, which is easy to miss in a bigger company.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Following an old guide.</strong> If it says <code>Msol</code> or <code>AzureAD</code> in a cmdlet name, it's out of date. Look for the Graph or Entra version.</li>
+        <li><strong>Forgetting -All.</strong> <code>Get-MgUser</code> returns 100 objects by default. <code>Get-EXOMailbox</code> returns 1,000 unless you use <code>-ResultSize Unlimited</code>.</li>
+        <li><strong>Asking for too many scopes.</strong> <code>Directory.ReadWrite.All</code> "just in case" is a security risk. Ask for what the task needs.</li>
+        <li><strong>Mixing filter styles.</strong> Graph: <code>"department eq 'Sales'"</code>. Exchange: <code>"Department -eq 'Sales'"</code>. AD: <code>'Department -eq "Sales"'</code>. Use the help examples for each module.</li>
+        <li><strong>Removing the licence before converting the mailbox.</strong> Convert to shared first, check it, then remove the licence.</li>
+        <li><strong>Editing synced users in the cloud.</strong> "Unable to update the specified properties for on-premises mastered Directory Sync objects" means: change it in AD.</li>
+        <li><strong>Not disconnecting.</strong> <code>Disconnect-MgGraph</code> and <code>Disconnect-ExchangeOnline</code> at the end, especially on a shared admin PC.</li>
+        <li><strong>WAM sign-in errors with Exchange Online.</strong> Newer module versions use Windows' Web Account Manager for sign-in. If the sign-in window errors, update the module first; <code>Connect-ExchangeOnline -DisableWAM</code> is the documented workaround.</li>
+        <li><strong>Tip:</strong> <code>Get-Command -Module Microsoft.Graph.Users</code> and <code>Get-Help Get-MgUser -Examples</code> work here too, just like Day 23.</li>
+        <li><strong>Tip:</strong> keep a small text file of your connect lines with the right scopes for each job. It saves time and stops you over-asking.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Microsoft Graph</dt><dd>Microsoft's single API for Microsoft 365 and Entra ID data. Graph PowerShell is a set of cmdlets on top of it.</dd>
+        <dt>Microsoft Graph PowerShell SDK</dt><dd>The <code>Microsoft.Graph</code> modules. Cmdlets have <code>Mg</code> in the noun, such as <code>Get-MgUser</code>.</dd>
+        <dt>Microsoft Entra PowerShell</dt><dd>The <code>Microsoft.Entra</code> module, built on Graph PowerShell, with cmdlets like <code>Get-EntraUser</code>.</dd>
+        <dt>Scope</dt><dd>A Graph permission you request when connecting, such as <code>User.ReadWrite.All</code>.</dd>
+        <dt>Consent</dt><dd>Approval for the PowerShell app to use a scope. Admin consent covers the whole tenant.</dd>
+        <dt>SKU</dt><dd>A licence product. <code>SkuPartNumber</code> is its code (SPB = Business Premium); <code>SkuId</code> is its GUID.</dd>
+        <dt>Usage location</dt><dd>The user's country code (GB). Required before a licence can be assigned.</dd>
+        <dt>OData filter</dt><dd>Graph's filter syntax, such as <code>"department eq 'Sales'"</code>.</dd>
+        <dt>Get-EXO cmdlets</dt><dd>Faster read-only Exchange Online cmdlets, such as <code>Get-EXOMailbox</code>.</dd>
+        <dt>Revoke sessions</dt><dd>Invalidating a user's refresh tokens and session cookies so every app must sign in again.</dd>
+        <dt>Message trace</dt><dd>Tracking an email through Exchange Online. <code>Get-MessageTraceV2</code> in PowerShell.</dd>
+        <dt>MSOnline / AzureAD</dt><dd>Retired PowerShell modules for Entra ID. Replaced by Graph and Entra PowerShell.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I'm newer to Microsoft 365 administration, so I've been practising in a Business Premium trial tenant. I know MSOnline and AzureAD PowerShell are retired, so I use Microsoft Graph PowerShell for users and licences, connecting with only the scopes I need, and the Exchange Online module for mailboxes and message trace. I'm used to scripting from my MSc, so the part I'm careful with is the safety side: checking the tenant and the user first, using -WhatIf, and following the leaver order of convert the mailbox, then remove the licence."</blockquote>
+      <p class="small">Only say "I've been practising in a trial tenant" once you've done today's hands-on tasks.</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"Which PowerShell would you use to manage Microsoft 365 users today?"</h3>
+      <p>Microsoft Graph PowerShell, with <code>Connect-MgGraph</code> and the <code>Mg</code> cmdlets, or Microsoft Entra PowerShell, which is built on it. MSOnline and AzureAD are retired. For mailboxes it's the ExchangeOnlineManagement module with <code>Connect-ExchangeOnline</code>, and Teams has its own module.</p>
+      <h3>"What's a Graph scope, and why does it matter?"</h3>
+      <p>It's the permission you request when you connect, like <code>User.Read.All</code> to read users or <code>User.ReadWrite.All</code> to change them. You only get what both the scope and your admin role allow. I ask for the smallest scope for the job, because a broad scope is more risk if something goes wrong.</p>
+      <h3>"How would you handle a leaver's mailbox and licence with PowerShell?"</h3>
+      <p>Block sign-in and revoke sessions with Graph. Then convert the mailbox to shared with <code>Set-Mailbox -Type Shared</code>, give the manager Full Access, and set an auto-reply. Only after checking it's shared, and under 50 GB with no hold, would I remove the licence with <code>Set-MgUserLicense</code>. Then I'd verify each step and note it in the ticket.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. An old script uses <code>Connect-MsolService</code>. What's the right fix?</p>
+        <button class="opt">Reinstall the MSOnline module</button><button class="opt" data-right>Rewrite it with Microsoft Graph PowerShell</button><button class="opt">Run it in Windows PowerShell 5.1</button>
+        <div class="why">MSOnline was retired in 2025 and AzureAD stopped working from October 2025. Reinstalling or changing PowerShell version won't help.</div>
+      </div>
+      <div class="q">
+        <p>2. <code>Get-MgUser -UserId tom@contoso.co.uk</code> shows no Department. Why?</p>
+        <button class="opt">The field is empty in Entra ID</button><button class="opt">You need the Exchange module</button><button class="opt" data-right>It's not a default property; ask for it with -Property</button>
+        <div class="why">Graph returns a small default set. Add -Property Department, then Select-Object it to see it.</div>
+      </div>
+      <div class="q">
+        <p>3. <code>Set-MgUserLicense</code> fails with an invalid usage location error. What do you do?</p>
+        <button class="opt" data-right>Set UsageLocation (for example GB) with Update-MgUser, then try again</button><button class="opt">Assign the licence in the Exchange module</button><button class="opt">Connect with more scopes</button>
+        <div class="why">A licence can't be assigned until the user has a usage location, a two-letter country code.</div>
+      </div>
+      <div class="q">
+        <p>4. You need to know if an email from a supplier arrived 3 days ago. Which cmdlet?</p>
+        <button class="opt">Get-EXOMailboxStatistics</button><button class="opt" data-right>Get-MessageTraceV2</button><button class="opt">Get-MgUser</button>
+        <div class="why">Get-MessageTraceV2 searches up to 90 days of mail flow, 10 days per query. It replaces Get-MessageTrace.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <ol class="steps">
+        <li>Use your <strong>Microsoft 365 Business Premium trial</strong> and PowerShell 7.6 or later on your own PC (Day 23). Install <code>Microsoft.Graph</code> and <code>ExchangeOnlineManagement</code> for <code>CurrentUser</code>.</li>
+        <li><code>Connect-MgGraph -Scopes "User.Read.All", "Organization.Read.All"</code>. Accept the consent prompt. Run <code>Get-MgContext</code> and read the Scopes line.</li>
+        <li>List your users with <code>Get-MgUser -All</code>, then again with <code>-Property DisplayName, Department, UsageLocation</code> and <code>Select-Object</code>. Export it to CSV.</li>
+        <li>Run the <code>Get-MgSubscribedSku</code> report from section 4. Note your Business Premium <strong>SkuPartNumber</strong> and how many are used.</li>
+        <li>Reconnect with <code>User.ReadWrite.All</code>. On a test user: set <code>-UsageLocation GB</code> and a department with <code>-WhatIf</code>, then for real. Remove and re-add their licence with <code>Set-MgUserLicense</code>. Check with <code>Get-MgUserLicenseDetail</code>.</li>
+        <li>Block the test user with <code>-AccountEnabled:$false</code> and revoke their sessions. Try to sign in as them in a private browser window. Then unblock them.</li>
+        <li><code>Connect-ExchangeOnline</code>. Create a shared mailbox: <code>New-Mailbox -Shared -Name "Lab Sales" -Alias labsales</code>. Give your test user Full Access, then check with <code>Get-EXOMailboxPermission</code>.</li>
+        <li>Send an email between two test users. Find it with <code>Get-MessageTraceV2</code> and read its Status.</li>
+        <li>Disconnect from both. Write two sentences: "Why MSOnline scripts no longer work, and what I'd use instead."</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/azure/active-directory/migration-faq">Microsoft Learn – Azure AD and MSOnline PowerShell migration FAQ</a></li>
+        <li><a href="https://techcommunity.microsoft.com/blog/microsoft-entra-blog/important-update-azuread-powershell-retirement/4364989">Microsoft Entra Blog – Important update: AzureAD PowerShell retirement</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/microsoftgraph/overview">Microsoft Learn – Microsoft Graph PowerShell overview</a></li>
+        <li><a href="https://learn.microsoft.com/powershell/microsoftgraph/installation">Microsoft Learn – Install the Microsoft Graph PowerShell SDK</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/microsoftgraph/get-started">Microsoft Learn – Get started with Microsoft Graph PowerShell</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.users/get-mguser">Microsoft Learn – Get-MgUser</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.users/update-mguser">Microsoft Learn – Update-MgUser</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.users.actions/revoke-mgusersigninsession">Microsoft Learn – Revoke-MgUserSignInSession</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/microsoft-365/enterprise/assign-licenses-to-user-accounts-with-microsoft-365-powershell">Microsoft Learn – Assign Microsoft 365 licences with PowerShell</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.identity.directorymanagement/get-mgsubscribedsku">Microsoft Learn – Get-MgSubscribedSku</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/microsoft-365/enterprise/block-user-accounts-with-microsoft-365-powershell">Microsoft Learn – Block Microsoft 365 user accounts with PowerShell</a></li>
+        <li><a href="https://learn.microsoft.com/en-in/Entra/identity/users/groups-settings-v2-cmdlets">Microsoft Learn – Microsoft Graph PowerShell cmdlets for group management</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/graph/api/user-get?view=graph-rest-1.0">Microsoft Learn – Get user (default properties)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/entra-powershell/overview">Microsoft Learn – Microsoft Entra PowerShell overview</a></li>
+        <li><a href="https://learn.microsoft.com/powershell/entra-powershell/installation">Microsoft Learn – Install Microsoft Entra PowerShell</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/exchange/exchange-online-powershell-v2">Microsoft Learn – About the Exchange Online PowerShell module</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/exchange/connect-to-exchange-online-powershell">Microsoft Learn – Connect to Exchange Online PowerShell</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/get-exomailbox">Microsoft Learn – Get-EXOMailbox</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/exchange/recipients-in-exchange-online/manage-user-mailboxes/convert-a-mailbox">Microsoft Learn – Convert a mailbox in Exchange Online</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/add-mailboxpermission">Microsoft Learn – Add-MailboxPermission</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/set-mailboxautoreplyconfiguration">Microsoft Learn – Set-MailboxAutoReplyConfiguration</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/exchange/get-messagetracev2">Microsoft Learn – Get-MessageTraceV2</a></li>
+        <li><a href="https://techcommunity.microsoft.com/t5/exchange-team-blog/announcing-general-availability-ga-of-the-new-m-trace-in/ba-p/4420243">Exchange Team Blog – General availability of the new message trace</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/microsoftteams/teams-powershell-install">Microsoft Learn – Install Microsoft Teams PowerShell</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/microsoftteams/get-team">Microsoft Learn – Get-Team</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/microsoftteams/add-teamuser">Microsoft Learn – Add-TeamUser</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-24-powershell-ad.html">← Day 24: PowerShell for Active Directory</a>
+      <a href="day-26-dns-troubleshooting.html">Day 26: DNS troubleshooting →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
