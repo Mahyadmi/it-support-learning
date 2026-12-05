@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 13: Joining a PC to the domain, and why DNS matters · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-13-domain-join-dns">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 3 · Day 13</p>
+      <h1>Joining a PC to the domain, and why DNS matters</h1>
+      <div class="meta"><span class="badge">24 min read</span><span class="badge">Active Directory</span><span class="badge">DNS + domain join</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Joining a PC to the domain creates a <strong>computer account</strong> in Active Directory and gives the PC a secret password that it shares with the domain. After a restart, people can sign in with their domain accounts and Group Policy starts to apply.</p>
+      <p>The PC finds a <strong>domain controller (DC)</strong> by asking <strong>DNS</strong> for special <strong>SRV records</strong>. So a domain PC must use the <strong>DCs (or internal DNS servers that host the AD zones) for DNS</strong>, never the router or a public DNS server. Most "can't join" and "can't find the domain" tickets are DNS. The rest are usually rights, an old computer account, the wrong Windows edition, or the clock.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: what happens when a PC joins</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="How a PC joins the domain: it asks its DNS server for the domain's SRV records, DNS returns the domain controllers' names and addresses, an LDAP ping picks a domain controller, someone with join rights runs the join, a computer account is created in AD, and after a restart domain sign-in, Kerberos and Group Policy work">
+<defs><marker id="a13" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">The PC asks its DNS server</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">SRV: _ldap._tcp.dc._msdcs</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">+ the domain name. DCs only!</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a13)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">DNS names the DCs</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">e.g. DC01.corp.contoso.com,</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">port 389, plus its A record (IP).</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a13)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">DC Locator picks a DC</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">An LDAP ping: first DC to reply</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">wins and tells the PC its site.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a13)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">You run the join</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Settings, sysdm.cpl, Add-Computer.</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">Needs an account with join rights.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a13)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">A computer account is made</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">In your OU, or in Computers.</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">PC and AD now share a password.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a13)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Restart, then it just works</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Secure channel up, clock in sync:</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">domain sign-in, Kerberos, GPOs.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>On the PC: Settings → Accounts → Access work or school</strong>. The modern way to join, and to disconnect.</li>
+        <li><strong>On the PC: System Properties</strong> (<code>sysdm.cpl</code>) → <strong>Computer Name</strong> tab → <strong>Change…</strong>. The classic dialog. It also renames the PC.</li>
+        <li><strong>On the PC: PowerShell or Command Prompt, run as administrator.</strong> <code>Add-Computer</code> to join, plus the checks: <code>ipconfig /all</code>, <code>nslookup</code>, <code>nltest</code>, <code>w32tm</code>.</li>
+        <li><strong>On a server: ADUC.</strong> Pre-stage computer accounts in the right OU, and find old ones.</li>
+        <li><strong>On a server: DNS Manager</strong> (<code>dnsmgmt.msc</code>), usually on a DC. Look at the SRV records. As 1st line you look; you don't change.</li>
+        <li><strong>The log:</strong> <code>C:\Windows\Debug\netsetup.log</code> on the PC. It records every join attempt and is on by default.</li>
+      </ul>
+      <h3>Who can do what</h3>
+      <table>
+        <tr><th>Task</th><th>Who usually does it</th></tr>
+        <tr><td>Join a PC</td><td>Local admin on the PC, plus a domain account with join rights (often a build or helpdesk account)</td></tr>
+        <tr><td>Pre-stage a computer account in an OU</td><td>Someone with <strong>Create Computer Objects</strong> on that OU, Account Operators, or Domain Admins</td></tr>
+        <tr><td>Fix a PC's DNS settings, repair a broken trust</td><td>1st or 2nd line, with local admin and domain credentials</td></tr>
+        <tr><td>Change DNS records or DHCP scope settings</td><td>2nd line, server or network team, under change control</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>1. Before you start: what a join needs</h2>
+      <p>Check these first. Each one is a common reason a join fails.</p>
+      <ol class="steps">
+        <li><strong>The right Windows edition.</strong> Pro, Enterprise or Education editions (including Pro for Workstations and Pro Education) can join a domain. <strong>Home can't.</strong> Check in <strong>Settings → System → About</strong>.</li>
+        <li><strong>Local admin on the PC.</strong> You need administrator rights on the machine itself.</li>
+        <li><strong>A domain account with join rights.</strong> See section 5.</li>
+        <li><strong>DNS pointing at the DCs.</strong> See sections 2 and 3. This is the big one.</li>
+        <li><strong>A network path to a DC.</strong> The PC needs DNS (port 53), LDAP (389), Kerberos (88), SMB (445) and RPC (135 plus the high dynamic ports). A firewall or VPN in the way breaks joins.</li>
+        <li><strong>A unique name</strong> that follows your naming standard, and no old computer account with the same name (see section 8).</li>
+        <li><strong>A sensible clock.</strong> Kerberos needs the PC and DC within five minutes of each other (section 7).</li>
+      </ol>
+      <p class="small">Day 6 covered the three kinds of "joined". Today is the classic, on-premises AD kind.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Why DNS matters so much</h2>
+      <p>A PC doesn't "just know" where the domain controllers are. It asks its DNS server. Only DNS servers that host the AD zones (normally the DCs, which run DNS too) know the answer. A router, your ISP's DNS or a public resolver such as 8.8.8.8 has never heard of <em>corp.contoso.com</em>.</p>
+      <h3>The rule</h3>
+      <ul>
+        <li><strong>Preferred and alternate DNS on every domain PC = your DCs</strong> (or internal DNS servers that host the AD zones).</li>
+        <li><strong>No public DNS on domain clients, not even as the alternate.</strong> Microsoft says not to point domain members at an ISP's DNS servers, because joining and signing in to the domain can fail.</li>
+        <li><strong>The internet still works.</strong> The internal DNS servers <strong>forward</strong> internet names to the ISP or a public resolver. The PC never needs to ask them directly.</li>
+        <li>Most PCs get DNS from <strong>DHCP</strong>. So a wrong DNS server in the DHCP scope breaks every PC on that network at once (Day 27 covers DHCP).</li>
+      </ul>
+      <h3>Check which DNS server a PC uses</h3>
+<pre>ipconfig /all</pre>
+      <p>Look at the <strong>DNS Servers</strong> lines for the active adapter. They should be DC addresses, not the router (often the same as the default gateway) and not a public address.</p>
+      <h3>Fix it on one PC (for testing or a static build)</h3>
+      <ul>
+        <li><strong>Settings → Network &amp; internet → Ethernet</strong> (or Wi-Fi → Manage known networks → the network) → next to <strong>IP assignment</strong>, <strong>Edit</strong> → <strong>Manual</strong> → turn on <strong>IPv4</strong> → enter <strong>Preferred DNS</strong> and <strong>Alternate DNS</strong> → <strong>Save</strong>. Note: Manual means you also type the IP address, mask and gateway.</li>
+        <li>Or, in PowerShell as admin, set just the DNS servers:</li>
+      </ul>
+<pre>Get-DnsClientServerAddress
+Set-DnsClientServerAddress -InterfaceIndex 12 -ServerAddresses ("10.0.0.10","10.0.0.11")
+# Back to whatever DHCP hands out:
+Set-DnsClientServerAddress -InterfaceIndex 12 -ResetServerAddresses</pre>
+      <p class="small">Use the interface index from <code>Get-DnsClientServerAddress</code>. A static setting overrides DHCP, so the real fix for a whole site is the DHCP scope, not each PC.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. SRV records and the DC Locator</h2>
+      <p>Each DC registers <strong>SRV records</strong> in DNS. An SRV record says "this service lives on this host, on this port". The one that matters most today is:</p>
+<pre>_ldap._tcp.dc._msdcs.corp.contoso.com</pre>
+      <p>It means "LDAP, over TCP, on a domain controller, for this domain". There are similar ones for Kerberos and for each AD <strong>site</strong>, so PCs can find a DC near them.</p>
+      <h3>How the DC Locator finds a DC</h3>
+      <ol class="steps">
+        <li>Windows (the <strong>Netlogon</strong> service) asks DNS for the domain's SRV records, then looks up the A records to get IP addresses.</li>
+        <li>It sends a small <strong>LDAP ping</strong> (UDP 389) to the DCs it found. The first DC to answer is used.</li>
+        <li>That DC works out the PC's <strong>site</strong> from its IP subnet. If there's a closer DC, the PC does a site-specific DNS lookup and moves to it.</li>
+        <li>The answer is cached, so the PC keeps using the same DC. If it's using a DC outside its own site, it looks again after 15 minutes.</li>
+      </ol>
+      <p>There is an old NetBIOS fallback, but don't count on it. Microsoft recommends DNS-based discovery, and from <strong>Windows Server 2025</strong> NetBIOS-based DC discovery is blocked by default. No DNS, no DC.</p>
+      <h3>Check the records from the PC</h3>
+<pre>nslookup -type=SRV _ldap._tcp.dc._msdcs.corp.contoso.com
+nltest /dsgetdc:corp.contoso.com
+nltest /dsgetdc:corp.contoso.com /force</pre>
+      <ul>
+        <li><strong>nslookup</strong> should list each DC's host name, port 389 and IP address. "Non-existent domain" means the PC is asking the wrong DNS server, or the records are missing.</li>
+        <li><strong>nltest /dsgetdc</strong> runs the real DC Locator. It shows the DC it picked, the site and flags such as <code>PDC GC DS LDAP KDC</code>, and ends with "The command completed successfully". <code>/force</code> skips the cache and finds a DC again.</li>
+      </ul>
+      <h3>Where to see them on the server</h3>
+      <p>In <strong>DNS Manager</strong>: <strong>Forward Lookup Zones → <em>your domain</em> → _msdcs → dc → _tcp</strong> holds <code>_ldap</code> and <code>_kerberos</code> records. Each DC also lists the records it should register in a file called <code>Netlogon.dns</code>, in the <code>System32\config</code> folder. Missing records are a server-team job (they'll check Netlogon and run <code>dcdiag</code>).</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Join the PC: three ways</h2>
+      <h3>A. Settings (Windows 11)</h3>
+      <ol class="steps">
+        <li><strong>Start → Settings → Accounts → Access work or school</strong>.</li>
+        <li>Select <strong>Connect</strong>.</li>
+        <li>Select <strong>Join this device to a local Active Directory domain</strong>. (Not "Join this device to Microsoft Entra ID". That's a different thing.)</li>
+        <li>Type the domain name, for example <code>corp.contoso.com</code>, and select <strong>Next</strong>.</li>
+        <li>Enter the domain account with join rights, then <strong>OK</strong>.</li>
+        <li>Restart.</li>
+      </ol>
+      <h3>B. System Properties (sysdm.cpl)</h3>
+      <ol class="steps">
+        <li>Press <strong>Win + R</strong>, type <code>sysdm.cpl</code> and press Enter. (Or Control Panel → System and Security → System → <strong>Domain or workgroup</strong>.)</li>
+        <li>On the <strong>Computer Name</strong> tab, select <strong>Change…</strong>.</li>
+        <li>Under <strong>Member of</strong>, choose <strong>Domain</strong>, type the domain name and select <strong>OK</strong>.</li>
+        <li>Enter the join credentials. When the welcome message appears, select <strong>OK</strong> and restart.</li>
+      </ol>
+      <p class="small">This dialog usually gives clearer error messages than Settings. If Settings just says "Can't join this domain. Contact your IT admin for more info.", try here or read <code>netsetup.log</code>.</p>
+      <h3>C. PowerShell (Add-Computer)</h3>
+      <p>Run Windows PowerShell as administrator. This joins straight into the right OU, so no GPO surprises later:</p>
+<pre>Add-Computer -DomainName corp.contoso.com `
+  -OUPath "OU=Laptops,OU=Leeds,OU=Contoso,DC=corp,DC=contoso,DC=com" `
+  -Credential CORP\helpdesk.join -Restart</pre>
+      <ul>
+        <li><code>-NewName</code> renames the PC in the same step.</li>
+        <li><code>-Server</code> picks a DC. Since August 2024's security hardening, give it the DC's <strong>full name</strong> (FQDN), such as <code>DC01.corp.contoso.com</code>.</li>
+        <li>Leave out <code>-OUPath</code> and the account lands in the default <strong>Computers</strong> container, where OU-linked GPOs don't reach it (Day 11).</li>
+      </ul>
+      <h3>After the restart</h3>
+      <p>Sign in with a domain account, such as <code>CORP\testuser1</code> or <code>testuser1@corp.contoso.com</code>. The first sign-in builds a new profile, so it takes longer. Check the computer object is in the right OU in ADUC.</p>
+    </section>
+
+    <section class="card">
+      <h2>5. Who is allowed to join PCs</h2>
+      <h3>The default: any user, 10 times</h3>
+      <p>By default, every <strong>Authenticated User</strong> has the <strong>Add workstations to domain</strong> right on the DCs. Each user can use it to add up to <strong>10</strong> computers. The limit is stored on the domain as <strong>ms-DS-MachineAccountQuota</strong> (default <code>10</code>). On the 11th, the join fails with "Your computer could not be joined to the domain" (error <code>0x216d</code>).</p>
+      <p>Some companies set the quota to <code>0</code> so ordinary users can't add machines at all. That's a security decision for the AD team, not something to change to get a ticket closed.</p>
+      <h3>The better way: delegated join rights</h3>
+      <ul>
+        <li>Give a group (for example <em>GG-Device-Builders</em>) the <strong>Create Computer Objects</strong> permission on the laptop and desktop OUs. Members aren't limited to 10 and don't need to be Domain Admins. Day 11 showed the Delegate Control wizard.</li>
+        <li>Never use a Domain Admin account to join PCs day to day. Use the smallest rights that work.</li>
+      </ul>
+      <h3>Pre-staging a computer account</h3>
+      <p>Pre-staging means creating the computer account <strong>before</strong> the join, in the right OU.</p>
+      <ol class="steps">
+        <li>In <strong>ADUC</strong>, go to the OU, for example <em>Contoso → Leeds → Laptops</em>.</li>
+        <li><strong>Action → New → Computer</strong> (or right-click the OU → <strong>New → Computer</strong>).</li>
+        <li>Type the computer name exactly as the PC will be named. Set the user or group that will do the join. Select <strong>OK</strong>.</li>
+        <li>Join the PC with that name. It uses the waiting account, so it lands in the right OU and gets the right GPOs first time.</li>
+      </ol>
+      <p class="small">Since the October 2022 domain-join hardening (KB5020276), Windows won't reuse an existing computer account unless the person joining created it, it was created by a Domain Admin, Enterprise Admin or Administrators member, or the owner is allowed by a "computer account re-use" Group Policy. That's why pre-staging names the user or group that will do the join.</p>
+    </section>
+
+    <section class="card">
+      <h2>6. The restart, the computer account and the secure channel</h2>
+      <p>After the join, the PC has a computer account in AD (shown as <em>NAME$</em> in some tools) with its own password. Windows looks after this password itself. By default the PC changes it <strong>every 30 days</strong>. Nobody types it.</p>
+      <p>The PC uses that password to build a <strong>secure channel</strong> to a DC through the Netlogon service. Domain sign-in depends on it. If the PC's copy and AD's copy stop matching, the channel breaks and users see:</p>
+      <blockquote><p><em>"The trust relationship between this workstation and the primary domain failed."</em></p></blockquote>
+      <p>The PC also logs NETLOGON <strong>event 3210</strong> in its System log. Microsoft lists two causes: the PC has an <strong>older</strong> password than AD, or AD has an older password than the PC (for example after a DC was restored, or replication problems). A PC restored from an old image or snapshot is a classic way to end up with an old password.</p>
+      <h3>Test and repair it</h3>
+      <p>Sign in with a <strong>local</strong> admin account (domain sign-in won't work), then:</p>
+<pre># Windows PowerShell, run as administrator
+Test-ComputerSecureChannel -Verbose
+Test-ComputerSecureChannel -Repair -Credential CORP\helpdesk.join
+
+# Command Prompt, run as administrator
+nltest /sc_query:corp.contoso.com
+nltest /sc_verify:corp.contoso.com</pre>
+      <ul>
+        <li><code>Test-ComputerSecureChannel</code> returns <strong>True</strong> or <strong>False</strong>. <code>-Repair</code> removes and rebuilds the channel. Restart afterwards.</li>
+        <li><code>nltest /sc_query</code> shows the channel's last status and which DC it uses. <code>/sc_verify</code> checks it and rebuilds it if it's broken.</li>
+        <li>Don't use <code>Test-ComputerSecureChannel</code> on a domain controller. Microsoft says it gives false errors there.</li>
+        <li>If repair fails, rejoin (section 8). If it keeps happening, look for duplicate PC names or machines being rolled back.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>7. Time sync and Kerberos: the five-minute rule</h2>
+      <p>Domain sign-in uses <strong>Kerberos</strong>. Kerberos tickets carry timestamps, and the difference between the PC's clock and the DC's must be <strong>less than five minutes</strong>. That's the default <strong>Maximum tolerance for computer clock synchronization</strong> in the Default Domain Policy. Beyond it you get Kerberos clock-skew errors (<code>KRB_AP_ERR_SKEW</code>) and odd sign-in or access problems.</p>
+      <ul>
+        <li>Domain PCs sync time from the <strong>domain hierarchy</strong> automatically (type <strong>NT5DS</strong>). At the top, the forest root's PDC emulator syncs with a reliable outside source.</li>
+        <li>Windows usually fixes small drift by itself. Microsoft says you may need to act if the clock is out by <strong>more than 48 hours</strong>, or the PC isn't using the domain's time source.</li>
+        <li>Check the <strong>time zone</strong> too. A wrong time zone shows the wrong local time even when the underlying time is right.</li>
+      </ul>
+<pre>w32tm /query /source
+w32tm /query /status
+w32tm /resync /rediscover
+
+# Put a PC that was set by hand back on the domain hierarchy:
+w32tm /config /syncfromflags:domhier /update
+net stop w32time
+net start w32time</pre>
+    </section>
+
+    <section class="card">
+      <h2>8. Rejoining a PC, and reading netsetup.log</h2>
+      <p>Rejoin when the secure channel can't be repaired, or a PC was joined into the wrong domain. The method:</p>
+      <ol class="steps">
+        <li>Make sure you know a <strong>local admin</strong> password. You'll need it.</li>
+        <li><strong>Leave:</strong> in <code>sysdm.cpl</code> → <strong>Change…</strong> → <strong>Member of: Workgroup</strong> → any name → OK. Or in <strong>Access work or school</strong>, select the domain → <strong>Disconnect</strong> → <strong>Yes</strong>.</li>
+        <li>Restart and sign in with the local admin account.</li>
+        <li><strong>Join again</strong> using any method in section 4. Restart.</li>
+      </ol>
+      <p>Remember the reuse rule from section 5. If the old computer account is still in AD and you didn't create it, the join may be blocked with:</p>
+      <blockquote><p><em>"An account with the same name exists in Active Directory. Re-using the account was blocked by security policy."</em></p></blockquote>
+      <p>Fixes: join with the account that created it, ask an admin to delete the stale account (after checking nothing else uses it), or join with a new name. Deleting a computer account loses its group memberships, so note them first.</p>
+      <h3>netsetup.log</h3>
+      <p>Open <code>C:\Windows\Debug\netsetup.log</code> in Notepad and scroll to the bottom. Codes worth knowing:</p>
+      <table>
+        <tr><th>Code</th><th>Usually means</th></tr>
+        <tr><td><code>0x54b</code></td><td>Domain can't be contacted: DNS, or blocked ports</td></tr>
+        <tr><td><code>0xa8b</code></td><td>DNS name of a DC couldn't be resolved: wrong DNS server</td></tr>
+        <tr><td><code>0x216d</code></td><td>User hit the 10-join limit, or joins are restricted</td></tr>
+        <tr><td><code>0xaac</code></td><td>Existing computer account, reuse blocked</td></tr>
+        <tr><td><code>0x569</code></td><td>Join account lacks "Access this computer from the network" on the DC</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>9. Your toolkit</h2>
+      <table>
+        <tr><th>Command</th><th>What it tells you</th></tr>
+        <tr><td><code>ipconfig /all</code></td><td>Which DNS servers the PC is really using</td></tr>
+        <tr><td><code>nslookup -type=SRV</code></td><td>Whether DNS can find the DCs</td></tr>
+        <tr><td><code>nltest /dsgetdc:</code></td><td>Which DC and site the PC would use</td></tr>
+        <tr><td><code>Test-NetConnection</code></td><td>Whether a port is open, e.g. <code>-Port 389</code></td></tr>
+        <tr><td><code>nltest /sc_verify:</code></td><td>Whether the secure channel works</td></tr>
+        <tr><td><code>w32tm /query /status</code></td><td>Time source and last successful sync</td></tr>
+      </table>
+      <p class="small">Day 26 is the general DNS troubleshooting ladder. Today's checks are the AD-specific part.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "The new laptops in Leeds won't join the domain"</h3>
+      <p><strong>Symptom:</strong> Building three new laptops on the Leeds office network. <code>sysdm.cpl</code> says: "An Active Directory Domain Controller (AD DC) for the domain "CORP" could not be contacted." Older PCs in Leeds feel slow at sign-in, too.<br>
+      <strong>Cause:</strong> <code>ipconfig /all</code> shows the DNS server is the router's address. The router was replaced last week, and the new DHCP settings hand out the router for DNS. The router can't answer the <code>_ldap._tcp.dc._msdcs</code> SRV query.<br>
+      <strong>Fix:</strong> Prove it with <code>nslookup -type=SRV _ldap._tcp.dc._msdcs.corp.contoso.com</code> (fails) and the same query against a DC's IP (works). Escalate to the network team to set the DHCP scope's DNS servers back to the DCs. Then on each PC: <code>ipconfig /release</code>, <code>ipconfig /renew</code>, <code>ipconfig /flushdns</code>, and join again. Record the affected site and time in the ticket.</p>
+      <h3>Ticket 2: "It says the trust relationship failed"</h3>
+      <p><strong>Symptom:</strong> A user can't sign in: "The trust relationship between this workstation and the primary domain failed." The laptop was restored from an old backup image yesterday.<br>
+      <strong>Cause:</strong> The image holds an old computer account password. AD has a newer one, so the secure channel fails.<br>
+      <strong>Fix:</strong> Sign in with the local admin account. In Windows PowerShell as admin, run <code>Test-ComputerSecureChannel</code> (False), then <code>Test-ComputerSecureChannel -Repair -Credential CORP\helpdesk.join</code>. Restart and sign in as the user. If repair fails, rejoin. Check in ADUC that there isn't a second PC with the same name.</p>
+      <h3>Ticket 3: "I can't open the shared drives or printers"</h3>
+      <p><strong>Symptom:</strong> One desktop only. The clock in the taskbar is about 40 minutes fast. Other PCs are fine.<br>
+      <strong>Cause:</strong> The PC's time is outside Kerberos's five-minute limit. <code>w32tm /query /source</code> shows it isn't syncing from a DC; someone set the time by hand.<br>
+      <strong>Fix:</strong> Check the time zone first. Then as admin: <code>w32tm /config /syncfromflags:domhier /update</code>, restart the Windows Time service, and <code>w32tm /resync /rediscover</code>. Sign out and back in. If the clock drifts again after every power-off, suspect the motherboard clock battery and raise a hardware job.</p>
+      <h3>Ticket 4: "There's no option to join the domain"</h3>
+      <p><strong>Symptom:</strong> A manager bought a laptop from a shop. In <strong>Access work or school → Connect</strong> there's no "Join this device to a local Active Directory domain" link.<br>
+      <strong>Cause:</strong> <strong>Settings → System → About</strong> shows Windows 11 <strong>Home</strong>. Home can't join a domain.<br>
+      <strong>Fix:</strong> Explain it needs Pro, Enterprise or Education. Follow your company's process: upgrade the licence to Pro, or swap it for a standard company build. Note in the ticket that devices should come through IT purchasing.</p>
+      <h3>Ticket 5: "Re-using the account was blocked by security policy"</h3>
+      <p><strong>Symptom:</strong> Rebuilding a laptop and joining it with its old name, <em>LDS-LT-042</em>. The join fails: "An account with the same name exists in Active Directory. Re-using the account was blocked by security policy." <code>netsetup.log</code> shows <code>0xaac</code>.<br>
+      <strong>Cause:</strong> The old computer account is still in AD, and it was created by a different user. Windows' domain-join hardening blocks the reuse.<br>
+      <strong>Fix:</strong> Ask the person who created it to do the join, or ask 2nd line to delete the stale account (note its groups first) and join again. Or give the laptop a new name. Suggest the build process pre-stages accounts with the build group named as the joiner.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Public DNS on a domain PC.</strong> 8.8.8.8 as the alternate "for the internet" causes random sign-in and GPO failures when Windows uses it. DCs only; they forward internet names.</li>
+        <li><strong>Blaming the network first.</strong> If you can ping the DC by IP but the join fails, it's almost always DNS. Check <code>ipconfig /all</code> before anything else.</li>
+        <li><strong>Leaving PCs in the Computers container.</strong> OU-linked GPOs don't apply there. Use <code>-OUPath</code> or pre-stage (Days 11 and 14).</li>
+        <li><strong>Joining with a Domain Admin account.</strong> It works, but it's poor practice. Use a delegated join account.</li>
+        <li><strong>Hitting the 10-computer limit.</strong> A tech using their own account for builds will hit it. Use a delegated group instead.</li>
+        <li><strong>Rejoining without a local admin password.</strong> Once you leave the domain, domain accounts can't sign in. Check the local admin (or LAPS password, if used) first.</li>
+        <li><strong>Deleting a computer account "to tidy up" while the PC is in use.</strong> The PC loses its trust and its group memberships. Disable first, delete later.</li>
+        <li><strong>Tip:</strong> run <code>nltest /dsgetdc:corp.contoso.com</code> before you join. If it can't find a DC, the join won't either.</li>
+        <li><strong>Tip:</strong> the error in <code>sysdm.cpl</code> and the last lines of <code>netsetup.log</code> usually name the problem. Copy both into the ticket.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Domain join</dt><dd>Making a PC a member of an AD domain. It gets a computer account and trusts the domain's DCs.</dd>
+        <dt>Computer account</dt><dd>The PC's object in AD, with its own password that Windows changes every 30 days by default.</dd>
+        <dt>SRV record</dt><dd>A DNS record saying which host offers a service, and on which port. DCs register them so PCs can find them.</dd>
+        <dt>_msdcs</dt><dd>The part of the AD DNS zone that holds DC records, e.g. <code>_ldap._tcp.dc._msdcs.corp.contoso.com</code>.</dd>
+        <dt>DC Locator</dt><dd>The Windows process (Netlogon) that uses DNS SRV records and an LDAP ping to find a nearby DC.</dd>
+        <dt>AD site</dt><dd>A group of IP subnets with good links, used to send PCs to a nearby DC.</dd>
+        <dt>Pre-staging</dt><dd>Creating the computer account in the right OU before the PC joins.</dd>
+        <dt>ms-DS-MachineAccountQuota</dt><dd>How many computers an ordinary user can join. Default 10.</dd>
+        <dt>Create Computer Objects</dt><dd>A permission on an OU that lets a group join any number of PCs there.</dd>
+        <dt>Secure channel</dt><dd>The trusted link between a PC and a DC, built with the computer account's password.</dd>
+        <dt>Kerberos</dt><dd>The sign-in protocol AD uses. It needs clocks within five minutes.</dd>
+        <dt>NT5DS</dt><dd>The default time setting for domain PCs: sync from the domain hierarchy.</dd>
+        <dt>netsetup.log</dt><dd>The log of every join attempt, in <code>C:\Windows\Debug</code>.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"Domain-joined PCs have been part of my day-to-day support for nearly ten years at a manufacturer, and I'm refreshing the AD admin side in a home lab. When a join fails, I check DNS first: the PC must use the domain controllers for DNS, never the router or a public server, because it finds a DC through SRV records. Then I check the clock, the account's join rights and whether an old computer account is in the way. For a broken trust, I test and repair the secure channel before I reach for a full rejoin."</blockquote>
+      <p class="small">Only say "home lab" once you've done this week's hands-on tasks.</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"Why must a domain PC use the domain controllers for DNS?"</h3>
+      <p>Because the PC finds a DC by looking up SRV records like <code>_ldap._tcp.dc._msdcs</code> in the domain's DNS zone. Only the internal DNS servers hold that zone. A public or ISP server can't answer, so joins, sign-ins and Group Policy fail. The DCs forward internet lookups, so users still get the web.</p>
+      <h3>"A user gets 'the trust relationship between this workstation and the primary domain failed'. What do you do?"</h3>
+      <p>It means the secure channel is broken, usually because the PC's computer password doesn't match AD. I'd sign in with a local admin, run <code>Test-ComputerSecureChannel</code>, then repair it with <code>-Repair</code> and domain credentials, and restart. If that fails, I'd rejoin the domain. I'd also ask whether the PC was restored or cloned, and check for duplicate names.</p>
+      <h3>"How would you join lots of new laptops without using a Domain Admin account?"</h3>
+      <p>I'd use a build account in a group that has Create Computer Objects on the laptop OU, so it isn't limited to ten joins. Then either pre-stage the accounts in that OU, or join with <code>Add-Computer -OUPath</code> so they land in the right place and get the right GPOs straight away.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. Which DNS servers should a domain-joined PC be set to use?</p>
+        <button class="opt">The router, with 8.8.8.8 as the alternate</button><button class="opt" data-right>The domain controllers (or internal DNS servers hosting the AD zones)</button><button class="opt">Any public DNS server, as long as it's fast</button>
+        <div class="why">Only internal DNS servers know the domain's SRV records. Public or ISP DNS can't find the DCs, so Microsoft says not to configure it on domain members. The DCs forward internet lookups.</div>
+      </div>
+      <div class="q">
+        <p>2. Which DNS record does a PC look up to find a domain controller?</p>
+        <button class="opt" data-right>The SRV record _ldap._tcp.dc._msdcs.&lt;domain&gt;</button><button class="opt">The MX record for the domain</button><button class="opt">A CNAME called www</button>
+        <div class="why">DCs register SRV records under _msdcs. The DC Locator queries them, then sends an LDAP ping to choose a DC.</div>
+      </div>
+      <div class="q">
+        <p>3. By default, how far apart can a PC's clock and a DC's clock be before Kerberos fails?</p>
+        <button class="opt">30 seconds</button><button class="opt" data-right>5 minutes</button><button class="opt">1 hour</button>
+        <div class="why">The default Maximum tolerance for computer clock synchronization is 5 minutes. Domain PCs normally sync from the domain hierarchy, so this rarely bites unless someone sets the time by hand.</div>
+      </div>
+      <div class="q">
+        <p>4. By default, how many computers can an ordinary domain user join to the domain?</p>
+        <button class="opt">None</button><button class="opt" data-right>10</button><button class="opt">Unlimited</button>
+        <div class="why">ms-DS-MachineAccountQuota defaults to 10. Users with Create Computer Objects on an OU aren't limited by it, which is why build teams get delegated rights.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <ol class="steps">
+        <li>Start your <strong>Windows Server 2025 evaluation</strong> DC from Day 11 (<em>DC01</em>, domain <code>corp.contoso.com</code>). Run <code>ipconfig</code> and note its IP address.</li>
+        <li>Download the free <strong>Windows 11 Enterprise evaluation</strong> ISO (90 days) from the Microsoft Evaluation Center. Read the setup notes on that page first. Create a VirtualBox VM and install it. Put it on the <strong>same VirtualBox network</strong> as DC01.</li>
+        <li>On the PC, run <code>ipconfig /all</code>. Note the DNS server: it probably isn't your DC. Run <code>nslookup -type=SRV _ldap._tcp.dc._msdcs.corp.contoso.com</code> and <code>nltest /dsgetdc:corp.contoso.com</code>. Both should fail.</li>
+        <li>Try the join anyway through <strong>Settings → Accounts → Access work or school → Connect → Join this device to a local Active Directory domain</strong>. Write down the error. Open <code>C:\Windows\Debug\netsetup.log</code> and find the code.</li>
+        <li>Set the PC's DNS to the DC's IP with <code>Set-DnsClientServerAddress</code> (or the <strong>IP assignment → Edit</strong> screen). Run the <code>nslookup</code> and <code>nltest</code> commands again. Both should now work. Read the flags line.</li>
+        <li>On DC01, open <strong>DNS Manager</strong> and find <strong>_msdcs → dc → _tcp</strong>. Then open <code>netlogon.dns</code> from <code>C:\Windows\System32\config</code> in Notepad.</li>
+        <li>Run <code>hostname</code> on the PC. In <strong>ADUC</strong>, pre-stage a computer with that name in <em>Contoso → Leeds → Laptops</em>.</li>
+        <li>Join the PC with <code>sysdm.cpl</code> → <strong>Change…</strong>, using the domain Administrator for now (it's a lab). Restart. Check in ADUC that the computer is in <em>Laptops</em>, not <em>Computers</em>.</li>
+        <li>Sign in as <em>testuser1</em> from Day 11. Then, as admin: <code>Test-ComputerSecureChannel -Verbose</code>, <code>nltest /sc_verify:corp.contoso.com</code>, <code>w32tm /query /source</code> and <code>w32tm /query /status</code>. Note the time source is your DC.</li>
+        <li>Take a VirtualBox snapshot of both VMs called <em>Day 13 done</em>. Day 14 uses this PC for Group Policy.</li>
+        <li>Write two sentences: "Why a domain PC must use the DCs for DNS, and what I'd check first when a join fails."</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/join-computer-to-domain">Microsoft Learn – Join a computer to a domain</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/active-directory-domain-join-troubleshooting-guidance">Microsoft Learn – Active Directory domain join troubleshooting guidance</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/error-code-0x54b">Microsoft Learn – Domain join error 0x54b (AD DC could not be contacted)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/error-0xa8b-resolve-dns-fail">Microsoft Learn – Error 0xa8b: DNS name of a DC can't be resolved</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/failure-when-you-use-an-existing-computer-account-to-join-a-domain">Microsoft Learn – Join fails when using an existing computer account</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/best-practices-for-dns-client-settings">Microsoft Learn – Best practices for DNS client settings</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/dc-locator">Microsoft Learn – DC Locator</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/verify-srv-dns-records-have-been-created">Microsoft Learn – Verify SRV DNS records for a domain controller</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/default-workstation-numbers-join-domain">Microsoft Learn – Default limit to workstations a user can join</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/add-workstations-to-domain">Microsoft Learn – Add workstations to domain</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/add-computer">Microsoft Learn – Add-Computer</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/test-computersecurechannel">Microsoft Learn – Test-ComputerSecureChannel</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/broken-trust-relationship-domain-joined-device-its-domain-secure-channel-issues">Microsoft Learn – Broken trust relationship and secure channel issues</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/domain-member-maximum-machine-account-password-age">Microsoft Learn – Domain member: Maximum machine account password age</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-R2-and-2012/cc731935(v=ws.11)">Microsoft Learn – Nltest command reference (archived)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/kerberos-authentication-troubleshooting-guidance">Microsoft Learn – Kerberos authentication troubleshooting guidance</a></li>
+        <li><a href="https://learn.microsoft.com/windows/security/threat-protection/security-policy-settings/maximum-tolerance-for-computer-clock-synchronization">Microsoft Learn – Maximum tolerance for computer clock synchronization</a></li>
+        <li><a href="https://learn.microsoft.com/windows-server/networking/windows-time-service/Windows-Time-Service-Tools-and-Settings">Microsoft Learn – Windows Time service tools and settings</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/dnsclient/set-dnsclientserveraddress">Microsoft Learn – Set-DnsClientServerAddress</a></li>
+        <li><a href="https://support.microsoft.com/en-us/windows/essential-network-settings-and-tasks-in-windows-f21a9bbc-c582-55cd-35e0-73431160a1b9">Microsoft Support – Essential network settings and tasks in Windows</a></li>
+        <li><a href="https://learn.microsoft.com/windows/win32/shell/executing-control-panel-items">Microsoft Learn – Executing Control Panel items (sysdm.cpl)</a></li>
+        <li><a href="https://www.microsoft.com/en-gb/evalcenter/evaluate-windows-11-enterprise">Microsoft Evaluation Center – Windows 11 Enterprise</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-12-aduc-tasks.html">← Day 12: Everyday AD tasks</a>
+      <a href="day-14-group-policy.html">Day 14: Group Policy basics →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
