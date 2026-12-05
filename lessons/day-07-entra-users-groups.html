@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 7: Entra ID users, groups and dynamic groups · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-07-entra-users-groups">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 2 · Day 7</p>
+      <h1>Entra ID users, groups and dynamic groups</h1>
+      <div class="meta"><span class="badge">22 min read</span><span class="badge">Entra ID</span><span class="badge">Groups + licensing</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>In <strong>Microsoft Entra ID</strong>, every person is a <strong>user</strong> (a <strong>member</strong> from your company, or a <strong>guest</strong> from outside). You almost never give access to one user at a time. You put users in <strong>groups</strong>, then give the group the licence, app, Team or SharePoint site.</p>
+      <p>A group's members are either <strong>assigned</strong> (you add them by hand) or <strong>dynamic</strong> (a rule adds them, such as <code>user.department -eq "Sales"</code>). Dynamic groups need <strong>Entra ID P1</strong>. You can't add people to them by hand: fix the user's details and the rule does the rest. Membership can take minutes or hours to update.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: how a dynamic group works</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="How a dynamic group works: HR sets the user's department, a rule checks it, Entra ID processes the rule, the user becomes a member, the group gives them a licence and apps, and if the department changes they are removed automatically">
+<defs><marker id="a7" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">The user's details are set</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Department = Sales, in Entra ID</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">(or in AD, if the user is synced).</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a7)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">A rule on the group</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">user.department -eq "Sales"</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">Membership type: Dynamic User.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a7)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Entra ID processes the rule</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Minutes in a small tenant,</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">sometimes hours in a big one.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a7)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">The user joins the group</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">No one clicks "Add members".</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">You can't add them by hand.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a7)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">The group gives access</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Licence, apps, Team, SharePoint</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">site, Conditional Access policy.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a7)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Mover? It updates itself</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Department changes → removed</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">from Sales, added to the new team.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>Microsoft Entra admin centre</strong> (entra.microsoft.com) → <strong>Entra ID → Users</strong> and <strong>Entra ID → Groups</strong>. This has every option, including dynamic rules.</li>
+        <li><strong>Microsoft 365 admin centre</strong> (admin.microsoft.com). Simpler user screens, and <strong>Billing → Licenses</strong> for licences.</li>
+        <li><strong>Exchange admin centre</strong>. Distribution lists and mail-enabled security groups are managed here or in the Microsoft 365 admin centre, not in Entra.</li>
+      </ul>
+      <h3>Admin roles you'll meet</h3>
+      <table>
+        <tr><th>Role</th><th>What it lets you do</th></tr>
+        <tr><td>Helpdesk Administrator</td><td>Reset passwords for non-admin users. Typical 1st line role.</td></tr>
+        <tr><td>User Administrator</td><td>Create, edit and delete users, and manage groups.</td></tr>
+        <tr><td>Groups Administrator</td><td>Create and manage groups, including dynamic rules.</td></tr>
+        <tr><td>License Administrator</td><td>Assign and remove licences, including to groups.</td></tr>
+        <tr><td>Privileged Role Administrator</td><td>Assign admin roles, and create role-assignable groups.</td></tr>
+      </table>
+      <p class="small">Use the smallest role that does the job. Global Administrator is not for day-to-day tickets.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. Users: members and guests</h2>
+      <p>There are three ways a user arrives in Entra ID:</p>
+      <ul>
+        <li><strong>Cloud-only member.</strong> Created in Entra ID or the Microsoft 365 admin centre. You edit it in the cloud.</li>
+        <li><strong>Synced member.</strong> Created in Active Directory and copied up by sync (Day 6). Name, job title, department and manager are edited <strong>in AD</strong>, then you wait for the next sync.</li>
+        <li><strong>Guest.</strong> Someone outside the company, invited by email (B2B collaboration). Their <strong>User type</strong> is <em>Guest</em>.</li>
+      </ul>
+      <h3>Create a user in the Entra admin centre</h3>
+      <ol class="steps">
+        <li>Sign in as at least a <strong>User Administrator</strong>. Go to <strong>Entra ID → Users</strong>.</li>
+        <li>Select <strong>New user → Create new user</strong>.</li>
+        <li><strong>Basics</strong> tab: enter the <strong>User principal name</strong> (pick the company domain after the @), <strong>Display name</strong> and a password. <strong>Account enabled</strong> is ticked by default. Untick it to block sign-in.</li>
+        <li><strong>Properties</strong> tab: first and last name, <strong>User type</strong>, and <strong>Job information</strong> (job title, department, manager). Fill these in carefully. Dynamic groups depend on them. Set the <strong>usage location</strong> (for example United Kingdom) too; a licence can't be assigned without one.</li>
+        <li><strong>Assignments</strong> tab: <strong>+ Add group</strong> (up to 20) and, only if needed, <strong>+ Add role</strong>.</li>
+        <li><strong>Review + create → Create</strong>. Give the password to the user safely, never by plain email.</li>
+      </ol>
+      <h3>Invite a guest</h3>
+      <ol class="steps">
+        <li><strong>Entra ID → Users → New user → Invite external user</strong>.</li>
+        <li>Enter their <strong>Email</strong> and <strong>Display name</strong>. Tick <strong>Send invite message</strong> if you want Microsoft to email them.</li>
+        <li>To check if they've accepted, open the user. If the state is <strong>PendingAcceptance</strong>, select <strong>Resend invitation</strong>.</li>
+      </ol>
+      <h3>Many users at once</h3>
+      <p><strong>Entra ID → Users → Bulk create</strong>. Download the CSV template, fill in one user per row (display name, user name and initial password are required), upload it and <strong>Submit</strong>. Check the <strong>Bulk operation results</strong> page for errors. No emails are sent, so share passwords through your normal process.</p>
+      <h3>Delete and restore</h3>
+      <p>Select the user → <strong>Delete user</strong>. Their licences are freed. The user stays in <strong>Deleted users</strong> for <strong>30 days</strong> and can be restored with everything intact. After 30 days it's gone for good. For leavers, block sign-in first and delete later (Day 10 covers the full checklist).</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Groups: the two types</h2>
+      <table>
+        <tr><th>Type</th><th>Used for</th><th>Notes</th></tr>
+        <tr><td><strong>Security group</strong></td><td>Access to apps, SharePoint, licences, Intune policies, Conditional Access</td><td>Members can be users, devices or other groups (nesting allowed)</td></tr>
+        <tr><td><strong>Microsoft 365 group</strong></td><td>Collaboration: a shared mailbox, calendar, SharePoint site, and the Team behind it</td><td>Users only, including guests. Can't contain other groups</td></tr>
+      </table>
+      <p>Two more you'll hear about: <strong>distribution lists</strong> (email only) and <strong>mail-enabled security groups</strong> (email plus access). Both are managed in the Exchange admin centre or Microsoft 365 admin centre.</p>
+      <h3>Create an assigned group</h3>
+      <ol class="steps">
+        <li><strong>Entra ID → Groups → All groups → New group</strong>.</li>
+        <li><strong>Group type</strong>: Security or Microsoft 365. Give it a clear <strong>Group name</strong> and <strong>Group description</strong>, for example <em>SG-Finance-SharePoint-Edit</em>.</li>
+        <li><strong>Membership type</strong>: <strong>Assigned</strong>.</li>
+        <li>Add at least <strong>two owners</strong>, so the group isn't stuck if one person leaves.</li>
+        <li>Add members, then <strong>Create</strong>.</li>
+      </ol>
+      <p>To change members later: open the group → <strong>Members → Add members</strong>, or select a member and <strong>Remove</strong>.</p>
+      <h3>Role-assignable groups</h3>
+      <p>A group can be allowed to hold <strong>admin roles</strong>, by turning on <strong>Microsoft Entra roles can be assigned to the group</strong> when you create it. This can't be switched on later. These groups must be <strong>Assigned</strong> (never dynamic) and can't contain other groups. Creating one needs <strong>Privileged Role Administrator</strong>. As 1st line, treat any change to these as an escalation.</p>
+      <h3>Deleted a group by mistake?</h3>
+      <p>Microsoft 365 groups and cloud security groups can be restored for <strong>30 days</strong>: <strong>Entra ID → Groups → All groups → Deleted groups → Restore group</strong>. (Restoring cloud security groups is in preview.) <strong>Distribution groups can't be restored</strong>; you must recreate them.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Dynamic groups</h2>
+      <p>A <strong>dynamic group</strong> fills itself using a <strong>rule</strong> based on user or device properties. When someone matches, they're added. When they stop matching, they're removed. This is why good HR data matters.</p>
+      <ul>
+        <li><strong>Licence:</strong> Entra ID P1 (in Business Premium and E3) for <strong>each user</strong> who is in one or more dynamic groups. Devices in device groups need no licence.</li>
+        <li><strong>Users or devices, never both</strong> in one rule. <strong>Dynamic User</strong> or <strong>Dynamic Device</strong>.</li>
+        <li>Microsoft 365 groups can only be Dynamic User. Security groups can be either.</li>
+        <li><strong>No manual members.</strong> You can't add or remove people by hand.</li>
+        <li>Limit: 15,000 dynamic groups per tenant.</li>
+      </ul>
+      <h3>Rule examples</h3>
+      <table>
+        <tr><th>Goal</th><th>Rule</th></tr>
+        <tr><td>Everyone in Sales</td><td><code>user.department -eq "Sales"</code></td></tr>
+        <tr><td>Sales or Marketing</td><td><code>(user.department -eq "Sales") -or (user.department -eq "Marketing")</code></td></tr>
+        <tr><td>All Leeds staff, not guests</td><td><code>(user.city -eq "Leeds") -and (user.userType -eq "Member")</code></td></tr>
+        <tr><td>All users, including guests</td><td><code>user.objectId -ne null</code></td></tr>
+        <tr><td>Enabled accounts only</td><td><code>user.accountEnabled -eq true</code></td></tr>
+        <tr><td>Company-owned Windows PCs</td><td><code>(device.deviceOSType -eq "Windows") -and (device.deviceOwnership -eq "Company")</code></td></tr>
+      </table>
+      <p class="small">Operators include <code>-eq</code>, <code>-ne</code>, <code>-startsWith</code>, <code>-contains</code>, <code>-in</code> and <code>-match</code>. Text values are <strong>not</strong> case sensitive, but property names are. Use <code>Company</code>, not Intune's "Corporate", for device ownership.</p>
+      <h3>Create a dynamic group</h3>
+      <ol class="steps">
+        <li>Sign in as at least a <strong>Groups Administrator</strong>. Go to <strong>Entra ID → Groups → All groups → New group</strong>.</li>
+        <li>Choose the <strong>Group type</strong>, a name and description.</li>
+        <li><strong>Membership type</strong>: <strong>Dynamic User</strong> (or Dynamic Device).</li>
+        <li>Select <strong>Add dynamic query</strong>. In the rule builder, pick a <strong>Property</strong>, an <strong>Operator</strong> and a <strong>Value</strong>. Use <strong>Add expression</strong> for more lines (up to five; more than five needs the text box).</li>
+        <li><strong>Save</strong>, then <strong>Create</strong>.</li>
+      </ol>
+      <h3>Test the rule before you trust it</h3>
+      <ol class="steps">
+        <li>Open the group → <strong>Dynamic membership rules</strong> → <strong>Validate Rules</strong> tab.</li>
+        <li>Pick up to <strong>20 users</strong> or devices and choose <strong>Select</strong>. Validation runs automatically.</li>
+        <li>Select <strong>View details</strong> to see which part of the rule passed or failed for each person.</li>
+      </ol>
+      <h3>Check processing</h3>
+      <p>On the group's <strong>Overview</strong>, read <strong>Dynamic rule processing status</strong> (<em>Evaluating</em>, <em>Processing</em>, <em>Update complete</em>, <em>Processing error</em>, <em>Update paused</em>) and <strong>Last membership change</strong>. Small tenants update in minutes. Microsoft says to wait <strong>at least 24 hours</strong> before escalating a slow update.</p>
+      <h3>Turn an assigned group into a dynamic one</h3>
+      <p>Group → <strong>Properties</strong> → <strong>Membership type</strong> → <strong>Dynamic User</strong> → <strong>Yes</strong> → <strong>Add dynamic query</strong> → <strong>Save</strong>. Careful: members who don't match the rule are <strong>removed</strong>, and they may lose access until processing finishes. Validate the rule first and agree a time with the owner.</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Group-based licensing</h2>
+      <p>Instead of licensing each user, you licence a <strong>group</strong>. Anyone added gets the licence. Anyone removed loses it. Paired with a dynamic group, new starters are licensed automatically.</p>
+      <ol class="steps">
+        <li>Microsoft 365 admin centre, as at least a <strong>License Administrator</strong>: <strong>Billing → Licenses</strong>.</li>
+        <li>Select <strong>Assign licenses</strong>, search for the group and select it.</li>
+        <li>Choose the subscription. Optionally use <strong>Turn apps and services on or off</strong>.</li>
+        <li>Select <strong>Assign licenses</strong>.</li>
+      </ol>
+      <ul>
+        <li>Works with security groups, mail-enabled groups and Microsoft 365 groups.</li>
+        <li><strong>Nested groups don't count.</strong> Only direct members of the licensed group get a licence.</li>
+        <li>Problems show on the <strong>Errors &amp; issues</strong> tab: not enough licences, conflicting service plans, or a missing <strong>usage location</strong>. Fix the cause, then select <strong>Reprocess</strong>.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "Our new sales rep has no Teams or Outlook"</h3>
+      <p><strong>Symptom:</strong> The account was created yesterday. The user can sign in but has no apps. Licences are given by a dynamic group called <em>DYN-Sales-Licence</em>.<br>
+      <strong>Cause:</strong> The <strong>Department</strong> field is blank, or typed as "Sales Team" instead of "Sales". The rule never matched.<br>
+      <strong>Fix:</strong> Open the group → <strong>Dynamic membership rules → Validate Rules</strong> and test the user. <strong>View details</strong> shows the department check failed. Correct the department (in AD if the user is synced, then let it sync). Wait for processing, then check the user appears under <strong>Members</strong> and has a licence. Note in the ticket that HR should use the standard department name.</p>
+      <h3>Ticket 2: "I can't add Priya to the Finance group. Add members is greyed out"</h3>
+      <p><strong>Symptom:</strong> A colleague on the service desk tries to add a user. The option is missing or greyed out.<br>
+      <strong>Cause:</strong> The group is <strong>dynamic</strong>, so members can't be added by hand. (Or it's a group <strong>synced from AD</strong>, which must be changed in AD.)<br>
+      <strong>Fix:</strong> Check the group's <strong>Membership type</strong> and <strong>Source</strong> on its Overview. If dynamic: ask why Priya doesn't match. Usually her department is wrong. If she genuinely needs access without being in Finance, raise it with the group owner; they may use a separate <strong>assigned</strong> group for exceptions. If synced: add her in ADUC.</p>
+      <h3>Ticket 3: "Licence not assigned" error for a new starter</h3>
+      <p><strong>Symptom:</strong> The user is in the licensing group, but has no licence. The Microsoft 365 admin centre shows a warning.<br>
+      <strong>Cause:</strong> <strong>Billing → Licenses → Errors &amp; issues</strong> shows either "not enough licences" or a missing <strong>usage location</strong>.<br>
+      <strong>Fix:</strong> For usage location: set it on the user (for example United Kingdom), then select the user under <strong>Errors &amp; issues</strong> and <strong>Reprocess</strong>. For not enough licences: tell the person who approves purchases. Free up licences from leavers who still hold them, if your process allows.</p>
+      <h3>Ticket 4: "A mover can still open their old team's SharePoint site"</h3>
+      <p><strong>Symptom:</strong> Tom moved from Purchasing to Sales last week. He still sees Purchasing files.<br>
+      <strong>Cause:</strong> Site access comes from an <strong>assigned</strong> group that nobody updated. Only the licence group was dynamic.<br>
+      <strong>Fix:</strong> Remove Tom from the old assigned group (check with his new manager first). Then suggest to the group owner that the access group could be dynamic, based on department. Record it in the ticket. Movers are covered in full on Day 10.</p>
+      <h3>Ticket 5: "Someone deleted the Marketing group and the Team has vanished"</h3>
+      <p><strong>Symptom:</strong> Users report the Marketing Team and its files are gone.<br>
+      <strong>Cause:</strong> The Microsoft 365 group behind the Team was deleted.<br>
+      <strong>Fix:</strong> Within 30 days: <strong>Entra ID → Groups → All groups → Deleted groups</strong> → select it → <strong>Restore group</strong>. Tell users it can take up to 24 hours for the SharePoint site and files to come back fully. Check the audit log to see who deleted it.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Trying to add someone to a dynamic group by hand.</strong> It can't be done. Fix the property the rule checks.</li>
+        <li><strong>Untidy user data.</strong> "Sales", "Sales Team" and "sales dept" are three different values. Agree standard names with HR.</li>
+        <li><strong>Converting an assigned group to dynamic without testing.</strong> People who don't match are removed, and lose access. Use <strong>Validate Rules</strong> first.</li>
+        <li><strong>Panicking after five minutes.</strong> Dynamic membership is not instant. Check the processing status. Wait up to 24 hours before escalating.</li>
+        <li><strong>Forgetting guests.</strong> <code>user.objectId -ne null</code> includes guests. Add <code>-and (user.userType -eq "Member")</code> for staff only.</li>
+        <li><strong>Licensing a parent group of nested groups.</strong> Group-based licensing only reaches direct members.</li>
+        <li><strong>Editing a synced user in the cloud.</strong> Change department or manager in AD, or the rule won't see it stick.</li>
+        <li><strong>Only one owner.</strong> Give every group at least two owners.</li>
+        <li><strong>Tip:</strong> security matters. Whoever can edit the department field can, in effect, change group membership. Keep write rights on these fields tight.</li>
+        <li><strong>Tip:</strong> on the user, open <strong>Groups</strong> to see every group they're in. Quick way to compare two people's access.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Member user</dt><dd>A user from your own organisation.</dd>
+        <dt>Guest user</dt><dd>An external person invited to your tenant (B2B collaboration).</dd>
+        <dt>UPN</dt><dd>User principal name. The sign-in name, like an email address.</dd>
+        <dt>Security group</dt><dd>A group used to give access to apps, files, licences and policies.</dd>
+        <dt>Microsoft 365 group</dt><dd>A collaboration group with a shared mailbox, calendar and SharePoint site. Every Team has one.</dd>
+        <dt>Assigned membership</dt><dd>Members are added and removed by hand.</dd>
+        <dt>Dynamic membership</dt><dd>A rule adds and removes members automatically. Needs Entra ID P1.</dd>
+        <dt>Membership rule</dt><dd>An expression such as <code>user.department -eq "Sales"</code>.</dd>
+        <dt>Group owner</dt><dd>A person who can manage a group's members and settings.</dd>
+        <dt>Group-based licensing</dt><dd>Giving a licence to a group, so every direct member gets it.</dd>
+        <dt>Usage location</dt><dd>The country set on a user. Needed before a licence can be assigned.</dd>
+        <dt>Role-assignable group</dt><dd>A group allowed to hold admin roles. Must be assigned, set at creation.</dd>
+        <dt>Soft delete</dt><dd>Deleted users and most groups can be restored for 30 days.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I've spent nearly ten years in IT support at a manufacturer, so new starters, movers and access requests are everyday work for me. I'm newer to Entra ID, so I've been practising in a Microsoft 365 trial tenant. I've learned that dynamic groups can add people automatically, based on things like department, and drive their licences and access. So the user's details have to be right. If someone's missing access, I'd check their properties, test the rule with Validate Rules, and give processing time before escalating."</blockquote>
+      <p class="small">Only say "I've been practising in a trial tenant" once you've done this week's hands-on tasks.</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"What's the difference between a security group and a Microsoft 365 group?"</h3>
+      <p>A security group controls access to things: apps, files, licences and policies. It can hold users, devices and other groups. A Microsoft 365 group is for collaboration. It comes with a shared mailbox, calendar and SharePoint site, and sits behind every Team. It only holds users.</p>
+      <h3>"What's a dynamic group, and when would you use one?"</h3>
+      <p>It's a group whose members are set by a rule, such as department equals Sales. It's ideal for licences and access that follow a role, because joiners and movers update automatically. It needs Entra ID P1, you can't add members by hand, and it depends on accurate user data.</p>
+      <h3>"A user is in the licensing group but still has no licence. What do you check?"</h3>
+      <p>I'd look at Billing, Licenses, Errors and issues in the Microsoft 365 admin centre. The usual causes are a missing usage location, not enough licences, or conflicting service plans. I'd also check they're a direct member, as nested groups don't get licences. After fixing it, I'd reprocess the user.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. A dynamic group should include a new user, but doesn't. What's the best first check?</p>
+        <button class="opt">Add the user to the group by hand</button><button class="opt" data-right>Test the user with Validate Rules and check their properties</button><button class="opt">Delete and recreate the group</button>
+        <div class="why">You can't add members to a dynamic group by hand. Validate Rules shows which part of the rule the user fails, usually a wrong or empty property.</div>
+      </div>
+      <div class="q">
+        <p>2. Which licence is needed for users in dynamic groups?</p>
+        <button class="opt">Entra ID Free</button><button class="opt" data-right>Entra ID P1</button><button class="opt">Only Entra ID P2</button>
+        <div class="why">Dynamic groups need Entra ID P1 (or higher) for each unique user who is a member. Business Premium and E3 include P1.</div>
+      </div>
+      <div class="q">
+        <p>3. You license a group that contains another group. Who gets the licence?</p>
+        <button class="opt">Everyone in both groups</button><button class="opt" data-right>Only the direct members of the licensed group</button><button class="opt">Only the group owners</button>
+        <div class="why">Group-based licensing doesn't support nested groups. Members of the inner group don't get a licence.</div>
+      </div>
+      <div class="q">
+        <p>4. A Microsoft 365 group was deleted 10 days ago. What can you do?</p>
+        <button class="opt">Nothing, it's gone</button><button class="opt">Restore it from a distribution list</button><button class="opt" data-right>Restore it from Deleted groups</button>
+        <div class="why">Microsoft 365 groups are soft-deleted for 30 days. Restore them from Groups → All groups → Deleted groups.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (40 min)</h2>
+      <ol class="steps">
+        <li>Use your <strong>Microsoft 365 Business Premium trial</strong> from Day 2. It includes Entra ID P1, so dynamic groups work.</li>
+        <li>In the Entra admin centre, create three test users with <strong>New user → Create new user</strong>. Set <strong>Department</strong> to <em>Sales</em>, <em>Sales</em> and <em>Finance</em>. Set usage location to United Kingdom.</li>
+        <li>Create a <strong>security group</strong> called <em>DYN-Sales</em>, membership type <strong>Dynamic User</strong>, rule <code>user.department -eq "Sales"</code>.</li>
+        <li>Open <strong>Dynamic membership rules → Validate Rules</strong>. Test all three users. Read <strong>View details</strong> for the Finance user.</li>
+        <li>Watch the <strong>Overview</strong> until the status says <strong>Update complete</strong>. Check <strong>Members</strong>. Try <strong>Add members</strong> and note what happens.</li>
+        <li>Change the Finance user's department to <em>Sales</em>. Time how long it takes to appear in the group.</li>
+        <li>In the Microsoft 365 admin centre, go to <strong>Billing → Licenses</strong> and assign a licence to <em>DYN-Sales</em>. Check the users now show it as assigned through a group.</li>
+        <li>Create an assigned group called <em>Test-Delete</em>, delete it, and restore it from <strong>Deleted groups</strong>.</li>
+        <li>Write two sentences: "How I'd set up licences for a whole department, and what I'd check if a new starter didn't get one."</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/entra/fundamentals/how-to-create-delete-users">Microsoft Learn – Create, invite and delete users</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/users/users-bulk-add">Microsoft Learn – Bulk create users</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/fundamentals/concept-learn-about-groups">Microsoft Learn – Learn about groups, membership and access</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/users/groups-dynamic-membership">Microsoft Learn – Rules for dynamic membership groups</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/users/groups-create-rule">Microsoft Learn – Create or edit a dynamic group and check processing status</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/users/groups-dynamic-rule-validation">Microsoft Learn – Validate rules for dynamic membership groups</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/users/groups-change-type">Microsoft Learn – Change static groups to dynamic membership groups</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/entra/entra-id/dir-dmns-obj/troubleshoot-dynamic-groups">Microsoft Learn – Troubleshoot dynamic groups</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/fundamentals/concept-group-based-licensing">Microsoft Learn – Assign licences to a group</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/groups-concept">Microsoft Learn – Use groups to manage role assignments</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/users/groups-restore-deleted">Microsoft Learn – Restore a deleted Microsoft 365 group or cloud security group</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/architecture/recover-from-deletions">Microsoft Learn – Recover from deletions in Microsoft Entra ID</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-06-entra-vs-ad.html">← Day 6: Entra ID vs Active Directory</a>
+      <a href="../">All lessons →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

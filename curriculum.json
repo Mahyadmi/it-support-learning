@@ -16,7 +16,7 @@
     { "day": 4,  "week": 1, "slug": "day-04-teams-sharepoint", "title": "Teams and SharePoint: sites, sharing and permissions", "published": true },
     { "day": 5,  "week": 1, "slug": "day-05-mfa-phishing", "title": "MFA and phishing: protecting users", "published": true },
     { "day": 6,  "week": 2, "slug": "day-06-entra-vs-ad", "title": "Entra ID vs Active Directory (and hybrid)", "published": true },
-    { "day": 7,  "week": 2, "slug": "day-07-entra-users-groups", "title": "Entra ID users, groups and dynamic groups", "published": false },
+    { "day": 7,  "week": 2, "slug": "day-07-entra-users-groups", "title": "Entra ID users, groups and dynamic groups", "published": true },
     { "day": 8,  "week": 2, "slug": "day-08-mfa-sspr", "title": "MFA methods and self-service password reset", "published": false },
     { "day": 9,  "week": 2, "slug": "day-09-conditional-access", "title": "Conditional Access basics", "published": false },
     { "day": 10, "week": 2, "slug": "day-10-joiners-movers-leavers", "title": "Joiners, movers and leavers", "published": false },
