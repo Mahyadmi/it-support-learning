@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 10: Joiners, movers and leavers · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-10-joiners-movers-leavers">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 2 · Day 10</p>
+      <h1>Joiners, movers and leavers</h1>
+      <div class="meta"><span class="badge">26 min read</span><span class="badge">Entra ID + AD + M365</span><span class="badge">Process: JML</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>Joiners, movers and leavers (JML)</strong> is the process that gives people the right access when they start, changes it when they change role, and removes it when they go. The NCSC says every organisation's account management should include a JML policy, so access can be changed for movers and revoked when it's no longer needed.</p>
+      <p>Joiners get access through <strong>groups</strong>, not one by one. Movers lose their old access as well as gaining new. Leavers are done in two halves: <strong>cut access fast</strong> (disable or block, reset the password, revoke sessions, wipe devices), then <strong>keep the data</strong> (shared mailbox, OneDrive to the manager) before you remove the licence. Every step goes in the ticket, so there's an audit trail.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: one person, three stages</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="The joiners, movers and leavers process: HR raises an approved request, IT creates the account and groups give licence and access, the joiner signs in on day one with a Temporary Access Pass and an Autopilot laptop, movers have attributes updated and old groups removed, leavers have access cut fast, and finally the leaver's mailbox, OneDrive and licence are handled">
+<defs><marker id="a10" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">HR raises the request</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Name, role, start or leave date.</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">Approved in the ticket, checked.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a10)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Joiner: create the account</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">In AD if hybrid, or in Entra ID.</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">Groups give licence and access.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a10)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Joiner: day one</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">TAP that starts on day one,</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">MFA set up, Autopilot laptop.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a10)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Mover: access follows role</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Update department and manager,</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">remove old groups, add new.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a10)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Leaver: cut access fast</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Disable, reset, revoke sessions,</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">remove MFA, wipe the devices.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a10)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Leaver: keep the data</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Shared mailbox, OneDrive to</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">manager, then free the licence.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>Active Directory Users and Computers</strong> (hybrid firms). Create, disable and move synced users. Changes reach the cloud at the next sync (Day 6).</li>
+        <li><strong>Microsoft Entra admin centre</strong> (entra.microsoft.com) → <strong>Entra ID → Users</strong> and <strong>Groups</strong>. Revoke sessions, MFA methods, and <strong>Monitoring &amp; health → Audit logs</strong>. Also <strong>ID Governance → Lifecycle workflows</strong> if your firm has the licence.</li>
+        <li><strong>Microsoft 365 admin centre</strong> (admin.cloud.microsoft) → <strong>Users → Active users</strong>. Block sign-in, sign out of all sessions, convert to shared mailbox, OneDrive access, licences.</li>
+        <li><strong>Exchange admin centre</strong> → <strong>Recipients → Mailboxes</strong>. Mobile devices and email apps for a mailbox.</li>
+        <li><strong>Microsoft Intune admin centre</strong> → <strong>Devices → All devices</strong>. Wipe or retire a leaver's devices.</li>
+      </ul>
+      <h3>Admin roles you'll meet</h3>
+      <table>
+        <tr><th>Role</th><th>What it lets you do</th></tr>
+        <tr><td>Helpdesk Administrator</td><td>Reset passwords and sign out non-admin users.</td></tr>
+        <tr><td>User Administrator</td><td>Create, block, disable and delete users; manage groups; set up mail forwarding.</td></tr>
+        <tr><td>License Administrator</td><td>Assign and remove licences.</td></tr>
+        <tr><td>SharePoint Administrator</td><td>Give someone access to a leaver's OneDrive.</td></tr>
+        <tr><td>Help Desk Operator (Intune)</td><td>Remote actions on devices, including wipe.</td></tr>
+        <tr><td>Lifecycle Workflows Administrator</td><td>Build and run Lifecycle Workflows.</td></tr>
+      </table>
+      <p class="small">Signing out an <em>admin</em> account needs Global Administrator. Leavers who held admin roles go to 2nd line.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. The rules behind JML</h2>
+      <ul>
+        <li><strong>Every change starts with a request.</strong> HR or the manager raises it in the ticket system, with name, job title, department, manager, start or leave date, and equipment. Not a hallway chat.</li>
+        <li><strong>Check it's genuine.</strong> A "please set up my new colleague" email from a personal address is a classic social-engineering trick. Look for HR or manager approval in your system.</li>
+        <li><strong>Access by role, not by person.</strong> Ask "what does a Sales Coordinator need?", not "copy Bob". Copying a real person copies years of extra access.</li>
+        <li><strong>Movers lose access too.</strong> Otherwise people collect access from every job they've had ("access creep").</li>
+        <li><strong>Leavers are removed promptly.</strong> This is part of <strong>user access control</strong> in Cyber Essentials (Day 1).</li>
+        <li><strong>Write it down.</strong> The NCSC says you should be able to link every action to the person who did it. Your ticket notes and the audit logs are that record.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>2. Joiners: ready for day one</h2>
+      <ol class="steps">
+        <li><strong>Receive and check the request.</strong> Confirm the start date, role, department, manager and office. Ask for the equipment list early: laptops take time.</li>
+        <li><strong>Create the account.</strong>
+          <ul>
+            <li><em>Hybrid:</em> in ADUC, in an OU that syncs to Entra ID. Copy a disabled <strong>role template</strong> such as <em>_Template-Sales</em> (Day 12), never a real colleague. Use the company UPN suffix (Day 6).</li>
+            <li><em>Cloud-only:</em> Entra ID → <strong>Users → New user → Create new user</strong> (Day 7), or the Microsoft 365 admin centre (Day 2).</li>
+          </ul>
+        </li>
+        <li><strong>Fill in the details properly:</strong> job title, department, manager, office and usage location. Dynamic groups, licences, OneDrive hand-over at leaving time and Lifecycle Workflows all rely on them.</li>
+        <li><strong>Groups do the rest.</strong> A licensing group gives the Microsoft 365 licence (Day 7). Role groups give the Teams, SharePoint sites, shared mailboxes and file shares. Add only what the role needs.</li>
+        <li><strong>Plan the first sign-in.</strong> Create a <strong>Temporary Access Pass</strong> with a <strong>start time</strong> on their first morning (Day 8). They use it to register Microsoft Authenticator or a passkey. Conditional Access then protects them from the first sign-in (Day 9).</li>
+        <li><strong>Prepare the device.</strong> A laptop registered for <strong>Windows Autopilot</strong> can go straight to the user (Day 19). Assign the phone if there is one.</li>
+        <li><strong>Day-one check.</strong> Confirm they can sign in, open Outlook and Teams, and reach their files. Close the ticket with what you set up.</li>
+      </ol>
+      <p class="small">Never send a password or TAP by plain email, and never to the new starter's personal address. Give it to the manager or the user in person, as your process says.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Movers: change of role</h2>
+      <ol class="steps">
+        <li><strong>Get the request from HR or the new manager.</strong> Note the date the move takes effect. Some people need a short overlap to hand work over.</li>
+        <li><strong>Update the attributes.</strong> Job title, department and manager. For a synced user, change them in AD (ADUC → user → <strong>Properties → Organization</strong> tab), then wait for the sync (Day 6). Dynamic groups update themselves (Day 7).</li>
+        <li><strong>Remove old access.</strong> On the user in Entra ID, open <strong>Groups</strong> to list every group. Remove the <strong>assigned</strong> groups the new role doesn't need: old team's Team, SharePoint site, shared mailbox, file-share groups in AD. Agree it with both managers.</li>
+        <li><strong>Add new access</strong> from the new role's standard list.</li>
+        <li><strong>Check licences.</strong> If the licence comes from a department-based dynamic group, a department change can move them to a different licence, or remove it. Check before the change goes in.</li>
+        <li><strong>Don't forget other apps</strong> outside Microsoft 365, such as the ERP or finance system. List them in the ticket and send tasks to their owners.</li>
+        <li><strong>Tell the user</strong> to sign out and back in. AD group changes only apply at sign-in (Day 12).</li>
+      </ol>
+      <h3>Access reviews</h3>
+      <p>Access creep is hard to stop by hand. <strong>Access reviews</strong> ask group owners, chosen reviewers or users themselves to confirm who still needs access to a group, app or role, on a schedule. They need <strong>Microsoft Entra ID Governance</strong> (or Entra Suite); some parts work with Entra ID P2. It's worth knowing the name even if your firm doesn't use it yet.</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Leavers, part 1: cut access fast</h2>
+      <p>Agree the exact time with HR. For a normal leaver it's the end of their last day. For a dismissal, it's during the meeting. Then work through these in order.</p>
+      <h3>Hybrid (user synced from AD)</h3>
+      <ol class="steps">
+        <li>In ADUC, right-click the user → <strong>Disable Account</strong>. Reset the password. Microsoft suggests resetting it <strong>twice</strong> if the account might be compromised.</li>
+        <li>Move it to your <em>Disabled users</em> OU, if your process uses one (Day 12).</li>
+        <li>Ask 2nd line for a <strong>delta sync</strong>, so the cloud account is disabled now, not in 30 minutes (Day 6).</li>
+        <li>Carry on with the cloud steps below (skip <strong>Block sign-in</strong>: for synced users that comes from AD).</li>
+      </ol>
+      <h3>Microsoft 365 and Entra ID</h3>
+      <ol class="steps">
+        <li><strong>Block sign-in</strong> (cloud-only users): Microsoft 365 admin centre → <strong>Users → Active users</strong> → select the user → <strong>Block sign-in</strong> → <strong>Block this user from signing in</strong> → <strong>Save changes</strong>. Or in Entra ID: user → <strong>Account status → Edit</strong> → clear <strong>Account enabled</strong> → <strong>Save</strong>.</li>
+        <li><strong>Reset the password.</strong> Select the user → <strong>Reset password</strong>. Blocking can take <strong>up to 24 hours</strong> to take effect; a reset stops new sign-ins with the old password at once.</li>
+        <li><strong>Sign them out everywhere.</strong> Microsoft 365 admin centre → user → <strong>Account</strong> tab → <strong>Sign out of all sessions</strong>, or Entra ID → user → <strong>Overview</strong> → <strong>Revoke sessions</strong>. Apps notice within about an hour, as access tokens last one hour.</li>
+        <li><strong>Remove their MFA methods.</strong> Entra ID → user → <strong>Authentication methods</strong>. Delete the methods or select <strong>Require re-register MFA</strong> (Day 8), so their phone can't be used if the account is re-enabled by mistake.</li>
+        <li><strong>Stop mobile email.</strong> Exchange admin centre → <strong>Recipients → Mailboxes</strong> → user → <strong>Manage mobile devices</strong> → select the device → <strong>Account Only Remote Wipe Device</strong> → <strong>Block access</strong> → save.</li>
+        <li><strong>Wipe or retire their devices</strong> (next section), and collect the laptop, phone and badge.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>5. Leaver devices: wipe or retire?</h2>
+      <p>In the <strong>Intune admin centre</strong>: <strong>Devices → All devices</strong> → select the device → <strong>Remove data</strong> → <strong>Wipe</strong> or <strong>Retire</strong>.</p>
+      <table>
+        <tr><th>Action</th><th>What it does</th><th>Use it for</th></tr>
+        <tr><td><strong>Wipe</strong></td><td>Factory reset. Removes all personal and company data, apps and settings.</td><td>Company-owned laptops and phones</td></tr>
+        <tr><td><strong>Retire</strong></td><td>Unenrols the device and removes company apps, data and profiles. Keeps personal data.</td><td>Personal phones (BYOD)</td></tr>
+      </table>
+      <ul>
+        <li>A wipe can't be undone. Check the user's work files are in OneDrive or SharePoint first, and that you've picked the right device.</li>
+        <li>For Entra joined PCs, Microsoft advises backing up the <strong>BitLocker recovery key</strong> and local admin details before retiring.</li>
+        <li>If the laptop will be given to the next starter, keep its Autopilot registration. Only deregister it if it's leaving the company for good (Day 19).</li>
+        <li>An offline device keeps its local data until it next connects. That's why you collect the hardware too.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>6. Leavers, part 2: keep the data, then free the licence</h2>
+      <p>The order matters. Removing a licence starts a <strong>30-day</strong> countdown, after which the mailbox content is deleted for good.</p>
+      <ol class="steps">
+        <li><strong>Mailbox → shared mailbox.</strong> Microsoft 365 admin centre → <strong>Users → Active users</strong> → user → <strong>Mail</strong> tab → <strong>Convert to shared mailbox</strong> → <strong>Convert</strong>. The licence <strong>must still be assigned</strong>, or the option doesn't appear. Then give the manager access (Day 3).</li>
+        <li><strong>Or forward the mail.</strong> <strong>Mail</strong> tab → <strong>Manage email forwarding</strong> → <strong>Forward all emails sent to this mailbox</strong> → enter the colleague's address → <strong>Save changes</strong>. Only new mail is forwarded.</li>
+        <li><strong>Cancel their meetings.</strong> Meetings they organised stay in others' calendars, and booked rooms stay booked, until cancelled.</li>
+        <li><strong>OneDrive.</strong> To grab files yourself: user → <strong>OneDrive</strong> tab → <strong>Create link to files</strong>. To give the manager access now: SharePoint admin centre → <strong>More features → User profiles → Open → Manage User Profiles</strong> → find the leaver → <strong>Manage site collection owners</strong> → add the manager. When the account is deleted, the manager also gets access automatically, if a manager is set and access delegation is on.</li>
+        <li><strong>Remove groups and roles.</strong> Teams, SharePoint, distribution lists and any admin roles. Note app accounts outside Microsoft 365 for their owners.</li>
+        <li><strong>Remove the licence.</strong> If it comes from a group, remove them from that group. Otherwise: user → <strong>Licenses and Apps</strong> tab → clear the boxes → <strong>Save changes</strong>. Any holds must be removed first (ask 2nd line or compliance).</li>
+        <li><strong>Delete the account later</strong>, when your retention policy says. <strong>Don't delete it</strong> if it anchors a shared mailbox or forwarding. Synced users are deleted in AD, not in the cloud.</li>
+      </ol>
+      <h3>Shared mailbox limits</h3>
+      <ul>
+        <li>No licence needed up to <strong>50 GB</strong>. Bigger needs Exchange Online Plan 2 (up to 100 GB).</li>
+        <li>A <strong>Litigation Hold</strong> on a shared mailbox needs Exchange Online Plan 2, or Plan 1 plus Exchange Online Archiving.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>7. Timing: how fast does it work?</h2>
+      <table>
+        <tr><th>Action</th><th>How long</th></tr>
+        <tr><td>Password reset</td><td>Stops new sign-ins with the old password straight away</td></tr>
+        <tr><td>Sign out of all sessions / Revoke sessions</td><td>Within about an hour (access tokens last 1 hour)</td></tr>
+        <tr><td>Block sign-in in Microsoft 365</td><td>Up to 24 hours</td></tr>
+        <tr><td>Disable in AD (Connect Sync)</td><td>Next sync, every 30 minutes by default, or a delta sync now</td></tr>
+        <tr><td>Dynamic group update</td><td>Minutes, sometimes hours (Day 7)</td></tr>
+        <tr><td>Deleted user can be restored</td><td>About 30 days</td></tr>
+        <tr><td>Mailbox after licence removal</td><td>Kept 30 days, then deleted (unless it's a shared mailbox)</td></tr>
+        <tr><td>OneDrive after the account is deleted</td><td>30 days by default; admins can set 30 to 3,650 days in the SharePoint admin centre</td></tr>
+        <tr><td>OneDrive if the licence is removed but the user isn't deleted</td><td>Archived automatically on the 93rd unlicensed day</td></tr>
+      </table>
+      <p class="small">That's why the leaver steps do several things at once: the password reset closes the door now, revoking sessions catches open apps, and disabling or blocking keeps it closed.</p>
+    </section>
+
+    <section class="card">
+      <h2>8. The audit trail</h2>
+      <ul>
+        <li><strong>The ticket</strong> is your main record. List each step with the time you did it. A checklist template per joiner, mover and leaver makes this quick and consistent.</li>
+        <li><strong>Entra audit logs</strong>: <strong>Entra ID → Monitoring &amp; health → Audit logs</strong>. Filter by the user to see who changed what and when: account disabled, groups removed, licence changed. Reports Reader can read them.</li>
+        <li><strong>Retention:</strong> audit and sign-in logs are kept <strong>7 days</strong> with Entra ID Free and <strong>30 days</strong> with P1 or P2. For longer, 2nd line can send them to an Azure storage account.</li>
+        <li><strong>Sign-in logs</strong> prove a leaver hasn't signed in since their last day. Check them if anyone asks.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>9. Automating it: Lifecycle Workflows</h2>
+      <p><strong>Lifecycle Workflows</strong> in Entra ID run JML tasks automatically, based on user attributes such as <code>employeeHireDate</code> and <code>employeeLeaveDateTime</code>, or on demand. They need <strong>Microsoft Entra ID Governance</strong> or <strong>Microsoft Entra Suite</strong>. Business Premium (P1) does <strong>not</strong> include them.</p>
+      <table>
+        <tr><th>Template</th><th>Stage</th><th>What it does by default</th></tr>
+        <tr><td>Onboard pre-hire employee</td><td>Joiner</td><td>7 days before the hire date: generates a TAP and emails it to the manager</td></tr>
+        <tr><td>Onboard new hire employee</td><td>Joiner</td><td>On the hire date: enables the account, adds groups, sends a welcome email</td></tr>
+        <tr><td>Employee job profile change</td><td>Mover</td><td>When attributes change: emails the manager, removes selected groups and Teams</td></tr>
+        <tr><td>Offboard an employee</td><td>Leaver</td><td>On the leave date: disables the account, removes all groups and Teams</td></tr>
+        <tr><td>Real-time employee termination</td><td>Leaver</td><td>On demand: removes groups and Teams, deletes the account</td></tr>
+        <tr><td>Post-Offboarding of an employee</td><td>Leaver</td><td>Later: removes licences and Teams, deletes the account</td></tr>
+      </table>
+      <h3>Create one (for awareness)</h3>
+      <ol class="steps">
+        <li>Sign in as at least a <strong>Lifecycle Workflows Administrator</strong>.</li>
+        <li><strong>ID Governance → Lifecycle workflows → Create a workflow</strong>, then pick a template.</li>
+        <li><strong>Basics</strong>: name and description. <strong>Configure scope</strong>: trigger and a rule, such as department equals Sales.</li>
+        <li><strong>Review tasks</strong>: add, enable, disable or remove tasks. Then <strong>Review + create</strong> → <strong>Create</strong>.</li>
+      </ol>
+      <p class="small">New workflows are <strong>disabled</strong> by default so you can test them on a few users first. A tenant can have up to 100 workflows. Even with automation, someone still collects the laptop and checks the ticket.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "The new starter can see the Finance folders"</h3>
+      <p><strong>Symptom:</strong> A new warehouse coordinator says on day two that they can open Finance's shared folders and the Finance Team.<br>
+      <strong>Cause:</strong> The account was made in ADUC by copying a long-serving colleague, who had picked up Finance access during a past project.<br>
+      <strong>Fix:</strong> Compare the user's groups with the role's standard list. Remove the extra groups (with their manager's agreement), and ask them to sign out and back in. Create a disabled role template, such as <em>_Template-Warehouse</em>, for next time, and note it in the ticket. Flag the colleague's leftover access to their manager too.</p>
+      <h3>Ticket 2: "I moved to Sales on Monday and still can't open the Sales drive"</h3>
+      <p><strong>Symptom:</strong> A mover has been added to the Sales file-share group in AD, but gets "access denied". They can still open their old Purchasing folders.<br>
+      <strong>Cause:</strong> They haven't signed out since the change, so their sign-in still carries the old group list. Nobody raised removal of the Purchasing groups.<br>
+      <strong>Fix:</strong> Ask them to sign out fully and back in (Day 12). Then, with both managers' agreement, remove the Purchasing groups in AD and in Entra ID. Update the mover checklist so "remove old access" is a required step.</p>
+      <h3>Ticket 3: "The leaver's phone is still getting company email"</h3>
+      <p><strong>Symptom:</strong> Sign-in was blocked an hour ago, but the leaver's manager says the leaver replied to a customer from their phone.<br>
+      <strong>Cause:</strong> Block sign-in can take up to 24 hours. The phone's app still had a valid session.<br>
+      <strong>Fix:</strong> Reset the password, then <strong>Revoke sessions</strong> in Entra ID. In the Exchange admin centre, <strong>Manage mobile devices</strong> → <strong>Account Only Remote Wipe Device</strong> → <strong>Block access</strong>. If the phone is in Intune, <strong>Retire</strong> it (personal) or <strong>Wipe</strong> it (company). Check the sign-in logs afterwards and record the times in the ticket.</p>
+      <h3>Ticket 4: "Convert to shared mailbox is missing"</h3>
+      <p><strong>Symptom:</strong> Two weeks after a leaver went, the manager wants their mailbox. On the <strong>Mail</strong> tab there's no <strong>Convert to shared mailbox</strong> option.<br>
+      <strong>Cause:</strong> The licence was removed first. The user mailbox needs a licence to be converted.<br>
+      <strong>Fix:</strong> Act quickly: the content is deleted 30 days after licence removal. Add the licence back, wait for the mailbox to show, then <strong>Convert to shared mailbox</strong> → <strong>Convert</strong>. Give the manager access, then remove the licence. Don't delete the account. Fix the checklist order.</p>
+      <h3>Ticket 5: "I can't get to my old team member's OneDrive files"</h3>
+      <p><strong>Symptom:</strong> A leaver's account was deleted last week. Their manager expected an email with access, but nothing arrived.<br>
+      <strong>Cause:</strong> The <strong>Manager</strong> field was empty on the user, so nobody got automatic access.<br>
+      <strong>Fix:</strong> Within the retention period, escalate to a SharePoint admin: SharePoint admin centre → <strong>More features → User profiles → Manage User Profiles</strong> → find the leaver → <strong>Manage site collection owners</strong> → add the manager. Then fill in the Manager field for every joiner from now on.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Copying a real colleague</strong> to create a joiner. Use role templates and role groups.</li>
+        <li><strong>Only adding access for movers.</strong> Removing old access is half the job.</li>
+        <li><strong>Relying on Block sign-in alone.</strong> It can take up to 24 hours. Reset the password and revoke sessions too.</li>
+        <li><strong>Removing the licence before converting the mailbox.</strong> You lose the convert option, and the clock starts on the data.</li>
+        <li><strong>Deleting the account</strong> that anchors a shared mailbox or forwarding. Both stop working.</li>
+        <li><strong>Blocking a synced user in the cloud.</strong> Disable them in AD; the next sync overrides cloud changes. Synced users are deleted in AD too.</li>
+        <li><strong>Wiping a laptop before checking the files</strong> are in OneDrive or SharePoint.</li>
+        <li><strong>Tip:</strong> if your licence group's rule includes <code>user.accountEnabled -eq true</code>, disabling the account can also remove the licence. Convert the mailbox first.</li>
+        <li><strong>Tip:</strong> keep the Manager field filled in. It drives OneDrive hand-over, Lifecycle Workflow emails and approvals.</li>
+        <li><strong>Tip:</strong> send a password or TAP to the manager or user in person, never to a personal email address.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>JML</dt><dd>Joiners, movers and leavers. The process for giving, changing and removing access.</dd>
+        <dt>Role template</dt><dd>A disabled AD account used to copy the right groups for a job role.</dd>
+        <dt>Access creep</dt><dd>When people keep old access from every role they've had.</dd>
+        <dt>Block sign-in</dt><dd>Stops new sign-ins to Microsoft 365. Can take up to 24 hours.</dd>
+        <dt>Revoke sessions</dt><dd>Invalidates refresh tokens so apps must sign in again. Called "Sign out of all sessions" in the Microsoft 365 admin centre.</dd>
+        <dt>Shared mailbox</dt><dd>A mailbox without its own sign-in. Free up to 50 GB. Leavers' mailboxes are often converted to one.</dd>
+        <dt>Wipe</dt><dd>Intune factory reset of a device. For company devices.</dd>
+        <dt>Retire</dt><dd>Intune removal of company data only. For personal devices.</dd>
+        <dt>Access delegation</dt><dd>The OneDrive setting that gives a leaver's manager access to their files when the account is deleted.</dd>
+        <dt>Audit log</dt><dd>Entra's record of changes: who did what, to which object, when. Kept 30 days with P1.</dd>
+        <dt>Lifecycle Workflows</dt><dd>Entra ID Governance feature that automates JML tasks based on dates and attributes.</dd>
+        <dt>Access review</dt><dd>A scheduled check where owners confirm who still needs access.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"New starters, role changes and leavers have been regular work for me in nearly ten years of IT support at a manufacturer, so I know how much depends on a clear request and a checklist. I'm newer to doing it in Entra ID and Microsoft 365, so I've practised the full leaver process in a trial tenant: block or disable, reset the password, revoke sessions, convert the mailbox to shared before removing the licence, and hand the OneDrive to the manager. For movers, I make sure old access is removed as well as new access added, and I record every step in the ticket."</blockquote>
+      <p class="small">Only say "I've practised the full leaver process in a trial tenant" once you've done today's hands-on task. Until then, say "I've been studying it".</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"Someone is being dismissed at 2pm. What do you do?"</h3>
+      <p>I'd agree the exact time with HR and do it during the meeting. Disable the account (in AD if it's synced, then ask for a sync), reset the password, revoke sessions, remove MFA methods, and block or wipe their mobile devices. Afterwards I'd convert the mailbox to shared, give the manager the OneDrive, remove groups and then the licence, and record every step with times in the ticket.</p>
+      <h3>"Why convert a leaver's mailbox to a shared mailbox?"</h3>
+      <p>It keeps the email and address available to the manager or team without paying for a licence, as long as it's under 50 GB. You have to convert it while the licence is still assigned, and you mustn't delete the account afterwards, because it anchors the shared mailbox.</p>
+      <h3>"How do you stop movers building up too much access?"</h3>
+      <p>Give access by role through groups, use dynamic groups where the data is reliable, and make "remove old access" a required step in the mover checklist with both managers agreeing. Regular access reviews by group owners catch anything that slips through.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. A leaver must lose access now. Block sign-in can take up to 24 hours. What else do you do straight away?</p>
+        <button class="opt">Delete the account</button><button class="opt" data-right>Reset the password and revoke sessions</button><button class="opt">Remove the licence</button>
+        <div class="why">A password reset stops new sign-ins at once, and revoking sessions makes open apps sign in again within about an hour. Deleting or removing the licence first risks losing data.</div>
+      </div>
+      <div class="q">
+        <p>2. What must be true before you can convert a user mailbox to a shared mailbox?</p>
+        <button class="opt">The account must be deleted</button><button class="opt">The mailbox must be over 50 GB</button><button class="opt" data-right>The user must still have a licence</button>
+        <div class="why">The option only appears while the mailbox is licensed. Convert first, then remove the licence, and keep the account.</div>
+      </div>
+      <div class="q">
+        <p>3. A hybrid leaver's account is synced from AD. Where do you disable it?</p>
+        <button class="opt" data-right>In Active Directory, then sync</button><button class="opt">Only in the Microsoft 365 admin centre</button><button class="opt">In the Intune admin centre</button>
+        <div class="why">Synced users are managed in AD. Disable there, then ask for a delta sync so the cloud account follows quickly.</div>
+      </div>
+      <div class="q">
+        <p>4. Which licence do Lifecycle Workflows need?</p>
+        <button class="opt">Entra ID P1 (Business Premium)</button><button class="opt" data-right>Microsoft Entra ID Governance (or Entra Suite)</button><button class="opt">None, they're free</button>
+        <div class="why">Lifecycle Workflows are part of Microsoft Entra ID Governance, also included in Microsoft Entra Suite. Business Premium's P1 doesn't include them.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <ol class="steps">
+        <li>Use your <strong>Microsoft 365 Business Premium trial</strong> and the <em>DYN-Sales</em> licensing group from Day 7. Create an assigned security group, <em>Purchasing-Files</em>.</li>
+        <li><strong>Joiner:</strong> create <em>jml.test</em> with Department <em>Sales</em>, a Manager (another test user), and usage location United Kingdom. Add them to <em>Purchasing-Files</em>. Check they join <em>DYN-Sales</em> and get a licence.</li>
+        <li>Make sure your TAP policy covers them (Day 8). Create a <strong>Temporary Access Pass</strong> and look at the start-time option you'd use for a real first morning. Use a TAP that's active now to sign in at <code>office.com</code> in a private window, register Authenticator, open Outlook and save a file to OneDrive.</li>
+        <li><strong>Mover:</strong> change their Job title, and remove them from <em>Purchasing-Files</em>. Think about what would happen to the licence if you changed their Department, and write it down.</li>
+        <li><strong>Leaver, part 1:</strong> in the Microsoft 365 admin centre, <strong>Block sign-in</strong>, <strong>Reset password</strong>, and <strong>Sign out of all sessions</strong>. In Entra ID, open <strong>Authentication methods</strong> and select <strong>Require re-register MFA</strong>.</li>
+        <li><strong>Leaver, part 2:</strong> on the <strong>Mail</strong> tab, <strong>Convert to shared mailbox</strong>. On the <strong>OneDrive</strong> tab, <strong>Create link to files</strong> and open it.</li>
+        <li>Now change their Department to <em>Leavers</em> so they drop out of <em>DYN-Sales</em>. Check the licence goes, and the shared mailbox is still there.</li>
+        <li>Open <strong>Entra ID → Monitoring &amp; health → Audit logs</strong>, filter on <em>jml.test</em>, and read your own trail.</li>
+        <li>Optional, in your Windows Server VM: create a <em>Disabled users</em> OU, disable a test user in ADUC and move them there (Day 12).</li>
+        <li>Write a one-page JML checklist in your own words, with the leaver steps in the right order. Keep it for interviews.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://www.ncsc.gov.uk/collection/10-steps/identity-and-access-management">NCSC – 10 Steps: Identity and access management</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/microsoft-365/admin/add-users/remove-former-employee">Microsoft Learn – Remove a former employee: overview</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/microsoft-365/admin/add-users/remove-former-employee-step-1">Microsoft Learn – Step 1: Prevent a former employee from signing in</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/microsoft-365/admin/add-users/remove-former-employee-step-3">Microsoft Learn – Step 3: Wipe and block a former employee's mobile device</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/microsoft-365/admin/add-users/remove-former-employee-step-4">Microsoft Learn – Step 4: Forward email or convert to a shared mailbox</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/microsoft-365/admin/add-users/remove-former-employee-step-5">Microsoft Learn – Step 5: Give another employee access to OneDrive and Outlook data</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/microsoft-365/admin/add-users/remove-former-employee-step-6">Microsoft Learn – Step 6: Remove the licence</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/microsoft-365/admin/add-users/remove-former-employee-step-7">Microsoft Learn – Step 7: Delete a former employee's account</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/microsoft-365/admin/email/convert-user-mailbox-to-shared-mailbox">Microsoft Learn – Convert a user mailbox to a shared mailbox</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access">Microsoft Learn – Revoke user access in an emergency</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/OneDrive/retention-and-deletion">Microsoft Learn – OneDrive retention and deletion</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/onedrive/set-retention">Microsoft Learn – Set the OneDrive retention for deleted users</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-management/actions/wipe">Microsoft Learn – Wipe a device with Intune</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-management/actions/retire">Microsoft Learn – Retire a device with Intune</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-reports-data-retention">Microsoft Learn – Entra data retention</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/id-governance/what-are-lifecycle-workflows">Microsoft Learn – What are Lifecycle Workflows?</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/id-governance/lifecycle-workflow-templates">Microsoft Learn – Lifecycle Workflows templates</a></li>
+        <li><a href="https://learn.microsoft.com/en-au/entra/id-governance/create-lifecycle-workflow">Microsoft Learn – Create a lifecycle workflow</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview">Microsoft Learn – What are access reviews?</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-09-conditional-access.html">← Day 9: Conditional Access basics</a>
+      <a href="day-11-ad-structure.html">Day 11: Active Directory structure →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
