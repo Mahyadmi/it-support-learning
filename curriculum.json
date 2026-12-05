@@ -27,7 +27,7 @@
     { "day": 15, "week": 3, "slug": "day-15-gpo-troubleshooting", "title": "Troubleshooting Group Policy: gpupdate and gpresult", "published": true },
     { "day": 16, "week": 4, "slug": "day-16-intune-overview", "title": "Intune overview and device enrolment", "published": true },
     { "day": 17, "week": 4, "slug": "day-17-compliance-config", "title": "Compliance and configuration profiles", "published": true },
-    { "day": 18, "week": 4, "slug": "day-18-app-deployment", "title": "Deploying apps with Intune", "published": false },
+    { "day": 18, "week": 4, "slug": "day-18-app-deployment", "title": "Deploying apps with Intune", "published": true },
     { "day": 19, "week": 4, "slug": "day-19-autopilot", "title": "Windows Autopilot: new laptops without imaging", "published": false },
     { "day": 20, "week": 4, "slug": "day-20-wipe-bitlocker-defender", "title": "Remote wipe, BitLocker and Defender", "published": false },
     { "day": 21, "week": 5, "slug": "day-21-itil-basics", "title": "ITIL: incident, request, problem, change", "published": false },

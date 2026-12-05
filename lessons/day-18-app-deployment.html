@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 18: Deploying apps with Intune · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-18-app-deployment">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 4 · Day 18</p>
+      <h1>Deploying apps with Intune</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Intune</span><span class="badge">Apps + Company Portal</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>In Intune you <strong>add an app</strong>, tell Intune how to install it and how to <strong>detect</strong> it, then <strong>assign</strong> it to a group. The assignment says what should happen: <strong>Required</strong> (it installs by itself), <strong>Available for enrolled devices</strong> (the user installs it from the <strong>Company Portal</strong>) or <strong>Uninstall</strong>.</p>
+      <p>Most Windows software is packaged as a <strong>Win32 app</strong>: you wrap the installer into a <code>.intunewin</code> file with the <strong>Microsoft Win32 Content Prep Tool</strong>. The <strong>Intune Management Extension</strong> on the PC installs it and writes logs to <code>C:\<wbr>ProgramData\<wbr>Microsoft\<wbr>Intune<wbr>Management<wbr>Extension\<wbr>Logs</code>. When an app "failed", the answer is nearly always the install command, the detection rule, or the group.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: from installer to installed</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="How an app reaches a device with Intune: package the installer, add it in Intune, set the install command, requirements and detection rule, assign it to a group as Required, Available or Uninstall, the device's management extension or Company Portal installs it, and you check the install status and logs">
+<defs><marker id="a18" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Package the app</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Win32: make a .intunewin with</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">the Content Prep Tool.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a18)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Add it in Intune</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Apps → All Apps → Create.</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">Pick the app type.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a18)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Set the rules</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Silent install command, needs,</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">and a detection rule.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a18)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Assign it to a group</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Required, Available for</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">enrolled devices, or Uninstall.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a18)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">The device installs it</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Required: on its own, silently.</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">Available: from Company Portal.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a18)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Check it worked</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">App → Device install status.</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">Failed? Read the IME logs.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>Microsoft Intune admin centre</strong> (intune.microsoft.com) → <strong>Apps → All Apps</strong>. <strong>Create</strong> adds an app. Select an app to see its <strong>Overview</strong>, <strong>Properties</strong> and, under <strong>Monitor</strong>, <strong>Device install status</strong> and <strong>User install status</strong>.</li>
+        <li><strong>Apps → Protection</strong> for app protection policies (section 9).</li>
+        <li><strong>Tenant administration → Connectors and tokens → Apple VPP tokens</strong> for Apple volume-purchased apps.</li>
+        <li><strong>Troubleshoot + support</strong>: pick a user and device, then <strong>Managed Apps</strong>, to see why one app failed on one device.</li>
+        <li><strong>On the PC</strong>: the <strong>Company Portal</strong> app, and the logs in <code>C:\<wbr>ProgramData\<wbr>Microsoft\<wbr>Intune<wbr>Management<wbr>Extension\<wbr>Logs</code>.</li>
+      </ul>
+      <h3>Roles you'll meet</h3>
+      <table>
+        <tr><th>Role</th><th>What it lets you do</th></tr>
+        <tr><td>Application Manager (Intune)</td><td>Add and manage apps. Read device information.</td></tr>
+        <tr><td>Help Desk Operator (Intune)</td><td>Run remote tasks, and assign apps or policies to users or devices. Typical 1st/2nd line role.</td></tr>
+        <tr><td>Read Only Operator (Intune)</td><td>See apps, devices and settings. Can't change anything.</td></tr>
+        <tr><td>Intune Administrator (Entra)</td><td>Full read/write across Intune. Microsoft says to use a smaller role for day-to-day work.</td></tr>
+      </table>
+      <p class="small">Intune roles live in <strong>Tenant administration → Roles → All roles</strong>. Users need an Intune licence, which comes in Microsoft 365 Business Premium and E3/E5.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. The app types, and when to use each</h2>
+      <p>Go to <strong>Apps → All Apps → Create</strong>. The <strong>Select app type</strong> pane lists every type. These are the ones you'll use most:</p>
+      <table>
+        <tr><th>App type</th><th>Use it for</th></tr>
+        <tr><td><strong>Microsoft 365 Apps</strong> (Windows 10 and later)</td><td>Word, Excel, Outlook, Teams and the rest of the Office suite</td></tr>
+        <tr><td><strong>Microsoft Store app (new)</strong></td><td>Free apps from the Microsoft Store. Kept up to date for you</td></tr>
+        <tr><td><strong>Windows app (Win32)</strong></td><td>Almost any Windows installer (<code>.exe</code> or <code>.msi</code>), wrapped as <code>.intunewin</code>. The most flexible type</td></tr>
+        <tr><td><strong>Line-of-business app</strong></td><td>A single <code>.msi</code>, <code>.appx</code> or <code>.msix</code> file uploaded as it is</td></tr>
+        <tr><td><strong>iOS store app</strong></td><td>Free App Store apps for iPhone and iPad</td></tr>
+        <tr><td><strong>Apple VPP apps</strong></td><td>Apps bought in volume in Apple Business Manager, synced to Intune</td></tr>
+        <tr><td><strong>Managed Google Play app</strong></td><td>Apps for Android Enterprise devices, approved from managed Google Play</td></tr>
+        <tr><td><strong>Web link</strong> / web clip</td><td>A shortcut to a website or web app, shown in the Company Portal</td></tr>
+      </table>
+      <p class="small">Others include Microsoft Edge, macOS apps and the Enterprise App Catalog (ready-made Win32 apps).</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Microsoft 365 Apps (Office)</h2>
+      <ol class="steps">
+        <li><strong>Apps → All Apps → Create</strong>. Under <strong>Microsoft 365 Apps</strong> choose <strong>Windows 10 and later</strong> → <strong>Select</strong>.</li>
+        <li><strong>App suite information</strong>: give the suite a unique name. Publisher is Microsoft. Tick <strong>Show this as a featured app in the Company Portal</strong> if you want.</li>
+        <li><strong>Configure app suite</strong>: for <strong>Configuration settings format</strong>, choose <strong>Configuration designer</strong> (simple tick boxes) or <strong>Enter XML data</strong> (an Office Deployment Tool XML file).</li>
+        <li>In the designer, pick the apps in <strong>Select Office apps</strong>, the <strong>Architecture</strong> (64-bit only works on 64-bit Windows), the <strong>Update Channel</strong>, and set <strong>Remove other versions</strong> to <strong>Yes</strong> to remove old MSI Office.</li>
+        <li>Tick <strong>Use shared computer activation</strong> only for PCs that many people share. Tick <strong>Automatically accept the app end user license agreement</strong>.</li>
+        <li><strong>Assignments</strong>: Required, Available for enrolled devices or Uninstall. <strong>Review + create</strong>.</li>
+      </ol>
+      <ul>
+        <li><strong>Only one Microsoft 365 Apps deployment reaches a device.</strong> Don't make several overlapping ones.</li>
+        <li>The install fails if <strong>old MSI Office</strong> is still there. A <strong>64-bit</strong> install fails on a PC with <strong>32-bit</strong> Office (error 1603).</li>
+        <li>For Autopilot (Day 19), Microsoft recommends packaging Office as a Win32 app instead if the Enrollment Status Page tracks it.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>3. Microsoft Store app (new)</h2>
+      <p>This replaced the old Microsoft Store for Business. You search the Store from inside Intune.</p>
+      <ol class="steps">
+        <li><strong>Apps → All Apps → Create</strong> → <strong>Microsoft Store app (new)</strong> → <strong>Select</strong>.</li>
+        <li><strong>Search the Microsoft Store app</strong>. Results show the <strong>Name</strong>, <strong>Publisher</strong> and <strong>Type</strong> (UWP or Win32). Pick the app → <strong>Select</strong>.</li>
+        <li>Choose the <strong>Install behavior</strong>: <strong>System</strong> (for everyone on the PC) or <strong>User</strong>. If one is greyed out, the app only supports the other.</li>
+        <li>Assign it and <strong>Create</strong>.</li>
+      </ol>
+      <ul>
+        <li>Store apps are <strong>kept up to date automatically</strong>. Win32 apps from the Store only update while they're assigned in Intune.</li>
+        <li><strong>Paid apps aren't supported</strong>, and apps with only an ARM64 installer aren't supported.</li>
+        <li>The device needs the <strong>Intune Management Extension</strong>. Win32 apps from the Store are still in preview.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>4. Win32 apps: package, add, detect</h2>
+      <p>Win32 is the type you'll troubleshoot most. Devices must run Windows Pro, Enterprise or Education, be Entra joined, hybrid joined or registered, and be enrolled in Intune. The package can be up to <strong>30 GB</strong>.</p>
+      <h3>Step A: make the .intunewin file</h3>
+      <ol class="steps">
+        <li>Download the <strong>Microsoft Win32 Content Prep Tool</strong> (<code>IntuneWinAppUtil.exe</code>) from Microsoft's GitHub. Use the latest version.</li>
+        <li>Put the installer and any files it needs in one folder, for example <code>C:\Pkg\7zip</code>. Keep the tool <strong>outside</strong> that folder, because everything in the folder is packed.</li>
+        <li>Run it:
+          <pre>IntuneWinAppUtil -c C:\Pkg\7zip -s 7z.msi -o C:\Pkg\Out -q</pre>
+          <code>-c</code> setup folder, <code>-s</code> setup file, <code>-o</code> output folder, <code>-q</code> quiet. Run it with no switches and it asks you for each value.</li>
+      </ol>
+      <p class="small">The installer must support a <strong>silent</strong> install. Intune doesn't support installs that need someone to click.</p>
+      <h3>Step B: add the app</h3>
+      <ol class="steps">
+        <li><strong>Apps → All Apps → Create</strong> → <strong>Windows app (Win32)</strong> → <strong>Select</strong>. Upload the <code>.intunewin</code> file.</li>
+        <li><strong>App information</strong>: name, publisher, description. These show in the Company Portal.</li>
+        <li><strong>Program</strong>:
+          <ul>
+            <li><strong>Install command</strong>, for example <code>msiexec /i "7z.msi" /qn</code>. (Or a <strong>PowerShell script</strong> up to 50 KB.)</li>
+            <li><strong>Uninstall command</strong>, for example <code>msiexec /x {product-code} /qn</code>.</li>
+            <li><strong>Installation time required</strong>: default <strong>60</strong> minutes.</li>
+            <li><strong>Install behavior</strong>: <strong>System</strong> or <strong>User</strong>. Use System if the installer needs admin rights.</li>
+            <li><strong>Device restart behavior</strong>: usually <strong>Determine behavior based on return codes</strong>. Each <strong>return code</strong> means Success, Failed, Soft reboot, Hard reboot or Retry.</li>
+          </ul></li>
+        <li><strong>Requirements</strong>: OS architecture and minimum OS (required), plus optional disk space, RAM, CPU count and speed. You can add <strong>requirement rules</strong> based on a file, registry value or script. If a device doesn't meet them, the app shows as <strong>Not Applicable</strong>.</li>
+        <li><strong>Detection rules</strong> (below), <strong>Dependencies</strong>, <strong>Supersedence</strong>, scope tags, <strong>Assignments</strong>, then <strong>Create</strong>.</li>
+      </ol>
+      <h3>Detection rules: how Intune knows it's installed</h3>
+      <p>You need at least one. <strong>All</strong> rules must be true for the app to count as installed. Choose <strong>Manually configure detection rules</strong> or <strong>Use a custom detection script</strong>.</p>
+      <table>
+        <tr><th>Rule type</th><th>What it checks</th></tr>
+        <tr><td><strong>MSI</strong></td><td>The MSI product code, and optionally its version. Filled in for you when the package is an MSI.</td></tr>
+        <tr><td><strong>File</strong></td><td>A file or folder exists, or its date, version or size. Example: <code>C:\<wbr>Program Files\<wbr>7-Zip\<wbr>7z.exe</code> exists.</td></tr>
+        <tr><td><strong>Registry</strong></td><td>A key or value exists, or matches a string, number or version. Example: <code>HKLM\<wbr>Software\<wbr>WinRAR</code>.</td></tr>
+        <tr><td><strong>Script</strong></td><td>A PowerShell script. Detected only if it exits with <strong>0</strong> and writes something to output.</td></tr>
+      </table>
+      <p>If a <strong>Required</strong> app is no longer detected, Intune offers it again within about 24 hours. A wrong detection rule is the classic cause of "installed but shows Failed".</p>
+      <h3>Dependencies and supersedence</h3>
+      <ul>
+        <li><strong>Dependencies</strong>: apps that must install first, for example a runtime. They must also be Win32 apps. With <strong>Automatically install</strong> = Yes (the default), Intune installs them without a separate assignment.</li>
+        <li><strong>Supersedence</strong>: a new version replaces an old one. Turn <strong>Uninstall previous version</strong> <strong>off</strong> to <em>update</em> in place, or <strong>on</strong> to <em>replace</em> it (remove the old, install the new).</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>5. Line-of-business (LOB) MSI apps</h2>
+      <p>A <strong>Line-of-business app</strong> is a single file uploaded as it is: <code>.msi</code>, <code>.appx</code>, <code>.appxbundle</code>, <code>.msix</code> or <code>.msixbundle</code>.</p>
+      <ol class="steps">
+        <li><strong>Apps → All Apps → Create</strong> → platform <strong>Windows</strong> → <strong>Line-of-business app</strong> → <strong>Select</strong>.</li>
+        <li>Upload the file. For an MSI you can add <strong>one</strong> command-line argument, such as <code>/q</code>. Don't type <code>msiexec</code>, <code>/i</code> or <code>/x</code>; Intune adds them.</li>
+        <li>Fill in the details, assign, <strong>Create</strong>.</li>
+      </ol>
+      <p><strong>When to pick Win32 instead:</strong> if the MSI needs more than one argument, extra files, a custom detection rule, dependencies or supersedence. Also, <strong>don't mix Win32 and LOB apps during classic Autopilot</strong>: they both use the Trusted Installer at once and can fail. Many teams simply package everything as Win32.</p>
+    </section>
+
+    <section class="card">
+      <h2>6. Phones and tablets</h2>
+      <h3>iOS store apps (free)</h3>
+      <p><strong>Apps → All Apps → Create → iOS store app</strong> → <strong>Search the App Store</strong>, pick the country, select the app. Use this only for <strong>free</strong> apps. They update automatically.</p>
+      <h3>Apple VPP apps (bought through Apple Business Manager)</h3>
+      <ol class="steps">
+        <li>In <strong>Apple Business Manager</strong>, buy licences under Apps and Books. Download the <strong>location token</strong> (the old name is VPP token). Day 29 covers Apple Business Manager.</li>
+        <li>In Intune: <strong>Tenant administration → Connectors and tokens → Apple VPP tokens → Create</strong>. Upload the token, set country/region and whether apps update automatically.</li>
+      </ol>
+      <ul>
+        <li><strong>Device licensing</strong> (the default): one licence per device, <strong>no Apple Account needed</strong>. Best for company devices.</li>
+        <li><strong>User licensing</strong>: the user signs in with an Apple Account; one licence covers up to five of their devices.</li>
+        <li>Each token lasts <strong>one year</strong>. Renew it or app installs stop.</li>
+      </ul>
+      <h3>Managed Google Play (Android Enterprise)</h3>
+      <p>Once Intune is connected to your managed Google Play account: <strong>Apps → All Apps → Create</strong> → <strong>Android</strong> → <strong>Managed Google Play app</strong>. Browse, select the app, <strong>Sync</strong>, then assign it. Users only see assigned apps in their work Play Store.</p>
+      <h3>Web links</h3>
+      <p>A <strong>Windows web link</strong>, <strong>iOS/iPadOS web clip</strong> or Android web link is just a shortcut to a website, shown in the Company Portal. Tick <strong>Require a managed browser to open this link</strong> to force Microsoft Edge. The URL can't be changed later.</p>
+    </section>
+
+    <section class="card">
+      <h2>7. Assignments and the Company Portal</h2>
+      <p>To change who gets an app: <strong>Apps → All Apps</strong> → the app → <strong>Properties</strong> → <strong>Assignments</strong> → <strong>Edit</strong>. Add groups under the right intent, and <strong>Exclude</strong> groups if needed.</p>
+      <table>
+        <tr><th>Intent</th><th>What happens</th></tr>
+        <tr><td><strong>Required</strong></td><td>Installs on its own on devices in the group. Reinstalls if removed.</td></tr>
+        <tr><td><strong>Available for enrolled devices</strong></td><td>Shows in the Company Portal. The user chooses to install it.</td></tr>
+        <tr><td><strong>Available with or without enrollment</strong></td><td>For phones that aren't enrolled (mobile apps only). The user needs an Intune licence.</td></tr>
+        <tr><td><strong>Uninstall</strong></td><td>Removes the app, if Intune installed it.</td></tr>
+      </table>
+      <ul>
+        <li><strong>Available works with user groups</strong>, not device groups. The exceptions are Win32 apps and Android Enterprise corporate-owned devices.</li>
+        <li><strong>Conflicts</strong>: if a user is in one group with Required and another with Uninstall, Required usually wins. Don't target one group with two intents.</li>
+        <li>For Win32 apps you can also set an <strong>App installation deadline</strong>, toast notifications and a <strong>Restart grace period</strong>.</li>
+        <li>An Available Win32 app that the user removes is <strong>not</strong> reinstalled automatically.</li>
+      </ul>
+      <h3>The Company Portal</h3>
+      <p>The <strong>Company Portal</strong> is the user's self-service app store. Users can install it from the Microsoft Store, or IT can deploy it as Required. In it, users:</p>
+      <ul>
+        <li>Find apps on <strong>Home</strong>, <strong>Apps</strong> or by searching, then select <strong>Install</strong>.</li>
+        <li>Select <strong>Retry</strong> if a required app failed.</li>
+        <li>Go to <strong>Settings → Sync</strong> to make the PC check in now. (Or in Windows: <strong>Settings → Accounts → Access work or school</strong> → the work account → <strong>Info → Sync</strong>.)</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>8. The Intune Management Extension (IME) and its logs</h2>
+      <p>Windows has a built-in MDM client, but it can't run Win32 apps or scripts. The <strong>Intune Management Extension</strong> is an agent that does. It installs itself the first time a Win32 app, Store app, PowerShell script or remediation is assigned to the user or device. It shows as the <strong>IntuneManagementExtension</strong> service.</p>
+      <ul>
+        <li>It checks Intune on its own schedule, separate from the normal MDM check-in, and again when the device or service restarts. So a new Win32 app can take a while to arrive. A restart or <strong>Sync</strong> often speeds it up.</li>
+      </ul>
+      <h3>The logs</h3>
+      <p>Folder: <code>C:\<wbr>ProgramData\<wbr>Microsoft\<wbr>Intune<wbr>Management<wbr>Extension\<wbr>Logs</code>. Microsoft suggests opening them with <strong>CMTrace</strong>; Notepad works too. Search for the app's name.</p>
+      <table>
+        <tr><th>Log</th><th>What's in it</th></tr>
+        <tr><td><code>Intune<wbr>Management<wbr>Extension.log</code></td><td>The main log: check-ins, policies received, reporting</td></tr>
+        <tr><td><code>AppWorkload.log</code></td><td>Win32 app downloads, installs, applicability and detection</td></tr>
+        <tr><td><code>App<wbr>Action<wbr>Processor.log</code></td><td>Detection and applicability checks for assigned apps</td></tr>
+        <tr><td><code>AgentExecutor.log</code></td><td>PowerShell scripts that ran</td></tr>
+      </table>
+      <p class="small">From the admin centre you can also pull logs: open the failed install's <strong>Installation details</strong> and select <strong>Collect diagnostics</strong> (only shown when a Win32 install has failed). It takes about 15–20 minutes, then <strong>Download diagnostics</strong>.</p>
+    </section>
+
+    <section class="card">
+      <h2>9. Checking install status</h2>
+      <h3>For one app across all devices</h3>
+      <ol class="steps">
+        <li><strong>Apps → All Apps</strong> → select the app. The <strong>Overview</strong> shows device and user status charts.</li>
+        <li>Under <strong>Monitor</strong>, open <strong>Device install status</strong>. Columns include device, user, <strong>Status</strong>, <strong>Status details</strong> and <strong>Last check-in</strong>.</li>
+        <li>Statuses: <strong>Installed</strong>, <strong>Not Installed</strong>, <strong>Failed</strong>, <strong>Install Pending</strong>, <strong>Not Applicable</strong> (a requirement wasn't met).</li>
+      </ol>
+      <h3>For one user's device</h3>
+      <ol class="steps">
+        <li><strong>Troubleshoot + support</strong> → <strong>Select user</strong> → pick the user and device.</li>
+        <li><strong>Managed Apps</strong> → select the failed app. The details show the error code and when it was targeted and delivered.</li>
+        <li>Look the code up in Microsoft's <strong>Intune app installation error reference</strong>. After fixing, <strong>Sync</strong> the device to retry.</li>
+      </ol>
+      <p class="small">Example: <code>0x87D1041C</code> means "Application installation succeeded but application is not detected". The app installed, but the detection rule didn't find it, or the user removed it afterwards.</p>
+    </section>
+
+    <section class="card">
+      <h2>10. App protection policies (MAM), briefly</h2>
+      <p><strong>App protection policies</strong> protect company data <em>inside</em> apps like Outlook, Teams and OneDrive, even on a personal phone that isn't enrolled. This is often called <strong>MAM</strong> (mobile application management).</p>
+      <ul>
+        <li>Examples: block copy and paste into personal apps, block <strong>Save copies of org data</strong> to personal storage, require a <strong>PIN</strong> to open work apps, block jailbroken or rooted phones.</li>
+        <li>Create one: <strong>Apps → Protection → Create policy → iOS/iPadOS</strong> (or <strong>Android</strong>). Pages: <strong>Basics</strong>, <strong>Apps</strong>, <strong>Data protection</strong>, <strong>Access requirements</strong>, <strong>Conditional launch</strong>, <strong>Assignments</strong> (user groups).</li>
+        <li>On Android the Company Portal must be installed to receive the policy, even without enrolment.</li>
+        <li>A <strong>MAM selective wipe</strong> removes only company data from the apps. Day 20 covers Retire and Wipe.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "Intune says the PDF reader failed, but it's on my PC"</h3>
+      <p><strong>Symptom:</strong> The user can open the app. In Intune its status is <strong>Failed</strong> with <code>0x87D1041C</code>, and it keeps trying to reinstall.<br>
+      <strong>Cause:</strong> The <strong>detection rule</strong> is wrong. It checks a file path or version that this version doesn't use, so Intune thinks the install didn't work.<br>
+      <strong>Fix:</strong> On the PC, check where the app really installed (the folder, or the uninstall key in the registry). Compare with the detection rule. Ask whoever owns the package (often 2nd line) to correct the rule. Then <strong>Sync</strong> and check <strong>Device install status</strong> turns to <strong>Installed</strong>.</p>
+      <h3>Ticket 2: "I can't find Visio in the Company Portal"</h3>
+      <p><strong>Symptom:</strong> A colleague says it's there for them, but not for this user.<br>
+      <strong>Cause:</strong> The user isn't in the group the app is assigned to as <strong>Available</strong>. Or the app is assigned as Available to a <strong>device group</strong>, which only works for Win32 apps.<br>
+      <strong>Fix:</strong> Open the app → <strong>Properties → Assignments</strong>. Check the group and intent. Check the user's groups in Entra ID (Day 7). Add them if approved, then ask them to <strong>Sync</strong> in the Company Portal.</p>
+      <h3>Ticket 3: "The new app has been 'Installing' for an hour"</h3>
+      <p><strong>Symptom:</strong> Company Portal shows <em>Installing</em> for a long time, then <em>Install failed</em>.<br>
+      <strong>Cause:</strong> The install command isn't silent. The installer runs hidden as System and waits for a click that never comes, until the 60-minute timeout.<br>
+      <strong>Fix:</strong> Read <code>AppWorkload.log</code> to confirm the install started and timed out. Find the vendor's silent switch (for MSI, <code>/qn</code>). Test the command on a test PC, then update the Win32 app's <strong>Install command</strong>.</p>
+      <h3>Ticket 4: "Office won't install on the new starter's PC"</h3>
+      <p><strong>Symptom:</strong> Microsoft 365 Apps shows <strong>Failed</strong>, error 1603. The PC came with an old version of Office.<br>
+      <strong>Cause:</strong> 32-bit Office is already installed and the Intune suite is 64-bit, or old MSI Office is still there.<br>
+      <strong>Fix:</strong> Check what's installed in <strong>Settings → Apps</strong>. Remove the old Office (or make sure <strong>Remove other versions</strong> is Yes). Keep one architecture across the company. Then <strong>Sync</strong> to retry.</p>
+      <h3>Ticket 5: "I can't paste from Outlook into WhatsApp on my own phone"</h3>
+      <p><strong>Symptom:</strong> On a personal iPhone, pasting work text into a personal app gives a message from the organisation.<br>
+      <strong>Cause:</strong> An <strong>app protection policy</strong> blocks copying company data to unmanaged apps. It's working as designed.<br>
+      <strong>Fix:</strong> Explain that it protects company data, and suggest sharing through Teams or Outlook. If the business wants an exception, raise it with the policy owner.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Non-silent install commands.</strong> Intune can't click buttons. Test the command first.</li>
+        <li><strong>Detection rules that don't match reality.</strong> Check the exact path, key or product code on a PC after a manual install.</li>
+        <li><strong>User install behaviour for an app that needs admin rights.</strong> Standard users can't install it, so it fails. Use <strong>System</strong>.</li>
+        <li><strong>Available apps assigned to device groups.</strong> Only Win32 (and Android corporate devices) support that. Use user groups.</li>
+        <li><strong>Mixing LOB MSI and Win32 apps during classic Autopilot.</strong> Pick one, ideally Win32.</li>
+        <li><strong>Expired Apple VPP token.</strong> iOS app installs stop. Put the renewal date in the team calendar.</li>
+        <li><strong>Tip:</strong> before escalating, gather the app name, device, user, error code from <strong>Troubleshoot + support</strong>, and the relevant lines from <code>AppWorkload.log</code>.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Win32 app</dt><dd>A Windows app (<code>.exe</code> or <code>.msi</code>) wrapped as a <code>.intunewin</code> file. The most flexible app type.</dd>
+        <dt>Microsoft Win32 Content Prep Tool</dt><dd><code>IntuneWinAppUtil.exe</code>. Turns a setup folder into a <code>.intunewin</code> file.</dd>
+        <dt>Line-of-business (LOB) app</dt><dd>A single <code>.msi</code>, <code>.appx</code> or <code>.msix</code> file uploaded as it is.</dd>
+        <dt>Microsoft Store app (new)</dt><dd>A free Store app added by searching the Store in Intune. Updated automatically.</dd>
+        <dt>Detection rule</dt><dd>How Intune checks an app is installed: MSI code, file, registry or script.</dd>
+        <dt>Requirement rule</dt><dd>What a device needs before the app installs, such as OS version or disk space.</dd>
+        <dt>Dependency</dt><dd>An app that must install before another one.</dd>
+        <dt>Supersedence</dt><dd>A newer app that updates or replaces an older one.</dd>
+        <dt>Required / Available / Uninstall</dt><dd>Assignment intents: install automatically, offer in Company Portal, or remove.</dd>
+        <dt>Company Portal</dt><dd>The user's self-service app for installing apps and syncing their device.</dd>
+        <dt>Intune Management Extension (IME)</dt><dd>The agent on Windows that installs Win32 and Store apps and runs scripts.</dd>
+        <dt>Location token (VPP token)</dt><dd>The file that links Apple Business Manager app licences to Intune. Valid for one year.</dd>
+        <dt>App protection policy (MAM)</dt><dd>Rules that protect company data inside apps, with or without device enrolment.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"Software requests have been everyday work for me in nearly ten years of IT support at a manufacturer. I'm new to Intune, so I've been practising app deployment in a trial tenant. I packaged a Win32 app with the Content Prep Tool, set a silent install command and an MSI detection rule, and made it available in the Company Portal. If an app shows as failed, I'd check the error in Troubleshoot and support, then the detection rule and the IME logs, before escalating."</blockquote>
+      <p class="small">Only say you packaged and deployed an app once you've done this lesson's hands-on task.</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"What's the difference between Required and Available?"</h3>
+      <p>Required installs the app automatically on devices in the group, and reinstalls it if it's removed. Available puts it in the Company Portal so users install it when they need it. Available normally targets user groups. There's also Uninstall, to remove an app that Intune installed.</p>
+      <h3>"A Win32 app shows Failed in Intune. How would you troubleshoot it?"</h3>
+      <p>I'd open Troubleshoot and support for that user and device and read the error code. Then I'd check whether the app is actually installed. If it is, the detection rule is probably wrong. If not, I'd read AppWorkload.log in the IME logs folder to see if the install command ran, timed out or returned an error, and test the command silently on a test PC.</p>
+      <h3>"Why use a Win32 app instead of uploading the MSI directly?"</h3>
+      <p>Win32 gives more control: several command-line options, extra files, custom detection rules, requirements, dependencies and supersedence, and it's installed by the Intune Management Extension. A plain MSI line-of-business app only takes one argument, and mixing the two during Autopilot can cause failures.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. A Win32 app installs fine, but Intune shows Failed and keeps reinstalling it. What's the most likely cause?</p>
+        <button class="opt">The user isn't licensed</button><button class="opt" data-right>The detection rule doesn't match the installed app</button><button class="opt">The Company Portal isn't installed</button>
+        <div class="why">If the detection rule can't find the app, Intune thinks the install failed (for example 0x87D1041C) and offers it again. Fix the rule.</div>
+      </div>
+      <div class="q">
+        <p>2. Which tool turns an installer folder into a .intunewin file?</p>
+        <button class="opt">The Office Deployment Tool</button><button class="opt">Get-WindowsAutopilotInfo</button><button class="opt" data-right>The Microsoft Win32 Content Prep Tool</button>
+        <div class="why">IntuneWinAppUtil.exe (the Content Prep Tool) packs the setup folder into a .intunewin file for a Win32 app.</div>
+      </div>
+      <div class="q">
+        <p>3. Where are the Intune Management Extension logs on a Windows PC?</p>
+        <button class="opt" data-right>C:\<wbr>ProgramData\<wbr>Microsoft\<wbr>Intune<wbr>Management<wbr>Extension\<wbr>Logs</button><button class="opt">C:\Windows\Logs\Intune</button><button class="opt">C:\Users\Public\Intune</button>
+        <div class="why">The IME writes its logs, such as IntuneManagementExtension.log and AppWorkload.log, to that ProgramData folder.</div>
+      </div>
+      <div class="q">
+        <p>4. You assign a Microsoft Store app as Available to a device group. Users can't see it. Why?</p>
+        <button class="opt">Store apps can't be Available</button><button class="opt" data-right>Available assignments need user groups, except for Win32 apps</button><button class="opt">The device needs a restart first</button>
+        <div class="why">For almost all app types, Available only works with user groups. Win32 apps and Android Enterprise corporate-owned devices are the exceptions.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <ol class="steps">
+        <li>Use your <strong>Microsoft 365 Business Premium trial</strong> (it includes Intune) and your <strong>Windows 11 Enterprise evaluation</strong> VM in VirtualBox, enrolled in Intune (Day 16 or Day 19). Take a VM snapshot first.</li>
+        <li>On your own PC, download the free <strong>7-Zip</strong> 64-bit MSI from 7-zip.org and the <strong>Microsoft Win32 Content Prep Tool</strong> from Microsoft's GitHub.</li>
+        <li>Put the MSI alone in <code>C:\Pkg\7zip</code>. Run <code>IntuneWinAppUtil -c C:\<wbr>Pkg\<wbr>7zip -s &lt;msi name&gt; -o C:\<wbr>Pkg\<wbr>Out</code>.</li>
+        <li>In Intune: <strong>Apps → All Apps → Create → Windows app (Win32)</strong>. Upload the file. For an MSI, Intune reads the package and suggests the commands. Check the install command is silent, for example <code>msiexec /i "&lt;msi name&gt;" /qn</code>. Install behavior: <strong>System</strong>. Detection rule: <strong>MSI</strong>.</li>
+        <li>Assign it as <strong>Available for enrolled devices</strong> to a group containing your test user.</li>
+        <li>Add a second app: <strong>Microsoft Store app (new)</strong>, search for <em>Company Portal</em>, and assign it as <strong>Required</strong> to the same group.</li>
+        <li>On the VM, <strong>Sync</strong> (Settings → Accounts → Access work or school → Info → Sync). Wait for the Company Portal to appear, open it and install 7-Zip.</li>
+        <li>Open <code>C:\<wbr>ProgramData\<wbr>Microsoft\<wbr>Intune<wbr>Management<wbr>Extension\<wbr>Logs\<wbr>AppWorkload.log</code> in Notepad and search for 7-Zip. Find the install and detection lines.</li>
+        <li>In Intune, check the app's <strong>Device install status</strong>. Then break it on purpose: change the detection rule to a file path that doesn't exist, sync, and watch the status change. Put it back.</li>
+        <li>Write two sentences: "How I'd deploy a new app to one department, and what I'd check if it showed Failed."</li>
+      </ol>
+      <p class="small">Any free MSI you trust works instead of 7-Zip.</p>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/intune/app-management/deployment/">Microsoft Learn – Add apps to Microsoft Intune</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/app-management/deployment/add-microsoft-365-windows">Microsoft Learn – Add Microsoft 365 Apps to Windows devices</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/app-management/deployment/add-microsoft-store">Microsoft Learn – Add Microsoft Store apps</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/app-management/deployment/win32">Microsoft Learn – Win32 app management</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/app-management/deployment/create-win32-package">Microsoft Learn – Prepare a Win32 app for upload</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/app-management/deployment/add-win32">Microsoft Learn – Add, assign and monitor a Win32 app</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/app-management/deployment/add-lob-windows">Microsoft Learn – Add a Windows line-of-business app</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/app-management/deployment/add-store-ios">Microsoft Learn – Add iOS store apps</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/app-management/deployment/manage-vpp-apple">Microsoft Learn – Manage Apple volume-purchased apps</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/app-management/deployment/add-managed-google-play">Microsoft Learn – Add managed Google Play apps</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/app-management/deployment/add-web">Microsoft Learn – Add web apps</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/app-management/deployment/assign-groups">Microsoft Learn – Assign apps to groups</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/app-management/deployment/add-company-portal-windows">Microsoft Learn – Add the Company Portal for Windows</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/user-help/apps/install-apps-windows">Microsoft Learn – Install apps from Company Portal (Windows)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/user-help/device-actions/sync-device-windows">Microsoft Learn – Sync a Windows device manually</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-management/tools/management-extension-windows">Microsoft Learn – Intune Management Extension for Windows</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/app-management/deployment/troubleshoot-win32">Microsoft Learn – Troubleshoot Win32 apps</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/mem/intune/troubleshoot-win32-app-install">Microsoft Learn – Troubleshooting Win32 app installations</a></li>
+        <li><a href="https://learn.microsoft.com/mem/intune/apps/troubleshoot-app-install">Microsoft Learn – Troubleshoot app installation issues</a></li>
+        <li><a href="https://learn.microsoft.com/mem/intune/apps/app-install-error-codes">Microsoft Learn – Intune app installation error reference</a></li>
+        <li><a href="https://learn.microsoft.com/intune/app-management/monitor-assignments">Microsoft Learn – Monitor app information and assignments</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/app-management/protection/overview">Microsoft Learn – App protection policies overview</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/MEM/intune/apps/app-protection-policies">Microsoft Learn – Create and assign app protection policies</a></li>
+        <li><a href="https://learn.microsoft.com/intune/fundamentals/role-based-access-control/overview">Microsoft Learn – Role-based access control in Intune</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-17-compliance-config.html">← Day 17: Compliance and configuration profiles</a>
+      <a href="day-19-autopilot.html">Day 19: Windows Autopilot →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
