@@ -38,7 +38,7 @@
     { "day": 26, "week": 6, "slug": "day-26-dns-troubleshooting", "title": "DNS troubleshooting step by step", "published": true },
     { "day": 27, "week": 6, "slug": "day-27-dhcp-vlans", "title": "DHCP and VLANs", "published": true },
     { "day": 28, "week": 6, "slug": "day-28-wifi-vpn", "title": "Wi-Fi and VPN client problems", "published": true },
-    { "day": 29, "week": 6, "slug": "day-29-apple-devices", "title": "Apple devices and Apple Business Manager", "published": false },
+    { "day": 29, "week": 6, "slug": "day-29-apple-devices", "title": "Apple devices and Apple Business Manager", "published": true },
     { "day": 30, "week": 6, "slug": "day-30-backups-rmm", "title": "Backups, restores and RMM tools", "published": false }
   ]
 }
