@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 20: Remote wipe, BitLocker and Defender · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-20-wipe-bitlocker-defender">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 4 · Day 20</p>
+      <h1>Remote wipe, BitLocker and Defender</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Intune + Defender</span><span class="badge">Security tickets</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Intune can act on a device from anywhere. <strong>Retire</strong> removes only company data (right for personal phones). <strong>Wipe</strong> factory-resets the device and <strong>can't be undone</strong>. <strong>Autopilot reset</strong> and <strong>Fresh Start</strong> clean a company laptop for reuse. <strong>Sync</strong> and <strong>Restart</strong> are the everyday ones.</p>
+      <p><strong>BitLocker</strong> encrypts the disk, so a lost laptop doesn't mean lost data. Intune turns it on silently and stores the <strong>recovery key in Entra ID</strong>, where the service desk (or the user, at <code>aka.ms/aadrecoverykey</code>) can find it. <strong>Microsoft Defender</strong> is the antivirus and, with Defender for Endpoint or Defender for Business, the alarm system. Intune pushes its settings; the Defender portal is where 2nd and 3rd line investigate and <strong>isolate</strong> a device.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: a laptop is lost</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="What happens when a company laptop is lost: log the report, secure the user's account, check the device in Intune, rely on BitLocker with the key in Entra ID, choose wipe for a company device or retire for a personal one, then record the action and follow up">
+<defs><marker id="a20" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">User reports it lost</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Log the time, device name and</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">what data was on it.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a20)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Secure the account</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Reset the password and revoke</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">sessions in Entra ID.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a20)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Check it in Intune</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Last check-in? Compliant?</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">Encrypted?</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a20)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">BitLocker protects the disk</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">The recovery key is in Entra ID,</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">not on the laptop.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a20)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Choose the action</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Company laptop: Wipe.</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">Personal phone: Retire.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a20)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Record and follow up</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Note who approved it and when.</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">Check the action completed.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>Microsoft Intune admin centre</strong> (intune.microsoft.com) → <strong>Devices → All devices</strong> → select a device. The action buttons are along the top of its <strong>Overview</strong>; <strong>Remove data</strong> holds Retire, Wipe, Fresh Start and Autopilot reset. Some actions hide under <strong>…</strong> on a narrow screen. <strong>Monitor → Recovery keys</strong> is in the device's menu.</li>
+        <li><strong>Endpoint security</strong>: <strong>Disk encryption</strong>, <strong>Antivirus</strong>, <strong>Firewall</strong>, <strong>Attack surface reduction</strong>, <strong>Endpoint detection and response</strong> and <strong>Defender for Endpoint</strong> (the connection).</li>
+        <li>The <strong>encryption report</strong> to see which devices are encrypted (section 2).</li>
+        <li><strong>Microsoft Entra admin centre</strong> → <strong>Entra ID → Devices → All devices</strong> → a device → <strong>Show Recovery Key</strong>.</li>
+        <li><strong>Microsoft Defender portal</strong> (security.microsoft.com) → <strong>Incidents</strong>, <strong>Assets → Devices</strong> and the device page's response actions.</li>
+      </ul>
+      <h3>Roles you'll meet</h3>
+      <table>
+        <tr><th>Role</th><th>What it lets you do</th></tr>
+        <tr><td>Help Desk Operator (Intune)</td><td>Remote actions: Sync, Restart, Retire, Wipe, Autopilot reset, Fresh Start</td></tr>
+        <tr><td>Endpoint Security Manager (Intune)</td><td>Endpoint security policies, Defender for Endpoint connection</td></tr>
+        <tr><td>Helpdesk Administrator or Cloud Device Administrator (Entra)</td><td>Read BitLocker recovery keys (and Intune Administrator, Security Administrator, Security Reader)</td></tr>
+        <tr><td>Active remediation actions (Defender)</td><td>Isolate a device, run an antivirus scan from the Defender portal</td></tr>
+      </table>
+      <p class="small">Your company may also use Multiple Administrative Approval, so a second admin must approve a wipe or retire.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. The device actions</h2>
+      <h3>How to run one</h3>
+      <ol class="steps">
+        <li><strong>Devices → All devices</strong>. Search for the device name or user. Check it's the right one: serial number, primary user, <strong>Last check-in</strong>.</li>
+        <li>Select the action at the top of the Overview (for example <strong>Remove data → Wipe</strong>), fill in any options and confirm.</li>
+        <li>The action is sent when the device next checks in. Watch its status on the Overview and write it in the ticket.</li>
+      </ol>
+      <h3>What each one does</h3>
+      <table>
+        <tr><th>Action</th><th>What it does</th><th>Use it when</th></tr>
+        <tr><td><strong>Retire</strong></td><td>Removes company apps, profiles, Wi-Fi, VPN and certificates, and unenrols the device. Personal data stays.</td><td>A personal (BYOD) phone or PC leaves the company</td></tr>
+        <tr><td><strong>Wipe</strong></td><td>Factory reset. Removes <strong>all</strong> data, apps and settings.</td><td>A company device is lost, stolen, or leaving the company</td></tr>
+        <tr><td><strong>Fresh Start</strong> (Windows)</td><td>Removes apps, including the maker's preinstalled (OEM) apps. Can keep the user's files.</td><td>A new or messy PC needs cleaning up without a full wipe</td></tr>
+        <tr><td><strong>Autopilot reset</strong> (Windows)</td><td>Removes user data, apps and settings, but keeps the Entra join, Intune enrolment and Wi-Fi.</td><td>A company laptop goes to the next person (Day 19)</td></tr>
+        <tr><td><strong>Remote lock</strong></td><td>Locks the screen. The user needs their PIN or passcode.</td><td>A phone, tablet or Mac is misplaced. <strong>Not for Windows.</strong></td></tr>
+        <tr><td><strong>Sync</strong></td><td>Makes the device check in now and pick up pending policies, apps and actions.</td><td>"My new app or setting hasn't arrived"</td></tr>
+        <tr><td><strong>Restart</strong></td><td>Restarts within about 5 minutes. The user may not be warned and can lose unsaved work.</td><td>A stuck update or app install, with the user's agreement</td></tr>
+        <tr><td><strong>Delete</strong></td><td>Hides the device in Intune at once and sends a Retire (or a Wipe, for Android corporate devices).</td><td>Tidying up a device that's gone or being repurposed</td></tr>
+      </table>
+      <h3>Wipe options on Windows</h3>
+      <ul>
+        <li><strong>No options ticked</strong>: a normal factory reset.</li>
+        <li><strong>Wipe device, but keep enrollment state and associated user account</strong>: resets Windows but keeps the user accounts, their data and enrolment. Useful for fixing a broken Windows install for the same user.</li>
+        <li><strong>Wipe device, and continue to wipe even if device loses power</strong>: also overwrites free space. Microsoft warns it can stop some devices starting again. Only for company devices that must be destroyed securely.</li>
+      </ul>
+      <p><strong>Wipe can't be undone.</strong> Once the device checks in, everything on it is gone. Before you click: is it the right device? Is it company-owned? Has the user's manager or the data owner agreed? Is any data on it that isn't backed up to OneDrive? If the laptop is still registered for Autopilot it will set itself up again for your company; if it's being disposed of, deregister it too (Day 19).</p>
+      <h3>Retire: things to know</h3>
+      <ul>
+        <li><strong>Microsoft 365 Apps</strong> and Win32 apps installed by the IME are <strong>not</strong> removed from Windows by Retire.</li>
+        <li>An Entra joined Windows PC is removed from Entra ID, so nobody can sign in with a work account afterwards. Microsoft advises saving the <strong>BitLocker recovery key</strong> and local admin details first.</li>
+        <li>On a personal Android phone with a work profile, Retire removes the whole work profile.</li>
+      </ul>
+      <h3>Which reset for which job?</h3>
+      <table>
+        <tr><th>Situation</th><th>Action</th></tr>
+        <tr><td>Leaver hands back a company laptop, it goes to a new starter</td><td>Autopilot reset (Entra joined only), or Wipe</td></tr>
+        <tr><td>Same, but the laptop is <strong>hybrid joined</strong></td><td>Wipe. Autopilot reset doesn't support hybrid joined devices</td></tr>
+        <tr><td>Company laptop stolen</td><td>Wipe (and secure the account)</td></tr>
+        <tr><td>Leaver with their own phone</td><td>Retire</td></tr>
+        <tr><td>New laptop full of trial software from the maker</td><td>Fresh Start</td></tr>
+        <tr><td>Lost iPhone that might turn up</td><td>Remote lock first, Wipe if it's gone for good</td></tr>
+      </table>
+      <p class="small">Autopilot reset also needs the Windows Recovery Environment turned on. If it fails with <code>0x80070032</code>, run <code>reagentc /enable</code> on the device.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. BitLocker with Intune</h2>
+      <p><strong>BitLocker</strong> is Windows disk encryption. If the laptop is stolen, the thief can't read the disk without the user's sign-in or the 48-digit <strong>recovery key</strong>.</p>
+      <h3>Create the policy</h3>
+      <ol class="steps">
+        <li><strong>Endpoint security → Disk encryption → Create Policy</strong>.</li>
+        <li><strong>Platform</strong>: Windows. <strong>Profile</strong>: <strong>BitLocker</strong>. <strong>Create</strong>.</li>
+        <li>Name it, for example <em>WIN-BitLocker-Silent</em>.</li>
+        <li>Set the settings for <strong>silent</strong> encryption (below).</li>
+        <li><strong>Assignments</strong>: a group of devices or users. <strong>Review + create</strong>.</li>
+      </ol>
+      <h3>Silent enablement: what's needed</h3>
+      <p>"Silent" means BitLocker turns on with no prompts, even for a standard user. Microsoft lists these requirements:</p>
+      <ul>
+        <li>The device is <strong>Entra joined</strong> or <strong>hybrid joined</strong>, has a <strong>TPM</strong> (1.2 or later), runs in <strong>UEFI</strong> mode with <strong>Secure Boot</strong> on, and has the <strong>Windows Recovery Environment</strong> available.</li>
+        <li><strong>Require Device Encryption</strong> = Enabled.</li>
+        <li><strong>Allow Warning For Other Disk Encryption</strong> = Disabled.</li>
+        <li><strong>Allow Standard User Encryption</strong> = Enabled (needed when users aren't local admins).</li>
+        <li>No startup PIN or startup key: <strong>Configure TPM startup PIN</strong> = Do not allow startup PIN with TPM, and <strong>Configure TPM startup key</strong> = Do not allow startup key with TPM.</li>
+      </ul>
+      <p>Recovery keys are then <strong>backed up to Entra ID automatically</strong> when the disk is encrypted. Also turn on <strong>Save BitLocker recovery information to Microsoft Entra ID</strong> and <strong>Client-driven recovery password rotation</strong>, so a key changes after it's been used.</p>
+      <h3>Check it worked</h3>
+      <p>Open <strong>Devices → Manage devices → Configuration</strong> → <strong>Monitor</strong> tab → <strong>Device encryption status</strong> (older guides call it <em>Devices → Monitor → Encryption report</em>). It shows <strong>TPM version</strong>, <strong>Encryption readiness</strong> and <strong>Encryption status</strong>. Select a device to read its <strong>Status details</strong>, such as "TPM isn't ready for BitLocker" or "WinRE isn't configured". Reporting can take up to 24 hours. On the PC, <code>manage-bde -status</code> in an admin prompt shows whether C: is protected.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Finding a BitLocker recovery key</h2>
+      <h3>In Intune</h3>
+      <ol class="steps">
+        <li><strong>Devices → All devices</strong> → select the device.</li>
+        <li>Under <strong>Monitor</strong>, select <strong>Recovery keys</strong>.</li>
+        <li>Find the key whose <strong>Key ID</strong> matches the one on the user's screen. Select <strong>Show Recovery Key</strong>.</li>
+      </ol>
+      <h3>In the Entra admin centre</h3>
+      <p><strong>Entra ID → Devices → All devices</strong> → the device → <strong>Show Recovery Key</strong>. The Devices overview also links to a <strong>BitLocker keys</strong> list you can search by Key ID.</p>
+      <h3>Who can see keys</h3>
+      <p>The device owner, or an admin with one of these Entra roles: <strong>Helpdesk Administrator</strong>, <strong>Cloud Device Administrator</strong>, <strong>Intune Administrator</strong>, <strong>Security Administrator</strong> or <strong>Security Reader</strong>. Every time a key is shown, an <strong>audit log</strong> entry is written (category <strong>KeyManagement</strong>). So only look when you have a ticket for it.</p>
+      <h3>User self-service</h3>
+      <p>Users can get their own key from another device: go to <code>aka.ms/aadrecoverykey</code>, sign in with the work account, select <strong>Devices</strong>, expand the PC and select <strong>View BitLocker Keys</strong>. This is allowed by default. Admins can turn it off with <strong>Restrict users from recovering the BitLocker key(s) for their owned devices</strong>.</p>
+      <p class="small">Domain-joined PCs that store keys in on-premises AD use the <strong>BitLocker Recovery</strong> tab on the computer object instead (it needs the BitLocker Recovery Password Viewer from RSAT).</p>
+    </section>
+
+    <section class="card">
+      <h2>4. BitLocker recovery screen tickets</h2>
+      <p>The user turns on their laptop and sees a blue <strong>BitLocker recovery</strong> screen asking for a 48-digit key. They can't work until it's entered.</p>
+      <ol class="steps">
+        <li><strong>Verify who you're talking to.</strong> Use your normal identity check. The key unlocks the whole disk, so never read it to an unverified caller.</li>
+        <li>Ask for the <strong>device name</strong> (or asset tag) and the <strong>Key ID</strong> shown on the screen.</li>
+        <li>Find the matching key in Intune or Entra (section 3). Check the Key ID matches.</li>
+        <li>Read out the 48 digits in groups of six. The screen checks each block, so typos are caught.</li>
+        <li><strong>Find the cause.</strong> Ask what changed: a BIOS or firmware update, a hardware repair, a changed boot setting. Microsoft lists firmware updates as a common trigger, and advises suspending BitLocker before updating firmware.</li>
+        <li><strong>Rotate the key</strong> afterwards: on the device in Intune select <strong>BitLocker key rotation</strong> (under <strong>…</strong> if hidden), unless automatic rotation is already on.</li>
+        <li>If many laptops hit recovery at once, it's a problem, not an incident: escalate it (Day 21).</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>5. Microsoft Defender: what's what</h2>
+      <table>
+        <tr><th>Product</th><th>What it is</th><th>Licence</th></tr>
+        <tr><td><strong>Microsoft Defender Antivirus</strong></td><td>The antivirus built into Windows. Real-time and cloud-delivered protection.</td><td>Free with Windows</td></tr>
+        <tr><td><strong>Defender for Endpoint Plan 1</strong></td><td>Antivirus plus attack surface reduction, central management, and manual responses like <strong>Isolate device</strong></td><td>Standalone, or in Microsoft 365 E3</td></tr>
+        <tr><td><strong>Defender for Endpoint Plan 2</strong></td><td>Adds full endpoint detection and response (EDR), automated investigation and advanced hunting</td><td>Standalone, or in Microsoft 365 E5</td></tr>
+        <tr><td><strong>Defender for Business</strong></td><td>For up to 300 users. Plan 1 features plus some Plan 2 ones (EDR, automated investigation), with simpler set-up</td><td>Included in <strong>Microsoft 365 Business Premium</strong>, or standalone</td></tr>
+      </table>
+      <p>Intune <strong>configures</strong> Defender (policies). The <strong>Microsoft Defender portal</strong> is where alerts, incidents and investigations happen. To link them: in the Defender portal turn on the <strong>Intune connection</strong> (<strong>System → Settings → Endpoints → General → Advanced features</strong>), then in Intune check <strong>Endpoint security → Defender for Endpoint</strong> shows <strong>Enabled</strong>. Onboard devices with an <strong>Endpoint detection and response</strong> policy.</p>
+    </section>
+
+    <section class="card">
+      <h2>6. Endpoint security policies</h2>
+      <p>Every type is created the same way: <strong>Endpoint security</strong> → the type → <strong>Create Policy</strong> → <strong>Platform</strong> → <strong>Profile</strong> → settings → assign.</p>
+      <table>
+        <tr><th>Policy type</th><th>Windows profiles</th><th>Used for</th></tr>
+        <tr><td><strong>Antivirus</strong></td><td>Microsoft Defender Antivirus; Microsoft Defender Antivirus exclusions; Windows Security experience; Defender Update controls</td><td>Real-time protection, scans, exclusions, tamper protection, update rings</td></tr>
+        <tr><td><strong>Firewall</strong></td><td>Windows Firewall; Windows Firewall rules</td><td>Firewall on for domain, private and public networks; allow or block rules</td></tr>
+        <tr><td><strong>Attack surface reduction</strong></td><td>Attack Surface Reduction Rules; Device control; Exploit protection; App and browser isolation</td><td>Blocking common attack tricks, USB control</td></tr>
+        <tr><td><strong>Endpoint detection and response</strong></td><td>Endpoint detection and response</td><td>Onboarding devices to Defender for Endpoint</td></tr>
+      </table>
+      <h3>Attack surface reduction (ASR) rules</h3>
+      <p>Each rule blocks something malware often does. Examples: <strong>Block all Office applications from creating child processes</strong>, <strong>Block executable content from email client and webmail</strong>, <strong>Block credential stealing from the Windows local security authority subsystem</strong>. A rule can be set to <strong>Block</strong>, <strong>Audit</strong> (log only) or <strong>Warn</strong>. Good practice is Audit on a pilot group first, so you don't break a line-of-business macro on the factory floor.</p>
+      <h3>Tamper protection</h3>
+      <p><strong>Tamper protection</strong> stops anyone, even a local admin or malware, from turning off real-time protection, cloud protection, behaviour monitoring or security updates, or adding exclusions. Changes may look like they worked, but they're blocked.</p>
+      <ol class="steps">
+        <li><strong>Endpoint security → Antivirus → Create Policy</strong>. Platform <strong>Windows</strong>, profile <strong>Windows Security experience</strong>.</li>
+        <li>Under <strong>Defender</strong>, set <strong>Tamper protection (device)</strong> to <strong>On</strong>. Assign it.</li>
+        <li>Check on a PC: <code>Get-MpComputerStatus | Select-Object IsTamperProtected, Real<wbr>Time<wbr>Protection<wbr>Enabled</code>. Both should be <strong>True</strong>.</li>
+      </ol>
+      <p class="small">The device must be onboarded to Defender for Endpoint (or Defender for Business) for Intune to manage tamper protection. Endpoint security and device configuration policies have equal weight; if two set the same setting differently, it shows as a <strong>conflict</strong>.</p>
+    </section>
+
+    <section class="card">
+      <h2>7. Checking threats and isolating a device</h2>
+      <h3>In Intune (1st and 2nd line)</h3>
+      <ul>
+        <li><strong>Endpoint security → Antivirus</strong> has <strong>Summary</strong>, <strong>Unhealthy endpoints</strong> (only devices with antivirus problems, such as real-time protection off or old signatures) and <strong>Active malware</strong>.</li>
+        <li><strong>Reports</strong> has the <strong>Antivirus agent status</strong> and <strong>Detected malware</strong> reports.</li>
+        <li>On a device: <strong>Quick Scan</strong>, <strong>Full Scan</strong> and <strong>Update Windows Defender security intelligence</strong> are remote actions.</li>
+      </ul>
+      <h3>In the Defender portal (2nd and 3rd line)</h3>
+      <ul>
+        <li><strong>Incidents</strong> groups related alerts. <strong>Assets → Devices</strong> lists onboarded devices.</li>
+        <li>On a device page the response actions include <strong>Run antivirus scan</strong>, <strong>Collect investigation package</strong>, <strong>Restrict app execution</strong> and <strong>Isolate device</strong>.</li>
+      </ul>
+      <h3>Isolate device</h3>
+      <p><strong>Isolate device</strong> cuts the PC off from the network but keeps its link to Defender, so the security team can still investigate. Use it when a device may be spreading malware or talking to an attacker. Select <strong>Isolate device</strong>, add a comment, <strong>Confirm</strong>. Selective isolation can keep <strong>Outlook and Teams</strong> working so the user can still be contacted.</p>
+      <ul>
+        <li>It's in Defender for Endpoint Plan 1, Plan 2 and Defender for Business. It needs the <strong>Active remediation actions</strong> permission.</li>
+        <li>Undo it with <strong>Release from isolation</strong>. It lifts automatically after <strong>7 days</strong>.</li>
+        <li>As 1st line, your job is to <strong>escalate fast</strong> with the device name, user, what they saw and when. Don't run your own clean-up on a possibly compromised PC.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "My laptop is asking for a BitLocker recovery key"</h3>
+      <p><strong>Symptom:</strong> After the weekend, a user's laptop shows the BitLocker recovery screen. Several others on the same model report it too.<br>
+      <strong>Cause:</strong> A BIOS/firmware update was installed without BitLocker being suspended, so the TPM no longer trusted the boot.<br>
+      <strong>Fix:</strong> Verify the user. Ask for the device name and Key ID. <strong>Devices → All devices</strong> → device → <strong>Monitor → Recovery keys → Show Recovery Key</strong>. Read the 48 digits. Once in, rotate the key. Because several devices are affected, link the tickets and escalate as a problem so firmware updates suspend BitLocker in future.</p>
+      <h3>Ticket 2: "I left my work laptop on the train"</h3>
+      <p><strong>Symptom:</strong> A user reports a company laptop lost at 08:10. It was last seen yesterday.<br>
+      <strong>Cause:</strong> Lost device. The risk is data and access, not the hardware.<br>
+      <strong>Fix:</strong> Reset the user's password and revoke their sessions. In Intune check <strong>Last check-in</strong> and that the encryption report shows it encrypted. With approval, <strong>Remove data → Wipe</strong>. The wipe runs when it next goes online; BitLocker protects it until then. Record the time, approver and asset tag, and tell the data protection lead if your process requires it.</p>
+      <h3>Ticket 3: "Please wipe Sam's phone, it's his last day"</h3>
+      <p><strong>Symptom:</strong> A manager asks for a leaver's iPhone to be wiped. It's Sam's personal phone, enrolled for email.<br>
+      <strong>Cause:</strong> Wrong action requested. Wiping a personal phone would erase Sam's photos and data.<br>
+      <strong>Fix:</strong> Check <strong>Ownership</strong> on the device's Overview. For a personal device use <strong>Remove data → Retire</strong>: company apps, email and profiles go, personal data stays. Explain the difference to the manager. Only wipe company-owned devices.</p>
+      <h3>Ticket 4: "Defender keeps deleting a tool I need, and I can't turn it off"</h3>
+      <p><strong>Symptom:</strong> An engineer, who is a local admin, tries to switch off real-time protection. The setting flips back or is greyed out.<br>
+      <strong>Cause:</strong> <strong>Tamper protection</strong> is on, and the tool was detected as unwanted or malicious.<br>
+      <strong>Fix:</strong> Don't try to get round it. Get the tool's name, version and where it came from. Raise it with the security team, who can check the detection and, if safe, add a proper exclusion or indicator through policy.</p>
+      <h3>Ticket 5: "The encryption report says a new laptop isn't encrypted"</h3>
+      <p><strong>Symptom:</strong> One laptop shows <strong>Not encrypted</strong> a day after setup. Others from the same order are fine.<br>
+      <strong>Cause:</strong> A silent-enablement requirement isn't met. Common ones: TPM turned off in the firmware, legacy BIOS mode instead of UEFI, or the Windows Recovery Environment disabled.<br>
+      <strong>Fix:</strong> Select the device in the encryption report and read <strong>Status details</strong>. On the PC check <code>manage-bde -status</code>, <code>tpm.msc</code> and <code>reagentc /info</code>. Fix the cause (for WinRE, <code>reagentc /enable</code>), then <strong>Sync</strong> and recheck.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Wiping when you meant Retire.</strong> Check ownership first. A wipe of a personal phone destroys someone's photos.</li>
+        <li><strong>Wiping the wrong device.</strong> Match the serial number and primary user, not just the name.</li>
+        <li><strong>Expecting Remote lock on a Windows PC.</strong> It isn't supported. Secure the account and, if needed, wipe.</li>
+        <li><strong>Autopilot reset on a hybrid joined PC.</strong> Not supported. Use Wipe.</li>
+        <li><strong>Giving out a recovery key without checking identity.</strong> It unlocks the whole disk.</li>
+        <li><strong>Forgetting the root cause.</strong> One recovery screen is a ticket. Ten after a firmware update is a problem.</li>
+        <li><strong>Retiring or deleting an Entra joined PC without saving its recovery key.</strong> Note the key and local admin details first.</li>
+        <li><strong>Turning ASR rules straight to Block.</strong> Pilot in Audit first.</li>
+        <li><strong>Tip:</strong> actions only run when the device checks in. "Pending" usually means it's offline.</li>
+        <li><strong>Tip:</strong> <code>Get-MpComputerStatus</code> on the PC quickly shows whether real-time protection and tamper protection are on, and how old the signatures are.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Retire</dt><dd>Removes company data and unenrols the device. Personal data stays.</dd>
+        <dt>Wipe</dt><dd>Factory reset that removes all data. Can't be undone.</dd>
+        <dt>Fresh Start</dt><dd>Removes apps (including preinstalled OEM apps) from a Windows PC, optionally keeping user files.</dd>
+        <dt>Autopilot reset</dt><dd>Cleans a Windows device for the next user while keeping its Entra join and Intune enrolment.</dd>
+        <dt>BitLocker</dt><dd>Windows full-disk encryption.</dd>
+        <dt>TPM</dt><dd>Trusted Platform Module. A chip that stores the encryption key and checks the PC hasn't been tampered with at boot.</dd>
+        <dt>Recovery key</dt><dd>The 48-digit number that unlocks a BitLocker disk when the TPM can't.</dd>
+        <dt>Key ID</dt><dd>The identifier on the recovery screen, used to find the right key.</dd>
+        <dt>Silent enablement</dt><dd>BitLocker turning on through policy with no prompts to the user.</dd>
+        <dt>Defender for Endpoint</dt><dd>Microsoft's endpoint security platform. Plan 1 and Plan 2.</dd>
+        <dt>Defender for Business</dt><dd>Defender for Endpoint for organisations up to 300 users. Included in Business Premium.</dd>
+        <dt>ASR rules</dt><dd>Attack surface reduction rules that block common malware behaviour.</dd>
+        <dt>Tamper protection</dt><dd>Stops Defender's key settings being switched off, even by local admins.</dd>
+        <dt>Isolate device</dt><dd>Cuts a device off the network while keeping its connection to Defender.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"In nearly ten years of IT support at a manufacturer I've dealt with plenty of lost devices and locked-out users. I'm newer to Intune and I'm studying cyber security, so I've been practising these actions on a test VM in a trial tenant. I know Retire is for personal devices and Wipe for company ones, and that a wipe can't be undone, so I'd confirm ownership and approval first. For a BitLocker recovery screen, I'd verify the user, match the Key ID, give them the key from Intune or Entra, then look for the cause and rotate the key."</blockquote>
+      <p class="small">Only say "I've been practising on a test VM" once you've done this lesson's hands-on task.</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"What's the difference between Retire and Wipe?"</h3>
+      <p>Retire removes only what the company put on the device: apps, email, profiles and certificates, and unenrols it. Personal data stays, so it's right for BYOD. Wipe is a factory reset that removes everything, so it's for company-owned devices that are lost, stolen or being reissued. A wipe can't be reversed, so I'd always check ownership and get approval.</p>
+      <h3>"A user is stuck on the BitLocker recovery screen. What do you do?"</h3>
+      <p>Verify their identity, then get the device name and the Key ID from the screen. Find the matching key in Intune under the device's Recovery keys, or in Entra ID, and read it out. Then I'd find out why it happened, for example a firmware update, rotate the key, and escalate if other devices are affected.</p>
+      <h3>"What's tamper protection?"</h3>
+      <p>It's a Defender feature that stops anyone, even a local admin or malware, turning off real-time protection, cloud protection or security updates, or adding exclusions. It's managed centrally, for example through an Intune antivirus policy, so changes have to go through IT.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. A leaver's personal phone is enrolled in Intune. Which action do you use?</p>
+        <button class="opt">Wipe</button><button class="opt" data-right>Retire</button><button class="opt">Autopilot reset</button>
+        <div class="why">Retire removes company apps, data and profiles and unenrols the device, but leaves personal data alone. Wipe would erase everything.</div>
+      </div>
+      <div class="q">
+        <p>2. Where does Intune's silent BitLocker policy store recovery keys?</p>
+        <button class="opt">On a USB stick given to the user</button><button class="opt">In the user's OneDrive</button><button class="opt" data-right>In Microsoft Entra ID</button>
+        <div class="why">With silent enablement, keys are backed up to Entra ID automatically. You see them in Intune (device → Recovery keys) or Entra.</div>
+      </div>
+      <div class="q">
+        <p>3. A Windows laptop is lost. Why can't you use Remote lock?</p>
+        <button class="opt">It needs Defender for Endpoint Plan 2</button><button class="opt" data-right>Intune's Remote lock doesn't support Windows</button><button class="opt">The laptop must be hybrid joined</button>
+        <div class="why">Remote lock works on iOS/iPadOS, macOS and Android, not Windows. For a lost Windows laptop, secure the account and wipe it.</div>
+      </div>
+      <div class="q">
+        <p>4. What does Isolate device do in the Defender portal?</p>
+        <button class="opt">Wipes the device</button><button class="opt">Turns off BitLocker</button><button class="opt" data-right>Cuts it off the network but keeps its connection to Defender</button>
+        <div class="why">Isolation stops a compromised PC spreading or talking to an attacker, while the security team can still investigate. Release from isolation undoes it.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <p><strong>Only do this on your test VM.</strong> Wipe and reset actions destroy data. Never run them on your own PC or a real work device. Take a VirtualBox snapshot first.</p>
+      <ol class="steps">
+        <li>Use your <strong>Microsoft 365 Business Premium trial</strong> (it includes Intune and Defender for Business) and your <strong>Windows 11 Enterprise evaluation</strong> VM, Entra joined and enrolled (Day 16 or Day 19). In the VM's settings, check EFI, Secure Boot and TPM 2.0 are on.</li>
+        <li>Create a BitLocker policy: <strong>Endpoint security → Disk encryption → Create Policy → Windows → BitLocker</strong>, with the silent settings from section 2. Assign it to a group containing the VM.</li>
+        <li>On the VM, <strong>Sync</strong>. After a while run <code>manage-bde -status</code>. Then check <strong>Device encryption status</strong> (section 2). It can take a while to report.</li>
+        <li>Open the device → <strong>Monitor → Recovery keys → Show Recovery Key</strong>. Find the same key in the Entra admin centre. Then, signed in as the test user, open <code>aka.ms/aadrecoverykey</code> and find it there too.</li>
+        <li>Create an Antivirus policy with the <strong>Windows Security experience</strong> profile and <strong>Tamper protection (device)</strong> = On. Optional: in the Defender portal turn on the Intune connection and onboard the VM with an EDR policy.</li>
+        <li>On the VM run <code>Get-MpComputerStatus | Select-Object IsTamperProtected, Real<wbr>Time<wbr>Protection<wbr>Enabled</code>. Try turning off real-time protection in Windows Security and note what happens.</li>
+        <li>In Intune run <strong>Quick Scan</strong>, then <strong>Sync</strong>, on the VM. Look at <strong>Endpoint security → Antivirus</strong>.</li>
+        <li>Finally, on the <strong>test VM only</strong>: <strong>Remove data → Wipe</strong> with <strong>keep enrollment state and associated user account</strong> ticked. Watch what survives. Restore your snapshot afterwards.</li>
+        <li>Write two sentences: "When I'd use Retire, Wipe and Autopilot reset, and how I'd handle a BitLocker recovery call."</li>
+      </ol>
+      <p class="small">If the VM won't encrypt, read <strong>Status details</strong> in the encryption report. A missing TPM or disabled recovery environment is the usual cause, and is good troubleshooting practice.</p>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/intune/device-management/actions/">Microsoft Learn – Remote device actions in Intune</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-management/actions/wipe">Microsoft Learn – Device action: Wipe</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-management/actions/retire">Microsoft Learn – Device action: Retire</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-management/actions/fresh-start">Microsoft Learn – Device action: Fresh Start</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-management/actions/autopilot-reset">Microsoft Learn – Device action: Autopilot reset</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-management/actions/remote-lock">Microsoft Learn – Device action: Remote lock</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-management/actions/sync">Microsoft Learn – Device action: Sync</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-management/actions/restart">Microsoft Learn – Device action: Restart</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/autopilot/windows-autopilot-reset">Microsoft Learn – Windows Autopilot Reset</a></li>
+        <li><a href="https://learn.microsoft.com/intune/device-management/monitor-encryption">Microsoft Learn – Monitor device encryption with Intune</a></li>
+        <li><a href="https://learn.microsoft.com/mem/intune/protect/encrypt-devices">Microsoft Learn – Manage BitLocker policy for Windows devices with Intune</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-process">Microsoft Learn – BitLocker recovery process</a></li>
+        <li><a href="https://learn.microsoft.com/entra/identity/devices/manage-device-identities">Microsoft Learn – Manage device identities (BitLocker keys)</a></li>
+        <li><a href="https://support.microsoft.com/help/4530477">Microsoft Support – Find your BitLocker recovery key</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/defender-business/mdb-overview">Microsoft Learn – What is Microsoft Defender for Business?</a></li>
+        <li><a href="https://learn.microsoft.com/defender-endpoint/defender-endpoint-plan-1">Microsoft Learn – Defender for Endpoint Plan 1</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-security/microsoft-defender/configure-integration">Microsoft Learn – Configure Defender for Endpoint with Intune</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-configuration/endpoint-security/manage-policies">Microsoft Learn – Manage endpoint security policies in Intune</a></li>
+        <li><a href="https://learn.microsoft.com/en-au/mem/intune/protect/endpoint-security-antivirus-policy">Microsoft Learn – Antivirus policy for endpoint security</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference">Microsoft Learn – Attack surface reduction rules reference</a></li>
+        <li><a href="https://learn.microsoft.com/defender-endpoint/prevent-changes-to-security-settings-with-tamper-protection">Microsoft Learn – Protect security settings with tamper protection</a></li>
+        <li><a href="https://learn.microsoft.com/en-my/defender-endpoint/manage-tamper-protection-intune">Microsoft Learn – Manage tamper protection using Intune</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/microsoft-365/business-premium/m365bp-review-threats-take-action">Microsoft Learn – Review detected threats (Business Premium)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/defender-business/mdb-reports">Microsoft Learn – Reports in Defender for Business</a></li>
+        <li><a href="https://learn.microsoft.com/defender-endpoint/respond-machine-alerts">Microsoft Learn – Take response actions on a device</a></li>
+        <li><a href="https://learn.microsoft.com/intune/fundamentals/role-based-access-control/overview">Microsoft Learn – Role-based access control in Intune</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-19-autopilot.html">← Day 19: Windows Autopilot</a>
+      <a href="day-21-itil-basics.html">Day 21: ITIL basics →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
