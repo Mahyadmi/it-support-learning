@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 17: Compliance and configuration profiles · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-17-compliance-config">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 4 · Day 17</p>
+      <h1>Compliance and configuration profiles</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Intune</span><span class="badge">Compliance + Conditional Access</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Once a device is enrolled (Day 16), Intune uses two kinds of policy. <strong>Configuration profiles</strong> <em>set</em> things: Wi-Fi, BitLocker, firewall, password rules. They're the cloud version of Group Policy. <strong>Compliance policies</strong> <em>check</em> things: is BitLocker on, is Windows up to date, is the phone jailbroken? The answer is <strong>Compliant</strong> or <strong>Not compliant</strong>.</p>
+      <p>That answer goes to Entra ID. A <strong>Conditional Access</strong> policy (Day 9) with <strong>Require device to be marked as compliant</strong> then decides whether the user can open email, Teams and SharePoint. When a user says "Outlook blocked me", this is often why.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: from settings to access</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="How compliance and configuration work: an enrolled device receives configuration profiles, a compliance policy checks it, non-compliance actions run after a grace period, the status is sent to Entra ID, and Conditional Access allows or blocks access">
+<defs><marker id="a17" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Device enrolled (Day 16)</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">It checks in and gets what is</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">assigned to its user or itself.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a17)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Configuration profiles</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Settings catalog, templates,</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">endpoint security: set it up.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a17)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Compliance policy checks</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">BitLocker, OS version, password,</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">firewall. Does it pass?</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a17)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">If not: actions run</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Email the user, grace period,</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">then mark it not compliant.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a17)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Status sent to Entra ID</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Compliant or Not compliant,</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">on the device object.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a17)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Conditional Access decides</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Require compliant device:</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">open email, or blocked.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>Microsoft Intune admin centre</strong> (intune.microsoft.com):
+          <ul>
+            <li><strong>Devices → Manage devices → Compliance</strong>: create compliance policies, the <strong>Monitor</strong> tab, and <strong>Retire noncompliant devices</strong>.</li>
+            <li><strong>Endpoint security → Device compliance → Compliance policy settings</strong>: the two tenant-wide settings. <strong>Notifications</strong> for email templates.</li>
+            <li><strong>Devices → Manage devices → Configuration → Create → New policy</strong>: configuration profiles.</li>
+            <li><strong>Endpoint security</strong>: Antivirus, Disk encryption, Firewall, Attack surface reduction, Account protection and more.</li>
+            <li><strong>Tenant administration → Assignment filters</strong> (also under <strong>Devices → Organize devices</strong>).</li>
+            <li><strong>Devices → All devices</strong> → a device → <strong>Device compliance</strong> or <strong>Device configuration</strong>: per-device results.</li>
+          </ul>
+        </li>
+        <li><strong>Microsoft Entra admin centre</strong> → <strong>Entra ID → Conditional Access → Policies</strong>. The same Conditional Access screens also open from Intune under <strong>Endpoint security → Conditional Access</strong>.</li>
+        <li><strong>On the device</strong>: Company Portal (<strong>Check access</strong>), and <strong>Settings → Accounts → Access work or school</strong> for sync and the diagnostic report.</li>
+      </ul>
+      <h3>Roles you'll meet</h3>
+      <table>
+        <tr><th>Role</th><th>What it lets you do</th></tr>
+        <tr><td>Help Desk Operator (Intune)</td><td>Remote tasks such as Sync, and assigning policies. Read device status.</td></tr>
+        <tr><td>Read Only Operator (Intune)</td><td>See policies, profiles and results. No changes.</td></tr>
+        <tr><td>Policy and Profile Manager (Intune)</td><td>Create and edit compliance policies and configuration profiles.</td></tr>
+        <tr><td>Endpoint Security Manager (Intune)</td><td>Endpoint security policies, security baselines and device compliance.</td></tr>
+        <tr><td>Conditional Access Administrator (Entra)</td><td>Create and change Conditional Access policies.</td></tr>
+      </table>
+      <p class="small">As 1st line, you'll mostly read results and press Sync. Changing a policy that's assigned to everyone is a change request, not a ticket fix.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. Compliance policies: the rules a device must pass</h2>
+      <p>A compliance policy is a list of checks for one platform. Each platform needs its own policy. You can assign it to <strong>user groups</strong> (Intune checks all that user's devices) or <strong>device groups</strong>.</p>
+      <h3>Typical checks</h3>
+      <table>
+        <tr><th>Platform</th><th>Example settings (exact names)</th></tr>
+        <tr><td>Windows</td><td><strong>Require BitLocker</strong>, <strong>Require Secure Boot to be enabled on the device</strong>, <strong>Minimum OS version</strong>, <strong>Firewall</strong>, <strong>Antivirus</strong>, <strong>Microsoft Defender Antimalware</strong>, <strong>Require the device to be at or under the machine risk score</strong> (Defender for Endpoint)</td></tr>
+        <tr><td>iOS/iPadOS</td><td><strong>Jailbroken devices</strong>, <strong>Minimum OS version</strong>, <strong>Require a password to unlock mobile devices</strong>, <strong>Minimum password length</strong></td></tr>
+        <tr><td>Android Enterprise</td><td>Separate policies for <em>fully managed, dedicated and corporate-owned work profile</em> and for <em>personally-owned work profile</em></td></tr>
+      </table>
+      <p>Some failures fix themselves: on iOS, a missing passcode is <strong>remediated</strong> because the phone forces the user to set one. Others are <strong>quarantined</strong>: Intune can't fix missing encryption on Windows, so the device is just reported, and Company Portal tells the user what to do.</p>
+      <h3>Create a compliance policy</h3>
+      <ol class="steps">
+        <li>Sign in as at least a <strong>Policy and Profile Manager</strong>. Go to <strong>Devices → Manage devices → Compliance → Create policy</strong>.</li>
+        <li>Choose the <strong>Platform</strong>, for example <strong>Windows 10 and later</strong>, and select <strong>Create</strong>.</li>
+        <li><strong>Basics</strong>: a clear name, such as <em>CP-Windows-Baseline</em>, and a description.</li>
+        <li><strong>Compliance settings</strong>: expand the sections (such as Device health, Device properties and System security) and set what you need.</li>
+        <li><strong>Actions for noncompliance</strong>: see section 2.</li>
+        <li><strong>Scope tags</strong> if your company uses them, then <strong>Assignments</strong> → <strong>Add groups</strong>.</li>
+        <li><strong>Review + create</strong> → <strong>Create</strong>.</li>
+      </ol>
+      <p class="small"><strong>Require BitLocker</strong> is only measured when Windows starts. After BitLocker finishes encrypting, the PC must <strong>restart</strong> before it shows as compliant.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Actions for non-compliance and the grace period</h2>
+      <p>Every compliance policy has a built-in action, <strong>Mark device non-compliant</strong>, set to <strong>0 days</strong> (straight away). You can add more:</p>
+      <table>
+        <tr><th>Action</th><th>Notes</th></tr>
+        <tr><td><strong>Send email to end user</strong></td><td>All platforms. Uses a template from <strong>Endpoint security → Device compliance → Notifications</strong>. Can repeat.</td></tr>
+        <tr><td><strong>Send push notification to end user</strong></td><td>iOS/iPadOS and Android only.</td></tr>
+        <tr><td><strong>Remotely lock the noncompliant device</strong></td><td>iOS/iPadOS, macOS, Android. Not Windows.</td></tr>
+        <tr><td><strong>Add device to retire list</strong></td><td>Puts it on a list. An admin must still confirm the retire on the <strong>Retire noncompliant devices</strong> tab.</td></tr>
+      </table>
+      <h3>The grace period</h3>
+      <p>Each action has a <strong>schedule</strong> in days after the device fails (0 to 365). If you move <strong>Mark device non-compliant</strong> from 0 to, say, 3 days, you've created a <strong>grace period</strong>. The device shows <strong>In grace period</strong>, the user keeps working, and they get time to fix it. For example:</p>
+      <ol class="steps">
+        <li>Day 0: <strong>Send email to end user</strong> ("Please restart to finish updates").</li>
+        <li>Day 3: <strong>Mark device non-compliant</strong>. Conditional Access now blocks the device.</li>
+      </ol>
+      <p class="small">A grace period is kinder for things like an OS update. For serious problems, such as a jailbroken phone, keep it at 0 days.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. The two tenant-wide settings</h2>
+      <p>Go to <strong>Endpoint security → Device compliance → Compliance policy settings</strong>. These apply to every device, like a built-in policy.</p>
+      <table>
+        <tr><th>Setting</th><th>Default</th><th>What it means</th></tr>
+        <tr><td><strong>Mark devices with no compliance policy assigned as</strong></td><td>Compliant</td><td>If a device gets no compliance policy, is it trusted? Microsoft recommends <strong>Not compliant</strong> when you use Conditional Access, so nothing slips through untested.</td></tr>
+        <tr><td><strong>Compliance status validity period (days)</strong></td><td>30</td><td>A device must report its compliance within this time (1 to 120 days). If it doesn't, it becomes not compliant.</td></tr>
+      </table>
+      <p>If a user sees "No compliance policies have been assigned" in Company Portal, the first setting is set to Not compliant and their device isn't in any compliance policy's group.</p>
+      <p>A device that hasn't checked in for <strong>30 days or more</strong> gets a repair flow in Company Portal. Intune tries one more check-in. If that fails, it retires the device so the user can enrol again.</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Conditional Access: where compliance bites</h2>
+      <p>On its own, "Not compliant" is just a label. It only blocks access when a <strong>Conditional Access</strong> policy uses it. Conditional Access needs <strong>Entra ID P1</strong> (included in Business Premium). Day 9 covers Conditional Access in full; here's the device part.</p>
+      <ol class="steps">
+        <li>Create and assign the compliance policies <strong>first</strong>. Check at least one device is compliant.</li>
+        <li>Sign in to the Entra admin centre as at least a <strong>Conditional Access Administrator</strong>. Go to <strong>Entra ID → Conditional Access → Policies → New policy</strong>.</li>
+        <li><strong>Users</strong>: include <strong>All users</strong> (or a pilot group). <strong>Exclude</strong> your emergency access (break-glass) accounts.</li>
+        <li><strong>Target resources</strong>: All resources, or just Office 365 for a pilot.</li>
+        <li><strong>Grant</strong>: tick <strong>Require device to be marked as compliant</strong> → <strong>Select</strong>.</li>
+        <li>Set <strong>Enable policy</strong> to <strong>Report-only</strong> and <strong>Create</strong>. Check the results before switching it <strong>On</strong>.</li>
+      </ol>
+      <ul>
+        <li>This doesn't block <strong>Intune enrolment</strong> itself, so new devices can still enrol and become compliant.</li>
+        <li>On iPhone, Android, Mac and some browsers, the user is asked to <strong>pick a certificate</strong> the first time. They must select it, or they'll be blocked.</li>
+        <li>A personal phone that isn't enrolled can never be "compliant". If your company allows BYOD without enrolment, that's done with app protection (MAM) and a different grant control, not this one.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>5. Configuration profiles: setting things up</h2>
+      <p>Configuration profiles push settings to devices. There are three main places to build them:</p>
+      <table>
+        <tr><th>Type</th><th>Use it for</th></tr>
+        <tr><td><strong>Settings catalog</strong></td><td>Every setting in one searchable list. Closest to Group Policy, and includes Windows ADMX administrative templates.</td></tr>
+        <tr><td><strong>Templates</strong></td><td>Ready-made groups of settings for one job: Wi-Fi, VPN, email, kiosk, certificates.</td></tr>
+        <tr><td><strong>Endpoint security</strong></td><td>Security-focused policies: Antivirus, Disk encryption (BitLocker, FileVault), Firewall, Endpoint detection and response, Attack surface reduction, Account protection. Plus <strong>security baselines</strong>: Microsoft's recommended settings.</td></tr>
+      </table>
+      <h3>Create a settings catalog profile</h3>
+      <ol class="steps">
+        <li>Sign in as at least a <strong>Policy and Profile Manager</strong>. Go to <strong>Devices → Manage devices → Configuration → Create → New policy</strong>.</li>
+        <li><strong>Platform</strong>: Windows 10 and later. <strong>Profile type</strong>: <strong>Settings catalog</strong> → <strong>Create</strong>.</li>
+        <li><strong>Basics</strong>: name and description.</li>
+        <li><strong>Configuration settings</strong> → <strong>Add settings</strong>. Search by keyword (such as <em>BitLocker</em> or <em>Edge</em>) or browse a category. Tick the settings, then close the picker.</li>
+        <li>Set each value. The minus sign (<strong>−</strong>) removes a setting, the same as Not configured.</li>
+        <li>Add <strong>Scope tags</strong> if used, then <strong>Assignments</strong>, then <strong>Review + create → Create</strong>.</li>
+      </ol>
+      <p>Windows profiles can also have <strong>applicability rules</strong>: <strong>Assign profile if</strong> or <strong>Don't assign profile if</strong> the OS edition or OS version matches. Devices that don't match show <strong>Not applicable</strong>.</p>
+      <h3>Removing a profile</h3>
+      <p>Taking a profile away doesn't always undo it. On Windows it depends on the setting: some are removed, some stay ("tattooing"). Wi-Fi, VPN, certificate and email profiles are removed. On Android, settings aren't removed. Plan the "undo" before you deploy.</p>
+    </section>
+
+    <section class="card">
+      <h2>6. Assignments: groups and filters</h2>
+      <p>A policy does nothing until it's assigned. Open the policy → <strong>Properties</strong> → <strong>Assignments</strong> → <strong>Edit</strong>. Then <strong>Review + Save</strong>, then <strong>Save</strong>.</p>
+      <ul>
+        <li><strong>Included groups</strong> and <strong>Excluded groups</strong>, or <strong>Add all users</strong> / <strong>Add all devices</strong>.</li>
+        <li>Keep <strong>user</strong> settings on <strong>user</strong> groups and <strong>device</strong> settings on <strong>device</strong> groups.</li>
+        <li><strong>Don't mix</strong>: including a user group and excluding a device group (or the reverse) is <strong>not supported</strong>. The exclusion is ignored.</li>
+        <li>Avoid <strong>dynamic device groups</strong> as exclusions. Group processing is slow (Day 7), so the policy can land before the exclusion catches up.</li>
+      </ul>
+      <h3>Assignment filters</h3>
+      <p>A filter narrows an assignment using device properties, checked when the device checks in. It's faster than waiting for a dynamic group. Example: give a profile to all of Sales, but only to company-owned devices:</p>
+      <ol class="steps">
+        <li><strong>Tenant administration → Assignment filters → Create</strong>. Choose <strong>Managed devices</strong> and the platform.</li>
+        <li>Rule: <code>(device.deviceOwnership -eq "Corporate")</code>. Other properties include <code>device.manufacturer</code> and <code>device.model</code>.</li>
+        <li>In the policy's assignment, pick the filter and choose <strong>Include filtered devices in assignment</strong> (or <strong>Exclude filtered devices in assignment</strong>).</li>
+      </ol>
+      <p class="small">Up to 200 filters per tenant. <em>Managed apps</em> filters are for app protection policies only, not for compliance or configuration.</p>
+    </section>
+
+    <section class="card">
+      <h2>7. Monitoring and conflicts</h2>
+      <h3>A configuration profile</h3>
+      <p><strong>Devices → Manage devices → Configuration → Policies</strong> tab → select the profile. Under <strong>Device and user check-in status</strong>:</p>
+      <table>
+        <tr><th>Status</th><th>Meaning</th></tr>
+        <tr><td>Succeeded</td><td>Applied.</td></tr>
+        <tr><td>Error</td><td>Failed. Usually shows an error code.</td></tr>
+        <tr><td>Conflict</td><td>Two policies set the same setting differently. Needs an admin.</td></tr>
+        <tr><td>Pending</td><td>The device hasn't checked in since.</td></tr>
+        <tr><td>Not applicable</td><td>The device can't use it, for example the wrong OS version.</td></tr>
+      </table>
+      <p>Select <strong>View report</strong> for each device, or <strong>Per setting status</strong> to see which setting failed.</p>
+      <h3>A compliance policy</h3>
+      <p><strong>Devices → Manage devices → Compliance</strong> → the policy → <strong>Monitor</strong> tab. Use <strong>View report</strong> and the <strong>Per-setting status</strong> tile. Overall device states are <strong>Compliant</strong>, <strong>In grace period</strong>, <strong>Not evaluated</strong> (new, or hasn't checked in since the change) and <strong>Not compliant</strong>. A setting stuck in <strong>Error</strong> keeps the old state for up to 7 days, then counts as not compliant.</p>
+      <h3>Finding a conflict on one device</h3>
+      <ol class="steps">
+        <li><strong>Devices → All devices</strong> → the device → <strong>Device configuration</strong>.</li>
+        <li>Select a profile to see its settings on this device.</li>
+        <li>Select a row that says <strong>Conflict</strong>. Intune lists every policy that contains that setting.</li>
+        <li>Change the setting in one of them, or change who they're assigned to. Intune won't pick a winner for you.</li>
+      </ol>
+      <p class="small">Rules to remember: <strong>compliance settings win over configuration settings</strong>. All other policy types (settings catalog, templates, endpoint security, baselines) count equally, so the same setting in two of them is a conflict.</p>
+    </section>
+
+    <section class="card">
+      <h2>8. Troubleshooting step by step</h2>
+      <ol class="steps">
+        <li><strong>Last check-in.</strong> <strong>Devices → All devices</strong> → the device. Old check-in? Fix that first (network, power, signed out).</li>
+        <li><strong>Sync.</strong> Admin: the <strong>Sync</strong> button. User on Windows: <strong>Settings → Accounts → Access work or school</strong> → account → <strong>Info</strong> → <strong>Sync</strong>. Phone: Company Portal → <strong>Settings → Sync</strong>.</li>
+        <li><strong>Check access.</strong> In Company Portal for Windows: <strong>Devices</strong> → the device → <strong>Check access</strong>. It shows <em>Can access company resources</em>, <em>Cannot access company resources</em>, or <em>Can access company resources, but action required</em>, with a <strong>Resolve</strong> link for each problem. On phones: Company Portal → <strong>Devices → Check Status</strong>.</li>
+        <li><strong>Which setting?</strong> <strong>Device compliance</strong> and <strong>Device configuration</strong> on the device page. Look for Not compliant, Error and Conflict.</li>
+        <li><strong>Is it assigned?</strong> Check the user or device is in the included group, not excluded, and passes any filter. After a group change, removal can take <strong>7 hours or more</strong> to reach the device.</li>
+        <li><strong>MDM diagnostic report (Windows).</strong> <strong>Access work or school</strong> → the account → <strong>Info</strong> → <strong>Create report</strong> → <strong>Export</strong>. The report goes to <code style="overflow-wrap:anywhere">C:\Users\Public\Documents\MDMDiagnostics</code>. Open the HTML report there to see the MDM policies the PC received. Attach it when you escalate.</li>
+        <li><strong>Event Viewer.</strong> <strong>Applications and Services Logs → Microsoft → Windows</strong> → the <strong>DeviceManagement-Enterprise-Diagnostics-Provider</strong> folder → <strong>Admin</strong>. It logs MDM errors with codes.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "I turned BitLocker on, but Outlook still says my device isn't compliant"</h3>
+      <p><strong>Symptom:</strong> The user got a compliance email. BitLocker now shows as on. Company Portal still says <em>Cannot access company resources</em>.<br>
+      <strong>Cause:</strong> <strong>Require BitLocker</strong> is only measured when Windows starts. The PC hasn't restarted since encryption finished.<br>
+      <strong>Fix:</strong> Ask the user to restart. Then in Company Portal: <strong>Devices</strong> → the device → <strong>Check access</strong>. Confirm in Intune under <strong>Device compliance</strong> that the BitLocker setting is now Compliant.</p>
+      <h3>Ticket 2: "My new laptop can't open Teams"</h3>
+      <p><strong>Symptom:</strong> A new starter's laptop enrolled 20 minutes ago. Teams and Outlook say the device must be compliant.<br>
+      <strong>Cause:</strong> The device is <strong>Not evaluated</strong> or still applying policies. Conditional Access is working as designed.<br>
+      <strong>Fix:</strong> Press <strong>Sync</strong> in Intune and ask the user to run <strong>Check access</strong> in Company Portal. New devices check in every few minutes at first, so it usually clears within the hour. If it stays not compliant, read <strong>Device compliance</strong> to see which setting fails, for example an old OS version needing updates.</p>
+      <h3>Ticket 3: "The firewall setting won't apply on one team's laptops"</h3>
+      <p><strong>Symptom:</strong> A profile shows <strong>Conflict</strong> for some devices. The setting never changes on them.<br>
+      <strong>Cause:</strong> A settings catalog profile and an Endpoint security <strong>Firewall</strong> policy both set the same value differently, and both reach those laptops.<br>
+      <strong>Fix:</strong> <strong>Devices → All devices</strong> → one affected laptop → <strong>Device configuration</strong> → select the Conflict row. Note both policy names. Escalate to the policy owner to keep the setting in one place. Don't edit a tenant-wide policy from a ticket.</p>
+      <h3>Ticket 4: "I'm back from leave and I'm locked out of email"</h3>
+      <p><strong>Symptom:</strong> A user's laptop was off for six weeks. Now it shows <strong>Not compliant</strong>, though nothing on it changed.<br>
+      <strong>Cause:</strong> It didn't report compliance within the <strong>Compliance status validity period</strong> (30 days by default). After 30 days without a check-in, Company Portal may also start its repair flow.<br>
+      <strong>Fix:</strong> Connect the laptop to the internet, sign in and <strong>Sync</strong> from <strong>Access work or school</strong>. Install pending updates and restart. Run <strong>Check access</strong>. If Intune retired it, follow Company Portal's steps to enrol again.</p>
+      <h3>Ticket 5: "My own iPhone stopped getting work email"</h3>
+      <p><strong>Symptom:</strong> After a Conditional Access change, a user's personal iPhone can't get work email in Outlook. Their company laptop still works.<br>
+      <strong>Cause:</strong> The new policy requires a compliant device. The phone isn't enrolled, so it can't be compliant.<br>
+      <strong>Fix:</strong> Check the company's BYOD rule. If personal phones should enrol, help the user install <strong>Company Portal</strong> and enrol (Day 16), then <strong>Check Status</strong>. If they shouldn't, escalate: the policy may need a separate rule for personal phones using app protection. Don't exclude the user from the policy yourself.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Turning on Conditional Access before compliance is ready.</strong> Build and check compliance policies first, then use Report-only.</li>
+        <li><strong>Leaving "Mark devices with no compliance policy assigned as" on Compliant.</strong> Any device missing a policy is trusted by default.</li>
+        <li><strong>Forgetting break-glass accounts.</strong> Always exclude them from Conditional Access.</li>
+        <li><strong>No grace period for minor issues.</strong> Users get blocked mid-meeting for an update they could install tonight.</li>
+        <li><strong>The same setting in two places.</strong> Settings catalog, templates, endpoint security and baselines all count equally. Pick one home per setting.</li>
+        <li><strong>Mixing user and device groups in include/exclude.</strong> It isn't supported. Use filters instead.</li>
+        <li><strong>Expecting instant results.</strong> Devices check in about every 8 hours once settled. Sync, then check again.</li>
+        <li><strong>Tip:</strong> "Pending" means the device hasn't checked in. "Not applicable" means it never will. Different fixes.</li>
+        <li><strong>Tip:</strong> Ask the user for a screenshot of Company Portal's <strong>Check access</strong> page. It names the exact failing setting.</li>
+        <li><strong>Tip:</strong> Attach the <strong>MDM diagnostic report</strong> when you escalate a Windows policy problem. 2nd line will ask for it.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Compliance policy</dt><dd>Rules a device must meet, such as BitLocker on or minimum OS version. The result is Compliant or Not compliant.</dd>
+        <dt>Configuration profile</dt><dd>A policy that pushes settings to devices. Intune's answer to Group Policy.</dd>
+        <dt>Settings catalog</dt><dd>One searchable list of every setting Intune can configure, including ADMX templates.</dd>
+        <dt>Endpoint security</dt><dd>The Intune area for security policies: antivirus, disk encryption, firewall and more.</dd>
+        <dt>Security baseline</dt><dd>A Microsoft-recommended group of security settings, ready to deploy.</dd>
+        <dt>Actions for noncompliance</dt><dd>What happens when a device fails: mark non-compliant, email, lock, add to retire list.</dd>
+        <dt>Grace period</dt><dd>Days between failing a check and being marked non-compliant. The device shows "In grace period".</dd>
+        <dt>Compliance status validity period</dt><dd>How long a device can go without reporting compliance before it's not compliant. Default 30 days.</dd>
+        <dt>Require device to be marked as compliant</dt><dd>The Conditional Access grant control that uses Intune compliance.</dd>
+        <dt>Assignment filter</dt><dd>A rule on device properties that narrows who gets a policy, checked at check-in.</dd>
+        <dt>Applicability rule</dt><dd>A Windows-only rule to apply a profile by OS edition or version.</dd>
+        <dt>Conflict</dt><dd>Two policies set the same setting to different values. An admin must resolve it.</dd>
+        <dt>Tattooing</dt><dd>A Windows setting that stays after the profile is removed.</dd>
+        <dt>MDM diagnostic report</dt><dd>A Windows report of every MDM policy received. Made from Access work or school → Info.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I've supported users and their PCs for nearly ten years, and I'm now learning Intune in a Microsoft 365 Business Premium trial tenant. I understand the difference between configuration profiles, which set things, and compliance policies, which check them and feed Conditional Access. If a user is blocked because their device isn't compliant, I'd check the last check-in, sync it, and use Company Portal's Check access to find the failing setting, before I escalate with the MDM diagnostic report."</blockquote>
+      <p class="small">Keep "learning in a trial tenant" honest: only mention specific policies you built once you've done today's hands-on task.</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"What's the difference between a compliance policy and a configuration profile?"</h3>
+      <p>A configuration profile changes settings on the device, like turning on the firewall or setting up Wi-Fi. A compliance policy checks whether the device meets the rules and reports Compliant or Not compliant. Conditional Access can then use that result to allow or block access.</p>
+      <h3>"A user is blocked from Outlook because their device isn't compliant. What do you do?"</h3>
+      <p>I'd check the device in Intune: last check-in and which compliance setting fails. Then sync it and ask the user to run Check access in Company Portal, which shows the problem and a Resolve link. Common fixes are a restart after BitLocker or updates. If it's a policy problem, I'd escalate with the details.</p>
+      <h3>"Two policies set the same setting differently. What happens?"</h3>
+      <p>Intune shows a Conflict and doesn't choose for you, except that compliance settings win over configuration settings. I'd open the device's Device configuration page, find the Conflict row, note both policies and get the owner to keep the setting in just one.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. You want users to have 3 days to fix a problem before being blocked. What do you change?</p>
+        <button class="opt">The compliance status validity period</button><button class="opt" data-right>The schedule of "Mark device non-compliant" to 3 days</button><button class="opt">The device limit restriction</button>
+        <div class="why">Moving the Mark device non-compliant action from 0 to 3 days creates a grace period. The device shows "In grace period" meanwhile.</div>
+      </div>
+      <div class="q">
+        <p>2. BitLocker has finished encrypting, but "Require BitLocker" still fails. Most likely fix?</p>
+        <button class="opt">Delete the compliance policy</button><button class="opt">Turn off Secure Boot</button><button class="opt" data-right>Restart the PC, then check access</button>
+        <div class="why">Require BitLocker is measured at boot time, so the PC needs a restart before it reports compliant.</div>
+      </div>
+      <div class="q">
+        <p>3. Which Conditional Access grant control uses Intune compliance?</p>
+        <button class="opt">Require multifactor authentication</button><button class="opt" data-right>Require device to be marked as compliant</button><button class="opt">Block access</button>
+        <div class="why">"Require device to be marked as compliant" lets in only devices that Intune reports as compliant.</div>
+      </div>
+      <div class="q">
+        <p>4. A profile's report shows "Pending" for a device. What does it mean?</p>
+        <button class="opt" data-right>The device hasn't checked in since the profile was assigned</button><button class="opt">The setting conflicts with another policy</button><button class="opt">The device's OS can't use the profile</button>
+        <div class="why">Pending means waiting for a check-in. Sync the device. Conflict and Not applicable are different statuses.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <ol class="steps">
+        <li>Use your <strong>Microsoft 365 Business Premium trial</strong> and the <strong>Windows 11 Enterprise evaluation</strong> VM in <strong>VirtualBox</strong> that you enrolled on Day 16. Take a snapshot first.</li>
+        <li>Create a security group <em>Lab-Devices</em> with the VM in it (Day 7).</li>
+        <li><strong>Devices → Manage devices → Compliance → Create policy</strong> → Windows 10 and later. Set <strong>Firewall</strong> to Require, and <strong>Minimum OS version</strong> to a number higher than the VM's build (see <code>winver</code>), so it fails on purpose.</li>
+        <li>In <strong>Actions for noncompliance</strong>, add <strong>Send email to end user</strong> at 0 days, and change <strong>Mark device non-compliant</strong> to 1 day. Assign to <em>Lab-Devices</em>.</li>
+        <li>Sync the VM. Watch it go to <strong>In grace period</strong>. In the VM, install <strong>Company Portal</strong> from the Microsoft Store and run <strong>Check access</strong>. Read the message.</li>
+        <li>Lower the minimum OS version so the VM passes. Sync and check access again.</li>
+        <li><strong>Configuration → Create → New policy</strong> → Settings catalog. Search <em>Edge</em>, add one harmless setting you can see in the browser, and assign it to <em>Lab-Devices</em>. Check <strong>Per setting status</strong>.</li>
+        <li>In the VM: <strong>Access work or school</strong> → account → <strong>Info</strong> → <strong>Create report</strong>. Open the HTML report in <code style="overflow-wrap:anywhere">C:\Users\Public\Documents\MDMDiagnostics</code> and find your policy.</li>
+        <li>Optional: create a Conditional Access policy with <strong>Require device to be marked as compliant</strong> for a test user only, in <strong>Report-only</strong>. Never include your admin account.</li>
+        <li>Write two sentences: "The difference between compliance and configuration, and how I'd help a user blocked as non-compliant."</li>
+      </ol>
+      <p class="small">On your own phone, only look at Company Portal's <strong>Check Status</strong> page if you enrolled it on Day 16. Don't enrol it just for this lab.</p>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-security/compliance/overview">Microsoft Learn – Device compliance policies overview</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-security/compliance/create-policy">Microsoft Learn – Create a compliance policy</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-security/compliance/configure-noncompliance-actions">Microsoft Learn – Actions for noncompliance</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-security/compliance/ref-windows-settings">Microsoft Learn – Windows compliance settings</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-security/compliance/ref-ios-ipados-settings">Microsoft Learn – iOS/iPadOS compliance settings</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-security/compliance/monitor-policy">Microsoft Learn – Monitor device compliance</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-device-compliance">Microsoft Learn – Require device compliance with Conditional Access</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-security/conditional-access-integration/device-based-policies">Microsoft Learn – Device-based Conditional Access with Intune</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-configuration/create-device-profile">Microsoft Learn – Create a device configuration profile</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-configuration/settings-catalog/">Microsoft Learn – Settings catalog</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-configuration/endpoint-security/manage-policies">Microsoft Learn – Endpoint security policies</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-configuration/assign-device-profile">Microsoft Learn – Assign policies and profiles</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/fundamentals/filters/overview">Microsoft Learn – Assignment filters</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/fundamentals/filters/ref-device-properties">Microsoft Learn – Filter device properties</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-configuration/monitor-device-profile">Microsoft Learn – Monitor device profiles</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-configuration/troubleshoot-device-profiles">Microsoft Learn – Common questions: conflicts, refresh and removal</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/user-help/compliance/validate-device-access-windows">Microsoft Learn – Check access in Company Portal for Windows</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows/client-management/mdm-collect-logs">Microsoft Learn – Collect MDM logs</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control-reference">Microsoft Learn – Intune built-in roles reference</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-16-intune-overview.html">← Day 16: Intune overview and enrolment</a>
+      <a href="day-18-app-deployment.html">Day 18: Deploying apps with Intune →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
