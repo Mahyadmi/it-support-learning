@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 15: Troubleshooting Group Policy: gpupdate and gpresult · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-15-gpo-troubleshooting">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 3 · Day 15</p>
+      <h1>Troubleshooting Group Policy: gpupdate and gpresult</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Group Policy</span><span class="badge">Troubleshooting</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>When "the policy isn't working", don't guess. <code>gpupdate /force</code> makes the PC fetch and reapply its policies now. <code>gpresult /r</code> then tells you which GPOs <strong>applied</strong>, which were <strong>filtered out</strong> and why, and which domain controller the PC used. <code>gpresult /h</code> gives the same as a detailed web page.</p>
+      <p>If that's not enough, the <strong>Group Policy event logs</strong> show what failed. Most faults are simple: wrong OU, wrong group, no contact with a domain controller (often DNS or VPN), or a setting that waits for a restart. Rarer, but serious: <strong>SYSVOL replication</strong> problems, where domain controllers hand out different versions of a GPO.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: a Group Policy troubleshooting path</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="Group Policy troubleshooting path: check the user or PC is in the right OU, check it can reach a domain controller, refresh with gpupdate force, read gpresult to see if the GPO applied or was filtered out, dig deeper with the HTML report, event logs and GPMC status, then fix, test and document">
+<defs><marker id="a15" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Right OU, right group?</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Is the user or PC where the</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">GPO is linked, and allowed?</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a15)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Can it reach a DC?</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Network, DNS, VPN, clock.</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">nltest /dsgetdc:corp.local</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a15)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Refresh: gpupdate /force</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Some settings still need a</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">restart or a sign-out.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a15)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Read gpresult /r</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Applied, or filtered out?</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">The reason is listed.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a15)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Dig deeper</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">gpresult /h report, Event</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">Viewer, GPMC Status tab.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a15)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Fix, test, write it up</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Fix the cause, refresh, check</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">again, note it in the ticket.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>On the user's PC:</strong> Command Prompt or PowerShell for <code>gpupdate</code> and <code>gpresult</code>. Open it <strong>as administrator</strong> to see computer settings too. <strong>Event Viewer</strong> (<code>eventvwr.msc</code>) for the logs.</li>
+        <li><strong>Group Policy Management Console (GPMC):</strong> <strong>Group Policy Results</strong> (a report pulled from a remote PC), <strong>Group Policy Modeling</strong> ("what if"), and the <strong>Status</strong> tab for domain controller health.</li>
+        <li><strong>Active Directory Users and Computers</strong> (Day 12): check the user's and PC's OU and group membership.</li>
+        <li><strong>On domain controllers (2nd line and above):</strong> <code>dcdiag</code>, <code>repadmin</code>, the <strong>DFS Replication</strong> event log, and <code>dfsrmig</code>.</li>
+      </ul>
+      <h3>Who does what</h3>
+      <table>
+        <tr><th>Level</th><th>Typical Group Policy work</th></tr>
+        <tr><td>1st line</td><td>Run <code>gpupdate</code> and <code>gpresult</code>, restart or sign out, check OU and groups, collect a <code>gpresult /h</code> report for the ticket.</td></tr>
+        <tr><td>2nd line</td><td>GPMC results and modeling, event log analysis, fix links and filtering, remote refresh.</td></tr>
+        <tr><td>3rd line / AD team</td><td>Domain controller health, SYSVOL and AD replication, changes to Enforced or domain-wide GPOs.</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>1. A method that works every time</h2>
+      <ol class="steps">
+        <li><strong>Pin down the setting.</strong> Which exact setting is wrong? Is it in <strong>Computer</strong> or <strong>User</strong> Configuration? Is it a <strong>policy</strong> or a <strong>preference</strong> (Day 14)?</li>
+        <li><strong>Is it one person, one PC, or everyone?</strong> One user: think groups and OU. One PC: think OU, network, or the PC itself. Everyone: think the GPO, its link, or the domain controllers.</li>
+        <li><strong>Check the OU and groups</strong> in ADUC. Is the object in the OU the GPO is linked to? Is it in the filtering group?</li>
+        <li><strong>Check contact with a domain controller.</strong> <code>nltest /dsgetdc:corp.local</code> should name a DC. If not, look at DNS (Day 13), the network cable or Wi-Fi, and the VPN.</li>
+        <li><strong>Refresh:</strong> <code>gpupdate /force</code>. Accept a sign-out or restart if it asks.</li>
+        <li><strong>Read the result:</strong> <code>gpresult /r</code> as administrator. Did the GPO apply? If filtered, what reason?</li>
+        <li><strong>Still stuck?</strong> <code>gpresult /h</code>, the Group Policy Operational log, and GPMC.</li>
+        <li><strong>Write it down.</strong> Put the cause, the fix and the gpresult evidence in the ticket.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>2. gpupdate: refresh now</h2>
+      <p>By default, PCs refresh in the background every 90 minutes, plus a random 0–30 (Day 14). <code>gpupdate</code> does it now.</p>
+      <table>
+        <tr><th>Command</th><th>What it does</th></tr>
+        <tr><td><code>gpupdate</code></td><td>Applies only policy settings that have <strong>changed</strong>. Updates both computer and user.</td></tr>
+        <tr><td><code>gpupdate /force</code></td><td>Reapplies <strong>all</strong> settings, changed or not.</td></tr>
+        <tr><td><code>gpupdate /target:computer</code></td><td>Only computer settings. Use <code>/target:user</code> for only user settings.</td></tr>
+        <tr><td><code>gpupdate /wait:0</code></td><td>Seconds to wait before handing back the prompt. Default <strong>600</strong>. <code>0</code> = don't wait. Processing carries on in the background either way.</td></tr>
+        <tr><td><code>gpupdate /logoff</code></td><td>Signs out afterwards, for settings that only apply at sign-in, such as Folder Redirection.</td></tr>
+        <tr><td><code>gpupdate /boot</code></td><td>Restarts afterwards, for settings that only apply at startup, such as computer Software Installation.</td></tr>
+        <tr><td><code>gpupdate /sync</code></td><td>Makes the <strong>next</strong> startup and sign-in process policy fully before showing the desktop.</td></tr>
+      </table>
+      <p class="small">Plain <code>gpupdate</code> is gentler on the network. <code>/force</code> is fine for one PC on a ticket, but don't script it across hundreds of PCs.</p>
+      <h3>Refresh someone else's PC remotely</h3>
+      <ul>
+        <li><strong>GPMC:</strong> right-click an OU → <strong>Group Policy Update...</strong> → confirm. Every computer in that OU (and below) gets a refresh.</li>
+        <li><strong>PowerShell</strong> (GroupPolicy module, part of the RSAT tools): <code>Invoke-GPUpdate -Computer PC042 -Target User -RandomDelayInMinutes 0</code></li>
+        <li>Both work by creating a scheduled task on the PC that runs gpupdate. The PC's firewall must allow <strong>Remote Scheduled Tasks Management (RPC)</strong>, <strong>Remote Scheduled Tasks Management (RPC-EPMAP)</strong> and <strong>Windows Management Instrumentation (WMI-In)</strong>.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>3. gpresult: what actually applied</h2>
+      <p><code>gpresult</code> shows the <strong>Resultant Set of Policy (RSoP)</strong>: the end result after all GPOs, order, Enforced and filtering have been worked out. You must give an output option.</p>
+      <table>
+        <tr><th>Command</th><th>Use it for</th></tr>
+        <tr><td><code>gpresult /r</code></td><td>Summary: GPOs applied and filtered, DC used, groups. Start here.</td></tr>
+        <tr><td><code>gpresult /r /scope computer</code></td><td>Computer part only. Use <code>/scope user</code> for the user part.</td></tr>
+        <tr><td><code>gpresult /h C:\Temp\gp.html /f</code></td><td>Full HTML report. <code>/f</code> overwrites an existing file. Attach it to the ticket.</td></tr>
+        <tr><td><code>gpresult /v</code> or <code>/z</code></td><td>Long text output with settings. Redirect it: <code>gpresult /z &gt; C:\Temp\gp.txt</code></td></tr>
+        <tr><td><code>gpresult /s PC042 /user CORP\jsmith /r</code></td><td>Results from a remote PC, for a user who has signed in there.</td></tr>
+      </table>
+      <h3>Reading gpresult /r</h3>
+      <table>
+        <tr><th>Line</th><th>What to look for</th></tr>
+        <tr><td><strong>Group Policy was applied from</strong></td><td>The DC used. Useful if one DC has stale GPOs (section 7).</td></tr>
+        <tr><td><strong>Group Policy slow link threshold</strong> and <strong>Connected over a slow link?</strong></td><td>Normally 500 kbps and No. "Yes" explains some missing settings (section 6).</td></tr>
+        <tr><td><strong>Last time Group Policy was applied</strong></td><td>Weeks ago? The PC hasn't reached a DC. Think VPN or network.</td></tr>
+        <tr><td><strong>Applied Group Policy Objects</strong></td><td>The GPOs that applied, for computer and user separately.</td></tr>
+        <tr><td><strong>The following GPOs were not applied because they were filtered out</strong></td><td>Each one has a reason (table below).</td></tr>
+        <tr><td><strong>The computer / user is a part of the following security groups</strong></td><td>Is the filtering group listed? If not, sign out (user) or restart (computer).</td></tr>
+      </table>
+      <h3>Filter reasons you'll see</h3>
+      <table>
+        <tr><th>Reason</th><th>Meaning</th><th>Usual fix</th></tr>
+        <tr><td>Filtering: Denied (Security)</td><td>Security filtering doesn't allow this user or PC</td><td>Add to the right group, then sign out or restart</td></tr>
+        <tr><td>Filtering: Denied (WMI Filter)</td><td>The WMI query returned false on this PC</td><td>Check the query is right for this device</td></tr>
+        <tr><td>Filtering: Not Applied (Empty)</td><td>The GPO has no settings in this half (computer or user)</td><td>Often normal. If not, the setting is in the other half</td></tr>
+        <tr><td>Filtering: Disabled (GPO)</td><td>That half of the GPO is switched off in <strong>GPO Status</strong></td><td>Check the GPO's Details tab</td></tr>
+        <tr><td>Filtering: Disabled (Link)</td><td>The link is not enabled</td><td>Check <strong>Link Enabled</strong> on the OU</td></tr>
+      </table>
+      <p class="small">If a GPO isn't in either list at all, it isn't linked anywhere above this user or PC. Check the OU and the GPO's <strong>Scope</strong> tab.</p>
+      <h3>The HTML report</h3>
+      <p><code>gpresult /h</code> (run as administrator) creates a page with <strong>Computer Details</strong> and <strong>User Details</strong>. Look at:</p>
+      <ul>
+        <li><strong>Group Policy Objects → Applied GPOs</strong> and <strong>Denied GPOs</strong>, with the reason, such as <em>Security</em> or <em>Inaccessible</em>.</li>
+        <li><strong>Component Status</strong>: each part of Group Policy (Registry, Security, Group Policy Drive Maps and so on) with success or an error.</li>
+        <li><strong>Settings</strong>: each setting with its value and the <strong>Winning GPO</strong>. This answers "which GPO set this?".</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>4. RSoP in GPMC: results and modeling</h2>
+      <h3>Group Policy Results (what really happened)</h3>
+      <ol class="steps">
+        <li>In GPMC, right-click <strong>Group Policy Results</strong> → <strong>Group Policy Results Wizard...</strong></li>
+        <li>Choose <strong>Another computer</strong> and browse to the user's PC. The PC must be on and reachable.</li>
+        <li>Pick the user. Only users who have signed in to that PC are listed.</li>
+        <li>Finish. Read the <strong>Summary</strong>, <strong>Details</strong> and <strong>Policy Events</strong> tabs. Policy Events pulls the Group Policy events from the PC, so you don't need to remote in.</li>
+      </ol>
+      <h3>Group Policy Modeling (what would happen)</h3>
+      <p>Right-click <strong>Group Policy Modeling</strong> → <strong>Group Policy Modeling Wizard...</strong> Choose a user and computer (or an OU), and optionally a different OU, site, group membership or WMI filter. It shows what <em>would</em> apply. Use it before moving a user to a new OU, or before a change.</p>
+      <p class="small"><code>rsop.msc</code> is the older RSoP snap-in on the PC itself. It still opens, but most admins now use <code>gpresult /h</code> or GPMC Group Policy Results, which give one readable report.</p>
+    </section>
+
+    <section class="card">
+      <h2>5. Group Policy event logs</h2>
+      <p>Three places in Event Viewer on the PC:</p>
+      <ul>
+        <li><strong>Windows Logs → System</strong>, source <strong>GroupPolicy</strong>: the big failures.</li>
+        <li><strong>Applications and Services Logs → Microsoft → Windows → GroupPolicy → Operational</strong>: every step of each refresh, including which GPOs applied and which were filtered out.</li>
+        <li><strong>Windows Logs → Application</strong>: Group Policy <strong>preferences</strong> (drive maps, printers and so on) log here.</li>
+      </ul>
+      <h3>System log events worth knowing</h3>
+      <table>
+        <tr><th>Event ID</th><th>Meaning</th><th>Where to look</th></tr>
+        <tr><td>1129</td><td>No network connection to a domain controller</td><td>Network, VPN, firewall (LDAP port 389)</td></tr>
+        <tr><td>1006</td><td>Couldn't authenticate to AD (LDAP bind failed)</td><td>Error 49 = bad or expired credentials. Error 258 = timeout, often DNS</td></tr>
+        <tr><td>1053</td><td>Couldn't resolve the user name</td><td>Error 1355 = domain can't be contacted (DNS). Error 1727 = RPC failed (firewall)</td></tr>
+        <tr><td>1030</td><td>Couldn't get the list of GPOs</td><td>DNS and DC connectivity</td></tr>
+        <tr><td>1058</td><td>Couldn't read a GPO file (<code>gpt.ini</code>) from SYSVOL</td><td>Error 3 = path not found, 5 = access denied, 53 = network path not found</td></tr>
+        <tr><td>1097</td><td>Couldn't determine the computer account</td><td>Time sync (more than five minutes out breaks sign-in), then restart</td></tr>
+      </table>
+      <h3>Operational log events</h3>
+      <table>
+        <tr><th>Event ID</th><th>Meaning</th></tr>
+        <tr><td>5312</td><td>The list of GPOs that apply</td></tr>
+        <tr><td>5313</td><td>GPOs filtered out, with the reason</td></tr>
+        <tr><td>4016 → 5016</td><td>One part (client-side extension) started → finished successfully</td></tr>
+        <tr><td>6016 / 7016</td><td>That part finished with a warning / an error</td></tr>
+      </table>
+      <p class="small">Each refresh has an <strong>Activity ID</strong> on its events. Filter on it to see one refresh from start to end.</p>
+      <h3>Preference events (Application log)</h3>
+      <p>Warning <strong>4098</strong> means a preference item didn't apply. For example: <em>"The user 'F:' preference item in the 'U-Finance-DriveMaps' Group Policy object did not apply because it failed with error code ..."</em> The error code points to the cause, such as a wrong path or no permission on the share.</p>
+      <h3>Deep logging (2nd line)</h3>
+      <p>Microsoft's troubleshooting guide uses a debug log at <code>%windir%\debug\usermode\gpsvc.log</code>. It's turned on with a registry value (<code>GPSvcDebugLevel</code>) and is very detailed. Only enable it when asked, and turn it off afterwards.</p>
+    </section>
+
+    <section class="card">
+      <h2>6. Slow links, VPN and home workers</h2>
+      <ul>
+        <li>Windows checks the speed of the link to the domain controller. Below <strong>500 kbps</strong> (the default) it counts as a <strong>slow link</strong>.</li>
+        <li>Security settings and Administrative Templates still apply. Some parts, such as <strong>Software Installation</strong> and <strong>Folder Redirection</strong>, don't process over a slow link by default.</li>
+        <li>The threshold is set by the policy <strong>Configure Group Policy slow link detection</strong> (Computer Configuration → Policies → Administrative Templates → System → Group Policy).</li>
+        <li><code>gpresult /r</code> shows the threshold and whether this refresh used a slow link.</li>
+        <li><strong>No DC, no update.</strong> A laptop at home without VPN keeps its last settings but can't get new ones. "Last time Group Policy was applied" shows how out of date it is. Connect the VPN, then <code>gpupdate</code>.</li>
+        <li>Startup and sign-in settings, such as drive maps and scripts, need the DC at that moment. If the VPN connects after sign-in, run <code>gpupdate</code>, or sign out and in once it's connected.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>7. SYSVOL and domain controller problems</h2>
+      <p>Each GPO has two halves (Day 14): one in <strong>Active Directory</strong> and one in <strong>SYSVOL</strong>. Both must replicate to every domain controller. If a DC falls behind, PCs that use it get an old or broken version of the GPO, while PCs using another DC are fine. The clue is "some PCs, often at one site".</p>
+      <h3>Check versions on one GPO</h3>
+      <p>In GPMC, select the GPO → <strong>Details</strong> tab. <strong>User version</strong> and <strong>Computer version</strong> each show an <strong>AD</strong> and a <strong>SYSVOL</strong> number. They should match.</p>
+      <h3>Check every DC at once</h3>
+      <ol class="steps">
+        <li>In GPMC, select the <strong>domain</strong> (or one GPO) → <strong>Status</strong> tab.</li>
+        <li>Select <strong>Detect Now</strong>. GPMC compares each DC with a baseline DC: GPO counts, version numbers, permissions and file hashes.</li>
+        <li>No DCs listed under <strong>replication in progress</strong> = all in step.</li>
+        <li>A DC listed for <strong>Active Directory</strong> differences = an AD replication problem (<code>repadmin /replsummary</code>).</li>
+        <li>A DC listed for <strong>SYSVOL</strong> differences = a SYSVOL replication problem.</li>
+      </ol>
+      <p class="small">Just after a change, small differences are normal while replication catches up, especially between sites. A difference that stays is a real problem. Keep GPMC open: the report isn't saved.</p>
+      <h3>SYSVOL replication: DFSR</h3>
+      <ul>
+        <li>Modern domains replicate SYSVOL with <strong>DFS Replication (DFSR)</strong>. The old <strong>FRS</strong> is not supported from Windows Server version 1709 onwards, so it can't be used with current DCs. <code>dfsrmig /getglobalstate</code> should report the <strong>Eliminated</strong> state, meaning the move to DFSR is finished.</li>
+        <li>On each DC, check <strong>Applications and Services Logs → DFS Replication</strong>. Two events to know: <strong>2213</strong> (the DFSR database wasn't shut down cleanly, for example after a power cut, and replication is paused until an admin resumes it) and <strong>4012</strong> (the DC was cut off longer than the allowed time, 60 days by default, so replication stopped).</li>
+        <li><code>dcdiag /test:sysvolcheck</code> and <code>net share</code> (are <strong>SYSVOL</strong> and <strong>NETLOGON</strong> shared?) are quick health checks.</li>
+        <li>Fixing DFSR is 3rd line work. Microsoft says to <strong>back up the replicated folders first</strong>, because recovery can overwrite newer files. As 1st or 2nd line, collect the evidence (which DC, which events, Detect Now output) and escalate.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "My laptop still doesn't have the new screen lock everyone else has"</h3>
+      <p><strong>Symptom:</strong> A GPO rolled out two weeks ago. One sales manager's laptop doesn't have it.<br>
+      <strong>Cause:</strong> <code>gpresult /r</code> shows <strong>Last time Group Policy was applied</strong> three weeks ago. The System log has event <strong>1129</strong>. The user works from home and rarely connects the VPN.<br>
+      <strong>Fix:</strong> Connect the VPN, run <code>nltest /dsgetdc:corp.local</code> to confirm a DC is found, then <code>gpupdate /force</code>. Check <code>gpresult /r</code> lists the GPO. Remind the user to connect the VPN regularly. Note it in the ticket: this laptop may be a good candidate for Intune later (Day 16).</p>
+      <h3>Ticket 2: "I joined the Finance team on Monday but don't have the Finance drive"</h3>
+      <p><strong>Symptom:</strong> The drive map uses item-level targeting by <em>SG-Finance-Users</em>. The user was added to the group this morning.<br>
+      <strong>Cause:</strong> Group membership is read at sign-in. The user hasn't signed out since. <code>gpresult /r</code> doesn't list <em>SG-Finance-Users</em> under the user's security groups.<br>
+      <strong>Fix:</strong> Ask the user to sign out and back in (or <code>gpupdate /logoff</code>). Check the group now appears in <code>gpresult /r</code> and the F: drive is there. If it was a <em>computer</em> group, a restart would be needed instead.</p>
+      <h3>Ticket 3: "The S: drive mapping fails for one person only"</h3>
+      <p><strong>Symptom:</strong> Everyone else in the team gets S:. <code>gpresult /r</code> shows the GPO <strong>applied</strong> for this user.<br>
+      <strong>Cause:</strong> The Application log has warning <strong>4098</strong> for the S: preference item, with an access-denied error. The GPO is fine; the user isn't in the group that has permission on the share.<br>
+      <strong>Fix:</strong> Check the share and NTFS permissions on the folder, and which group grants access. With the data owner's approval, add the user to that group. Sign out and in, and confirm the drive maps. Record that the GPO was working and the cause was share access.</p>
+      <h3>Ticket 4: "Half the Leeds office is getting the old printer"</h3>
+      <p><strong>Symptom:</strong> A printer preference was changed yesterday. Some Leeds PCs get the new printer, others the old one.<br>
+      <strong>Cause:</strong> <code>gpresult /r</code> on the affected PCs shows <strong>Group Policy was applied from</strong> the Leeds DC. In GPMC, the GPO's <strong>Details</strong> tab shows different AD and SYSVOL versions, and <strong>Status → Detect Now</strong> lists the Leeds DC with SYSVOL differences. Its DFS Replication log has event <strong>2213</strong> after a power cut.<br>
+      <strong>Fix:</strong> Escalate to the AD team with the Detect Now result, the DC name and the event. They'll back up and resume replication. Once Detect Now shows no differences, run <code>gpupdate</code> on an affected PC and check.</p>
+      <h3>Ticket 5: "Group Policy errors after I changed my network settings"</h3>
+      <p><strong>Symptom:</strong> A user with local admin rights set their DNS server to a public DNS to "speed up the internet". Now sign-in is slow, drives are missing and <code>gpupdate</code> fails.<br>
+      <strong>Cause:</strong> The PC can no longer find domain controllers, which are only listed in the company's internal DNS. The System log shows <strong>1053</strong> with error 1355, and <strong>1129</strong>.<br>
+      <strong>Fix:</strong> Set the adapter's DNS back to automatic (DHCP) or the internal DNS servers. <code>ipconfig /flushdns</code>, then <code>nltest /dsgetdc:corp.local</code>, then <code>gpupdate /force</code>. Note in the ticket that the user has local admin rights, which may be worth reviewing. DNS is covered in Day 13.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Running gpresult without admin rights.</strong> You'll only see half the picture. Use an elevated prompt for computer settings.</li>
+        <li><strong>Running gpupdate /force again and again.</strong> If it didn't work the first time, read <code>gpresult</code> and the logs. Repeating it won't help.</li>
+        <li><strong>Forgetting restart and sign-out.</strong> New group membership, Software Installation and Folder Redirection all wait for a restart or sign-in.</li>
+        <li><strong>Looking at the wrong half.</strong> "Not Applied (Empty)" on the user side is normal for a computer-only GPO.</li>
+        <li><strong>Blaming the GPO when the resource is the problem.</strong> A drive map can apply perfectly and still fail on share permissions. Check event 4098.</li>
+        <li><strong>Ignoring DNS and time.</strong> Many Group Policy errors are really "can't find or trust a DC". Check DNS points to internal servers and the clock is right.</li>
+        <li><strong>Making changes on a live GPO to "test".</strong> Use GPMC Group Policy Modeling, or a test OU with one PC.</li>
+        <li><strong>Assuming one DC is like the others.</strong> Check <strong>Group Policy was applied from</strong>. If only one site is affected, compare GPO versions and run Detect Now.</li>
+        <li><strong>Tip:</strong> save <code>gpresult /h</code> before and after your fix. Attach both to the ticket. It's clear evidence.</li>
+        <li><strong>Tip:</strong> <code>whoami /groups</code> quickly shows which groups the current sign-in session really has.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>gpupdate</dt><dd>Refreshes Group Policy now. <code>/force</code> reapplies every setting.</dd>
+        <dt>gpresult</dt><dd>Shows which GPOs applied, which were filtered out, and why.</dd>
+        <dt>RSoP</dt><dd>Resultant Set of Policy. The final settings after all GPOs are combined.</dd>
+        <dt>Group Policy Results</dt><dd>A GPMC wizard that pulls RSoP from a remote PC for a chosen user.</dd>
+        <dt>Group Policy Modeling</dt><dd>A GPMC wizard that predicts what would apply after a change.</dd>
+        <dt>Client-side extension (CSE)</dt><dd>The part of Windows that applies one kind of setting, such as Drive Maps or Security.</dd>
+        <dt>Operational log</dt><dd>The detailed Group Policy event log under Applications and Services Logs.</dd>
+        <dt>Slow link</dt><dd>A connection to the DC below the threshold (500 kbps by default). Some extensions skip.</dd>
+        <dt>SYSVOL</dt><dd>A share on every DC holding GPO files. Replicated between DCs.</dd>
+        <dt>DFSR</dt><dd>DFS Replication. The service that copies SYSVOL between domain controllers.</dd>
+        <dt>Detect Now</dt><dd>GPMC Status tab button that compares GPOs across all DCs.</dd>
+        <dt>Activity ID</dt><dd>An ID that links all the events from one Group Policy refresh.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"When a policy isn't applying, I try not to guess. I check the user and PC are in the right OU and group, make sure the PC can reach a domain controller, run gpupdate /force, then read gpresult to see whether the GPO applied or was filtered out, and why. I'm refreshing the deeper tools, like the Group Policy event logs and the GPMC Status tab, in a home lab, so I can collect good evidence before escalating something like a SYSVOL replication problem."</blockquote>
+      <p class="small">Only say "in a home lab" once you've done this week's hands-on tasks.</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"A user says a GPO isn't applying. What do you do?"</h3>
+      <p>I'd confirm the exact setting and whether it's a user or computer setting. Then check the user or PC is in the linked OU and the filtering group, and that the PC can reach a DC. I'd run gpupdate /force and gpresult /r as administrator. If the GPO is filtered out, the reason tells me what to fix. If it applied but the setting still fails, I'd check the event logs.</p>
+      <h3>"What's the difference between gpupdate and gpupdate /force?"</h3>
+      <p>Plain gpupdate applies only settings that have changed. With /force, it reapplies every setting, changed or not. Neither can apply settings that only run at startup or sign-in. For those, gpupdate offers to restart or sign out, or you use /boot or /logoff.</p>
+      <h3>"Why might some PCs get an old version of a GPO?"</h3>
+      <p>Usually a domain controller is out of step: AD or SYSVOL replication has failed. gpresult shows which DC each PC used. In GPMC, the GPO's Details tab shows the AD and SYSVOL versions, and the Status tab's Detect Now compares all DCs. I'd gather that evidence and escalate to the AD team.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. Which command shows the GPOs that applied and the ones that were filtered out?</p>
+        <button class="opt">gpupdate /force</button><button class="opt" data-right>gpresult /r</button><button class="opt">ipconfig /all</button>
+        <div class="why">gpresult /r gives the RSoP summary, including applied GPOs, filtered-out GPOs with the reason, and the DC used. gpupdate only refreshes.</div>
+      </div>
+      <div class="q">
+        <p>2. gpresult lists a GPO as "Filtering: Denied (Security)". What does that mean?</p>
+        <button class="opt">The GPO file is corrupt</button><button class="opt">The PC is on a slow link</button><button class="opt" data-right>Security filtering doesn't allow this user or PC</button>
+        <div class="why">The user or computer isn't in a group with Apply group policy. Add them to the right group, then sign out or restart so the new membership counts.</div>
+      </div>
+      <div class="q">
+        <p>3. Where is the detailed Group Policy Operational log?</p>
+        <button class="opt">Windows Logs → Security</button><button class="opt" data-right>Applications and Services Logs → Microsoft → Windows → GroupPolicy → Operational</button><button class="opt">C:\Windows\System32\GroupPolicy</button>
+        <div class="why">The Operational log records each refresh step by step, including events 5312 (GPOs that apply) and 5313 (GPOs filtered out).</div>
+      </div>
+      <div class="q">
+        <p>4. GPMC Detect Now lists one DC with SYSVOL differences that don't go away. What is the likely problem?</p>
+        <button class="opt">The user's password has expired</button><button class="opt" data-right>SYSVOL (DFS) replication on that DC</button><button class="opt">The GPO isn't linked</button>
+        <div class="why">Differences in the SYSVOL half point to SYSVOL replication. Check that DC's DFS Replication log, for example events 2213 or 4012, and escalate.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (40 min)</h2>
+      <ol class="steps">
+        <li>Use the Day 14 lab: your <strong>Windows Server evaluation</strong> DC, the <strong>Windows 11 Enterprise evaluation</strong> PC, and the GPOs <em>C-Lab-ScreenLock</em> and <em>U-Lab-DriveMaps</em>.</li>
+        <li>On the PC, sign in as the test user. Run <code>gpresult /r</code> in a normal prompt, then in an <strong>administrator</strong> prompt. Note what's different.</li>
+        <li>Run <code>gpresult /h C:\Temp\gp.html /f</code> and open it. Find the <strong>Winning GPO</strong> for the screen lock setting and the <strong>Component Status</strong> section.</li>
+        <li>Remove the test user from <em>SG-Lab-Finance</em>. Run <code>gpupdate /force</code>: does F: go? Then sign out and in. Explain the difference.</li>
+        <li>On <em>U-Lab-DriveMaps</em>, add <em>SG-Lab-Finance</em> to <strong>Security Filtering</strong> and remove <strong>Authenticated Users</strong>, without adding Read for computers. Put the user back in the group, sign out and in, and look at the <code>gpresult /h</code> report. Then fix it on the <strong>Delegation</strong> tab.</li>
+        <li>Open Event Viewer → <strong>GroupPolicy → Operational</strong>. Find events 5312 and 5313 from your last sign-in.</li>
+        <li>On the DC, run the <strong>Group Policy Results Wizard</strong> in GPMC for the PC and user. Read the <strong>Policy Events</strong> tab.</li>
+        <li>Select the domain → <strong>Status</strong> → <strong>Detect Now</strong>. Then open a GPO's <strong>Details</strong> tab and compare the AD and SYSVOL versions. Edit the GPO and watch the numbers go up.</li>
+        <li>Break DNS on purpose: set the PC's DNS server to <code>1.1.1.1</code>, run <code>gpupdate /force</code>, and read the errors and the System log. Then set DNS back to the DC and confirm <code>nltest /dsgetdc:</code> works again.</li>
+        <li>Write two sentences: "My first three steps when a GPO isn't applying, and what evidence I'd put in the ticket."</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/gpupdate">Microsoft Learn – gpupdate command</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/gpresult">Microsoft Learn – gpresult command</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/grouppolicy/invoke-gpupdate">Microsoft Learn – Invoke-GPUpdate</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/applying-group-policy-troubleshooting-guidance">Microsoft Learn – Applying Group Policy troubleshooting guidance (event IDs, gpsvc.log)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/information-group-policy-preferences-events">Microsoft Learn – Group Policy preferences events</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/advanced-group-policy-troubleshooting/6-interpret-processing-events">Microsoft Learn – Interpret event logs and client-side extension failures</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/advanced-group-policy-troubleshooting/8-diagnose-discovery-timing-performance">Microsoft Learn – Diagnose discovery, connectivity, timing and performance</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing">Microsoft Learn – Group Policy processing (refresh, foreground and background)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/jj134176(v=ws.11)">Microsoft Learn – Check Group Policy infrastructure status</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/dfsr-event-id-2213">Microsoft Learn – DFSR event ID 2213</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/storage/dfs-replication/migrate-sysvol-to-dfsr">Microsoft Learn – Migrate SYSVOL replication to DFS Replication</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/ntfrs-deprecation-blocks-replic-dc-installation">Microsoft Learn – FRS deprecation blocks new domain controllers</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-14-group-policy.html">← Day 14: Group Policy basics</a>
+      <a href="day-16-intune-overview.html">Day 16: Intune overview →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
