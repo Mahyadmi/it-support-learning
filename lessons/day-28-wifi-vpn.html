@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 28: Wi-Fi and VPN client problems · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-28-wifi-vpn">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 6 · Day 28</p>
+      <h1>Wi-Fi and VPN client problems</h1>
+      <div class="meta"><span class="badge">24 min read</span><span class="badge">Networking</span><span class="badge">Wi-Fi + VPN</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>Wi-Fi</strong> gets a device onto a local network. <strong>VPN</strong> builds an encrypted tunnel from that network back to the company. Most "the VPN is broken" calls are really a problem lower down: weak Wi-Fi, a hotel sign-in page that hasn't been completed, or a home network that clashes with the office.</p>
+      <p>So work from the bottom up. Is the device on the right Wi-Fi? Is it allowed on (password, or a certificate for <strong>Enterprise</strong> Wi-Fi)? Does it have a proper IP address? Does the internet work? Only then look at the VPN: sign-in and MFA, certificates, the clock, blocked ports, DNS over the tunnel. Windows gives you good free tools: <code>netsh wlan show interfaces</code>, <code>netsh wlan show wlanreport</code>, <code>ipconfig /all</code> and the <strong>RasClient</strong> events in Event Viewer.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: the remote connection ladder</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="The remote connection ladder: check the device is on the right Wi-Fi, that it is allowed on the network, that it has a valid IP address, that the internet works, that the VPN tunnel connects, and finally that company apps work over the tunnel">
+<defs><marker id="a28" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">On the right Wi-Fi?</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">SSID, signal and band: run</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">netsh wlan show interfaces.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a28)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Allowed on the network</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Password or 802.1X certificate;</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">guest Wi-Fi may need a portal.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a28)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Has a proper IP address</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">ipconfig: not 169.254, and not</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">the same range as the office.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a28)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">The internet works</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Open a public site. If it fails,</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">it's Wi-Fi or ISP, not the VPN.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a28)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">The VPN tunnel connects</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Sign-in, MFA, certificate in date,</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">clock right, ports not blocked.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a28)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Company apps work</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Internal DNS and routes over the</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">tunnel. Test by name, then by IP.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>On the PC.</strong> <strong>Settings → Network &amp; internet</strong> (Wi-Fi, VPN, Airplane mode, Advanced network settings). <strong>Command Prompt</strong> for <code>netsh wlan</code> and <code>ipconfig</code>; some commands need <strong>Run as administrator</strong>.</li>
+        <li><strong>Event Viewer</strong> on the PC. <strong>Windows Logs → Application</strong>, source <strong>RasClient</strong>, for Windows VPN errors. <strong>Applications and Services Logs → Microsoft → Windows → WLAN-AutoConfig</strong> for Wi-Fi connection history.</li>
+        <li><strong>Microsoft Intune admin centre</strong> (intune.microsoft.com). <strong>Devices → Manage devices → Configuration</strong> holds the Wi-Fi, VPN and certificate profiles that company devices receive.</li>
+        <li><strong>The VPN vendor's client and portal</strong>, if your company uses a third-party VPN. Every product looks different, but they all show a connection status, a log and an error message. Learn where yours keeps them.</li>
+      </ul>
+      <p class="small">As 1st line you collect evidence and check profiles. Changing Wi-Fi or VPN profiles, certificates, RADIUS policies, access points and VPN gateways belongs to 2nd line or the network team.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. Wi-Fi basics for support</h2>
+      <p>The <strong>SSID</strong> is the network name people see. One SSID can be broadcast on several <strong>bands</strong>:</p>
+      <table>
+        <tr><th>Band</th><th>What to know</th></tr>
+        <tr><td><strong>2.4 GHz</strong></td><td>Longer range and better through walls, but slower and more crowded.</td></tr>
+        <tr><td><strong>5 GHz</strong></td><td>Faster, shorter range. Most office laptops prefer it when the signal is good.</td></tr>
+        <tr><td><strong>6 GHz</strong></td><td>Needs Wi-Fi 6E or Wi-Fi 7 on both the router and the device. Older laptops can't see these networks at all.</td></tr>
+      </table>
+      <p class="small">Wi-Fi 7 is supported from Windows 11, version 24H2. To see which band a PC is using: <strong>Settings → Network &amp; internet → Wi-Fi → [network] properties</strong> and read <strong>Network band (channel)</strong>.</p>
+      <h3>Personal vs Enterprise security</h3>
+      <table>
+        <tr><th>Type</th><th>How you get on</th><th>Where you see it</th></tr>
+        <tr><td><strong>WPA2 / WPA3-Personal</strong></td><td>One shared password for everyone</td><td>Home, small offices, guest networks</td></tr>
+        <tr><td><strong>WPA2 / WPA3-Enterprise</strong></td><td>Each user or device proves who it is using <strong>802.1X</strong>, checked by a <strong>RADIUS</strong> server</td><td>Company staff Wi-Fi</td></tr>
+      </table>
+      <ul>
+        <li><strong>WPA3-Personal</strong> is the stronger password-based mode. Apple recommends <strong>WPA3 Personal</strong>, or <strong>WPA2/WPA3 Transitional</strong> if older devices must still join.</li>
+        <li><strong>Hiding the SSID</strong> and <strong>MAC address filtering</strong> are not security. Apple's router guidance says to leave both off: hidden names can still be found, and MAC addresses can be copied.</li>
+        <li>With <strong>Enterprise</strong> Wi-Fi, the access point passes the sign-in to a RADIUS server. On Windows Server that's <strong>Network Policy Server (NPS)</strong>, Microsoft's RADIUS server. Common methods are <strong>EAP-TLS</strong> (a certificate on the device, no password) and <strong>PEAP</strong> (username and password, or a certificate). The device also checks the RADIUS server's certificate, so it needs the company's <strong>trusted root certificate</strong>.</li>
+      </ul>
+      <h3>Captive portals</h3>
+      <p>Hotels, trains and many guest networks show a <strong>sign-in or "accept the terms" page</strong> before letting you out to the internet. Windows spots this: it sends a small web test, and if the answer isn't the expected <code>Microsoft Connect Test</code>, it knows something is in the way. The user sees the Wi-Fi as connected but with no internet. Until they complete the page in a browser, <strong>the VPN can't connect either</strong>.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Windows Wi-Fi commands and settings</h2>
+      <h3>The four commands to know</h3>
+      <table>
+        <tr><th>Command</th><th>What it tells you</th></tr>
+        <tr><td><code>netsh wlan show interfaces</code></td><td>What the PC is connected to right now: SSID, signal strength, channel, authentication type, connection state.</td></tr>
+        <tr><td><code>netsh wlan show profiles</code></td><td>Every Wi-Fi network the PC remembers, including ones pushed by Intune or Group Policy.</td></tr>
+        <tr><td><code>netsh wlan show wlanreport</code></td><td>Builds an HTML report of the <strong>last three days</strong> of Wi-Fi sessions. Run as administrator.</td></tr>
+        <tr><td><code>ipconfig /all</code></td><td>IP address, gateway and DNS servers. <code>169.254.x.x</code> means no DHCP answer (Day 27).</td></tr>
+      </table>
+      <p class="small"><code>netsh wlan show drivers</code> lists what the Wi-Fi adapter supports, which helps when a laptop can't see a 6 GHz or WPA3 network.</p>
+      <h3>Read the wireless network report</h3>
+      <ol class="steps">
+        <li>Search for <strong>Command prompt</strong>, choose <strong>Run as administrator</strong> → <strong>Yes</strong>.</li>
+        <li>Type <code>netsh wlan show wlanreport</code>. The command tells you where it saved the HTML file. Open it in a browser.</li>
+        <li>At the top, a chart shows each connection session. <strong>Red circles are errors.</strong> Select one to read it.</li>
+        <li>Scroll to the <strong>Summary</strong>: successful and failed sessions, <strong>disconnect reasons</strong> and how long sessions lasted.</li>
+        <li>The <strong>Script output</strong> section includes <code>ipconfig /all</code>, <code>netsh wlan show all</code> and the certificate lists. Passwords are not shown.</li>
+      </ol>
+      <p>Attach the report to the ticket. It turns "the Wi-Fi keeps dropping" into dates, times and reasons the network team can act on.</p>
+      <h3>Forget a network and rejoin</h3>
+      <ol class="steps">
+        <li><strong>Settings → Network &amp; internet → Wi-Fi → Manage known networks</strong>.</li>
+        <li>Select the network → <strong>Forget</strong>.</li>
+        <li>Reconnect by selecting it again and entering the password.</li>
+      </ol>
+      <p class="small">Command-line version: <code>netsh wlan delete profile name="Office-Guest"</code>. Don't forget a network that was <strong>pushed by Intune</strong> as a fix. It will come back, and the real cause (often a certificate) is still there.</p>
+      <h3>Other first steps</h3>
+      <p>Check Wi-Fi is on and <strong>Airplane mode</strong> is off. Run the <strong>Network and Internet troubleshooter</strong> in the <strong>Get Help</strong> app. <strong>Last resort:</strong> <strong>Settings → Network &amp; internet → Advanced network settings → Network reset</strong>. It restarts the PC, and Microsoft warns you may need to <strong>reinstall VPN client software</strong> afterwards. Ask 2nd line before using it on a company laptop.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Wi-Fi profiles pushed by Intune</h2>
+      <p>Company laptops usually get staff Wi-Fi from an <strong>Intune Wi-Fi profile</strong>, so nobody types a password. You'll mostly <em>check</em> these rather than build them.</p>
+      <h3>How one is created (so you know what to look for)</h3>
+      <ol class="steps">
+        <li>Intune admin centre, with at least the <strong>Policy and Profile manager</strong> role: <strong>Devices → Manage devices → Configuration → Create → New policy</strong>.</li>
+        <li><strong>Platform</strong>: <strong>Windows 10 and later</strong>. <strong>Profile type</strong>: <strong>Templates → Wi-Fi</strong>. <strong>Create</strong>.</li>
+        <li><strong>Basics</strong>: a clear name, such as <em>WIN-WiFi-Staff-EAPTLS</em>.</li>
+        <li><strong>Configuration settings</strong>: <strong>Wi-Fi type</strong> is <strong>Basic</strong> (WPA/WPA2-Personal, with a pre-shared key) or <strong>Enterprise</strong> (EAP). For Enterprise, pick the <strong>EAP type</strong> (EAP-TLS, PEAP, EAP-TTLS), the <strong>Root certificates for server validation</strong> and the <strong>Client certificate</strong> (a SCEP or PKCS certificate profile).</li>
+        <li>Options include <strong>Connect automatically when in range</strong> and <strong>Connect to this network, even when it is not broadcasting its SSID</strong>.</li>
+        <li><strong>Assignments</strong>: choose groups → <strong>Review + create</strong> → <strong>Create</strong>.</li>
+      </ol>
+      <p><strong>The rule that breaks most often:</strong> Microsoft says to assign the <strong>Wi-Fi profile, the certificate profile and the trusted root profile to the same groups</strong>. If one goes to users and another to devices, the laptop gets the Wi-Fi settings but not the certificate, and it can't connect.</p>
+      <h3>Did the profile reach the laptop?</h3>
+      <ol class="steps">
+        <li>In Intune, open the device and check <strong>Last check-in</strong>. Open the profile and check its <strong>Assignments</strong>.</li>
+        <li>On the PC: <strong>Settings → Accounts → Access work or school</strong> → the work account → <strong>Info</strong>. <strong>WiFi</strong> should be listed under <strong>Areas managed by Microsoft</strong>. Select <strong>Sync</strong>.</li>
+        <li>Run <code>netsh wlan show profiles</code>. The company SSID should be listed.</li>
+        <li>Still missing? On the same <strong>Info</strong> page, <strong>Create report</strong> → <strong>Export</strong> saves an MDM diagnostics report in the <strong>MDMDiagnostics</strong> folder under <strong>Public Documents</strong>. Attach it when you escalate.</li>
+      </ol>
+      <p class="small">2nd line may also look in <strong>Event Viewer → Applications and Services Logs → Microsoft → Windows → DeviceManagement-Enterprise-Diagnostic-Provider → Admin</strong>. Event <strong>1506</strong> shows the Wi-Fi settings were applied.</p>
+    </section>
+
+    <section class="card">
+      <h2>4. VPN concepts</h2>
+      <table>
+        <tr><th>Type</th><th>What it joins</th><th>Who notices it</th></tr>
+        <tr><td><strong>Remote access</strong> (point-to-site)</td><td>One laptop to the company network, from home, a hotel or a conference</td><td>The user. They run a VPN client.</td></tr>
+        <tr><td><strong>Site-to-site</strong></td><td>A whole office network to another network, through VPN devices at each end</td><td>Nobody. It's always on between the sites. Faults go to the network team.</td></tr>
+      </table>
+      <h3>Split tunnel vs full (force) tunnel</h3>
+      <ul>
+        <li><strong>Full tunnel</strong> (Microsoft calls it <strong>force tunnel</strong>): <em>all</em> traffic goes through the VPN. In Windows this is the default when no routes are set.</li>
+        <li><strong>Split tunnel</strong>: only listed company networks go through the VPN. Everything else goes straight out of the home internet connection.</li>
+        <li>The <strong>NCSC</strong> generally recommends forcing traffic down the VPN, using a <strong>full-device VPN</strong> and avoiding split tunnelling, because split tunnelling raises the risk of data being exposed. It also advises an <strong>automatic</strong> (always-on) VPN rather than one users must remember to start.</li>
+      </ul>
+      <p class="small">Which one your company uses is a design decision for the network and security teams. As support, you need to know which it is, because it changes what "the internet works but the VPN doesn't" means.</p>
+      <p class="small">The NCSC also recommends <strong>client certificates</strong> for machine authentication (with keys in the <strong>TPM</strong> where possible), the platform's <strong>native</strong> client where you can, and <strong>patching</strong> VPN servers and clients quickly, because they face the internet.</p>
+      <h3>Windows VPN: built-in and Always On</h3>
+      <ul>
+        <li><strong>Built-in protocols</strong>: IKEv2, SSTP, L2TP and PPTP, plus <strong>Automatic</strong>, which tries each from most to least secure. Microsoft has announced that PPTP and L2TP remote access is being removed from a future Windows Server and recommends IKEv2 or SSTP.</li>
+        <li><strong>Third-party clients</strong> (from firewall and VPN vendors) plug into Windows too. Intune lists several by name as connection types.</li>
+        <li><strong>Always On VPN</strong> is Microsoft's VPN for managed Windows devices, and the replacement for <strong>DirectAccess</strong>. A <strong>device tunnel</strong> connects before anyone signs in (IKEv2 with a machine certificate). A <strong>user tunnel</strong> connects after sign-in.</li>
+        <li><strong>MFA on VPN</strong>: a password alone is a weak lock on the front door. Always On VPN can use <strong>Conditional Access with Microsoft Entra ID</strong>. Many third-party VPNs can hand sign-in to the company's identity provider, so the user gets their normal MFA prompt. Check how yours works.</li>
+      </ul>
+      <h3>Where users see the VPN</h3>
+      <p><strong>Settings → Network &amp; internet → VPN</strong> lists each profile with <strong>Connect</strong>, and shows <strong>Connected</strong> under the active one. There's also a <strong>VPN</strong> quick setting behind the network icon on the taskbar. Manual set-up (rare in companies) is <strong>Add VPN</strong>, with <strong>VPN provider</strong> set to <strong>Windows (built-in)</strong>.</p>
+      <h3>VPN profiles from Intune</h3>
+      <p>Same path as Wi-Fi: <strong>Devices → Manage devices → Configuration → Create → New policy → Windows 10 and later → Templates → VPN</strong>. Settings you'll hear about:</p>
+      <ul>
+        <li><strong>Connection type</strong>: a built-in type (IKEv2, L2TP, PPTP, Automatic) or a named vendor client.</li>
+        <li><strong>Always On</strong>: connects at sign-in, when the network changes, and when the screen comes back on.</li>
+        <li><strong>Split tunneling</strong>: Enable or Disable, plus routes.</li>
+        <li><strong>DNS suffix search list</strong> and <strong>Name Resolution Policy table (NRPT) rules</strong>: send company names to company DNS servers (Day 26).</li>
+        <li><strong>Device tunnel</strong>: needs IKEv2, Always On and <strong>Machine certificates</strong>.</li>
+      </ul>
+      <p class="small">As with Wi-Fi: VPN profile, certificate profile and trusted root profile go to the same groups.</p>
+    </section>
+
+    <section class="card">
+      <h2>5. Common VPN client problems</h2>
+      <p>First, always ask: <strong>does the internet work without the VPN?</strong> If not, go back to Wi-Fi (steps 1 to 4 in the picture). Then work through this table.</p>
+      <ul>
+        <li><strong>Credentials or MFA.</strong> <em>Clues:</em> "Authentication failed". Expired or just-changed password. Account locked. MFA prompt missed or timed out. <em>Do:</em> Check the account in AD or Entra ID (Day 12, Day 8). Ask the user to watch for the MFA prompt and try again.</li>
+        <li><strong>Certificate.</strong> <em>Clues:</em> Windows errors <strong>13806</strong> (no valid machine certificate), <strong>13801</strong> (credentials unacceptable, such as an expired certificate or a name mismatch), <strong>0x800B0109</strong> (root not trusted). <em>Do:</em> Run <code>certmgr.msc</code> (user) or ask 2nd line to check the computer store. Look at the expiry date. Check the device is checking in to Intune so the certificate profile can apply.</li>
+        <li><strong>Blocked ports.</strong> <em>Clues:</em> Error <strong>809</strong>: no reply. A firewall, NAT or router is blocking <strong>UDP 500 and 4500</strong> for IKEv2. Common on hotel and guest Wi-Fi. <em>Do:</em> Complete any captive portal first. Test on a phone hotspot. If it works there, the local network is blocking it.</li>
+        <li><strong>Authentication mismatch.</strong> <em>Clues:</em> Error <strong>812</strong>: the server wants a method the client isn't using. <em>Do:</em> Profile problem. Escalate with the error code.</li>
+        <li><strong>Home network clash.</strong> <em>Clues:</em> Connected, but one office subnet can't be reached. Home router uses the same range, such as <code>192.168.1.x</code>. Traffic for that range stays on the home network instead of entering the tunnel. <em>Do:</em> Compare <code>ipconfig /all</code> with the office range, then test on a phone hotspot.</li>
+        <li><strong>DNS over VPN.</strong> <em>Clues:</em> Connected, internal names fail, IP addresses work. <em>Do:</em> Check DNS servers in <code>ipconfig /all</code> and <code>Get-DnsClientNrptPolicy</code>. Day 26 covers this.</li>
+        <li><strong>MTU.</strong> <em>Clues:</em> Connected, small things work, but some pages or file copies half-load and stop. <em>Do:</em> The tunnel adds headers, so big packets may not fit. Test with <code>ping</code> (below) and escalate with numbers.</li>
+        <li><strong>Time.</strong> <em>Clues:</em> Laptop clock is wrong after a long time off or a time zone mix-up. <em>Do:</em> Certificates have valid-from and valid-to dates, and Kerberos in a domain allows only <strong>5 minutes</strong> of difference by default. <strong>Settings → Time &amp; language → Date &amp; time → Set time automatically: On</strong>.</li>
+      </ul>
+      <h3>Find the real error code</h3>
+      <ol class="steps">
+        <li>Open <strong>Event Viewer → Windows Logs → Application</strong>.</li>
+        <li>Filter by source <strong>RasClient</strong>.</li>
+        <li>The error code is at the <strong>end of the message</strong>. Copy the text into the ticket.</li>
+      </ol>
+      <p class="small">Third-party VPN clients keep their own logs. Most have a "send logs" or "export logs" option. Use it.</p>
+      <h3>Test for an MTU problem</h3>
+      <ol class="steps">
+        <li><code>ping -f -l 1472 10.0.0.10</code> sends a 1,472-byte packet that may not be split up (<code>-f</code> = Do not Fragment). Add 28 bytes of headers and that's a full 1,500-byte packet.</li>
+        <li>If the reply is <strong>"Packet needs to be fragmented but DF set."</strong>, lower the size and try again until it works.</li>
+        <li>The largest size that works, plus 28, is the path MTU. Put both numbers in the ticket for the network team.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "The Wi-Fi keeps dropping in the big meeting room"</h3>
+      <p><strong>Symptom:</strong> One user's laptop disconnects several times an hour, but only in that room. Others nearby seem fine.<br>
+      <strong>Cause:</strong> The wireless network report shows many short sessions with disconnect reasons. <code>netsh wlan show interfaces</code> shows a weak signal, and the laptop is holding on to a distant access point on 2.4 GHz.<br>
+      <strong>Fix:</strong> Attach the report and the <code>show interfaces</code> output to the ticket, with the room and times. Check the Wi-Fi driver is current through your normal update process. Pass it to the network team with the evidence: it may be access point placement or settings. Don't "fix" it by giving the user the guest network.</p>
+      <h3>Ticket 2: "My new laptop won't join staff Wi-Fi"</h3>
+      <p><strong>Symptom:</strong> The staff SSID appears in <code>netsh wlan show profiles</code>, but connecting fails. Guest Wi-Fi works.<br>
+      <strong>Cause:</strong> Staff Wi-Fi uses EAP-TLS. The Wi-Fi profile is assigned to a <strong>device</strong> group, but the SCEP certificate profile is assigned to a <strong>user</strong> group the new starter isn't in yet. No client certificate, no connection.<br>
+      <strong>Fix:</strong> Confirm in Intune that the device has the Wi-Fi profile but not the certificate. Escalate to whoever owns the profiles: the Wi-Fi, certificate and trusted root profiles must go to the same groups. Once fixed, sync from <strong>Access work or school → Info → Sync</strong> and test.</p>
+      <h3>Ticket 3: "The VPN connects, but I can't get to the finance server"</h3>
+      <p><strong>Symptom:</strong> At home, the VPN shows Connected. Email and SharePoint work. The finance app on <code>192.168.1.20</code> times out.<br>
+      <strong>Cause:</strong> <code>ipconfig /all</code> shows the home Wi-Fi is also <code>192.168.1.x</code>. The laptop thinks <code>192.168.1.20</code> is on the local home network, so the traffic never enters the tunnel.<br>
+      <strong>Fix:</strong> Prove it by testing from a phone hotspot (a different range). Note both ranges in the ticket. Short term, the hotspot works. Longer term, escalate: the user's router range could be changed, or the network team may have a better fix. Check if other home users have reported the same.</p>
+      <h3>Ticket 4: "VPN error 809 at the hotel"</h3>
+      <p><strong>Symptom:</strong> A sales rep can't connect from a hotel. The error says the remote server is not responding.<br>
+      <strong>Cause:</strong> The hotel Wi-Fi had a captive portal she hadn't accepted, so nothing could reach the VPN server. After accepting it, error 809 continued: the hotel network blocks the UDP ports the VPN uses.<br>
+      <strong>Fix:</strong> Open a browser and complete the portal first. Then test using her phone's hotspot; it connects. Record "hotel network blocks VPN ports" in the ticket. If it happens a lot, the network team may decide whether to offer another protocol.</p>
+      <h3>Ticket 5: "On VPN, some web pages and file copies just hang"</h3>
+      <p><strong>Symptom:</strong> One home user. Small pages load, large ones stop halfway. Copying a big file over VPN stalls. Fine in the office.<br>
+      <strong>Cause:</strong> <code>ping -f -l 1472</code> to an internal server returns "Packet needs to be fragmented but DF set". The largest size that works is far smaller. Large packets don't fit through the tunnel on that home connection.<br>
+      <strong>Fix:</strong> Record the largest working size and the user's internet provider in the ticket, and escalate to the network team, who own the VPN's MTU settings. Don't change MTU on the laptop yourself.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Blaming the VPN first.</strong> Check Wi-Fi, IP address and the internet before touching VPN settings.</li>
+        <li><strong>Forgetting captive portals.</strong> "Connected, no internet" in a hotel or on a train usually means a sign-in page is waiting.</li>
+        <li><strong>Forgetting a network pushed by Intune.</strong> It comes back. Find out why it fails: usually a certificate or assignment.</li>
+        <li><strong>Network reset on a managed laptop.</strong> It can remove VPN client software. Use it last, and with approval.</li>
+        <li><strong>Treating a hidden SSID as security.</strong> It isn't. Neither is MAC filtering.</li>
+        <li><strong>No error code in the ticket.</strong> "VPN not working" helps nobody. 809, 812 or 13801 points straight at the cause.</li>
+        <li><strong>Ignoring the clock.</strong> Wrong date or time breaks certificates and Kerberos. Turn on <strong>Set time automatically</strong>.</li>
+        <li><strong>Changing VPN or MTU settings yourself.</strong> Collect evidence; the network team owns the configuration.</li>
+        <li><strong>Tip:</strong> a phone hotspot is the quickest test. If it works there, the problem is the user's local network.</li>
+        <li><strong>Tip:</strong> test by <strong>name</strong> and by <strong>IP</strong>. IP works, name fails = DNS. Neither works = routing, tunnel or firewall.</li>
+        <li><strong>Tip:</strong> many users at once = central fault. Raise one incident and link the rest (Day 22).</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>SSID</dt><dd>The Wi-Fi network name.</dd>
+        <dt>WPA2 / WPA3-Personal</dt><dd>Wi-Fi security with one shared password.</dd>
+        <dt>WPA2 / WPA3-Enterprise</dt><dd>Wi-Fi security where each user or device signs in with 802.1X.</dd>
+        <dt>802.1X</dt><dd>The standard for checking a device's identity before letting it on the network.</dd>
+        <dt>RADIUS</dt><dd>The server protocol that checks those sign-ins. NPS is Microsoft's RADIUS server.</dd>
+        <dt>EAP-TLS</dt><dd>802.1X sign-in using a certificate on the device, with no password.</dd>
+        <dt>Captive portal</dt><dd>A web page you must complete before a public Wi-Fi lets you onto the internet.</dd>
+        <dt>Remote access VPN</dt><dd>One device connects to the company network through a VPN client.</dd>
+        <dt>Site-to-site VPN</dt><dd>A permanent tunnel joining two networks, such as two offices.</dd>
+        <dt>Full (force) tunnel</dt><dd>All traffic goes through the VPN.</dd>
+        <dt>Split tunnel</dt><dd>Only company traffic goes through the VPN; the rest goes straight to the internet.</dd>
+        <dt>Always On VPN</dt><dd>Microsoft's automatic VPN for managed Windows devices, with device and user tunnels.</dd>
+        <dt>MTU</dt><dd>Maximum transmission unit. The biggest packet a link will carry, often 1,500 bytes.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"With nearly ten years in IT support, I troubleshoot connections from the bottom up: is the device on the right Wi-Fi, does it have a proper IP address, does the internet work. VPN is an area I've been studying properly: full and split tunnelling, Always On VPN, and how Intune pushes Wi-Fi and VPN profiles with certificates. If a remote user called with a VPN problem, I'd rule out the local network first, then check sign-in and MFA, certificate dates and the clock, and whether their home network clashes with the office range. I'd always get the actual error code from Event Viewer before escalating."</blockquote>
+      <p class="small">Keep VPN framed as study and method. Only mention the wireless network report or the MTU ping test once you've run them yourself in today's hands-on.</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"A remote user says the VPN is connected but they can't open the file server. What do you check?"</h3>
+      <p>I'd test by name and by IP. If the IP works but the name doesn't, it's DNS over the VPN, so I'd check the DNS servers and NRPT rules. If neither works, I'd look at the home network range in ipconfig, because if it matches the office range the traffic never enters the tunnel. I'd also check whether others have the same problem before escalating.</p>
+      <h3>"What's the difference between WPA2-Personal and WPA2-Enterprise?"</h3>
+      <p>Personal uses one shared password for everyone. Enterprise uses 802.1X, so each user or device signs in on its own, checked by a RADIUS server such as NPS, often with a certificate. Enterprise is better for staff networks, because you can remove one person or device without changing a password for everyone.</p>
+      <h3>"Split tunnel or full tunnel: what's the difference?"</h3>
+      <p>Full tunnel sends all traffic through the company, so it can all be protected and monitored. Split tunnel sends only company traffic through the VPN and the rest straight out to the internet. The NCSC recommends a full-device VPN and avoiding split tunnelling because of the data exposure risk. The choice belongs to the network and security teams, but I'd need to know which one we use to troubleshoot properly.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. A user in a hotel gets VPN error 809. What's the most likely cause?</p>
+        <button class="opt">Their password has expired</button><button class="opt" data-right>Something on the local network is blocking the VPN (or a captive portal is waiting)</button><button class="opt">The VPN profile has the wrong DNS suffix</button>
+        <div class="why">809 means the VPN server didn't respond. A firewall, NAT or router is blocking the VPN's UDP ports, or the hotel portal hasn't been completed. Test on a phone hotspot.</div>
+      </div>
+      <div class="q">
+        <p>2. A home user's router uses 192.168.1.0/24. The office finance server is 192.168.1.20. What happens on VPN?</p>
+        <button class="opt">It works, because the VPN always wins</button><button class="opt">The VPN refuses to connect</button><button class="opt" data-right>Traffic to 192.168.1.20 stays on the home network and never reaches the office</button>
+        <div class="why">The laptop treats addresses in its local range as local, so those packets go to the home network, not the tunnel. Prove it with a phone hotspot.</div>
+      </div>
+      <div class="q">
+        <p>3. An Intune Wi-Fi profile using EAP-TLS reaches a laptop, but it can't connect. What should you check?</p>
+        <button class="opt">That the SSID is hidden</button><button class="opt" data-right>That the certificate and trusted root profiles are assigned to the same groups as the Wi-Fi profile</button><button class="opt">That the Wi-Fi password is correct</button>
+        <div class="why">EAP-TLS needs a client certificate and the trusted root. Microsoft says to assign all three profiles to the same groups. There's no shared password with EAP-TLS.</div>
+      </div>
+      <div class="q">
+        <p>4. Which command builds a report of the last three days of Wi-Fi sessions?</p>
+        <button class="opt">netsh wlan show profiles</button><button class="opt">ipconfig /all</button><button class="opt" data-right>netsh wlan show wlanreport</button>
+        <div class="why">Run it as administrator. It creates an HTML report with sessions, errors (red circles) and disconnect reasons.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (35 min)</h2>
+      <ol class="steps">
+        <li>On your own Windows PC, connected to your home Wi-Fi, run <code>netsh wlan show interfaces</code>. Write down the SSID, signal, channel and authentication type.</li>
+        <li>Go to <strong>Settings → Network &amp; internet → Wi-Fi → [your network] properties</strong> and read <strong>Network band (channel)</strong>. Run <code>netsh wlan show drivers</code> and see what your adapter supports.</li>
+        <li>Open Command Prompt as administrator. Run <code>netsh wlan show wlanreport</code>. Open the report. Find a session, any red circles and the disconnect reasons.</li>
+        <li>Run <code>netsh wlan show profiles</code>. Pick an old network you no longer use, and forget it in <strong>Settings → Network &amp; internet → Wi-Fi → Manage known networks</strong>. Run the command again to confirm it's gone.</li>
+        <li>Run <code>ipconfig /all</code>. Write down your home IP range and gateway. Write one sentence: "If my company's servers used this same range, this would break: ..."</li>
+        <li>Ping your own router with <code>ping -f -l 1472 [gateway IP]</code>, then <code>ping -f -l 1473 [gateway IP]</code>. Read the error on the second one. That's the MTU limit in action.</li>
+        <li>Open <strong>Settings → Network &amp; internet → VPN → Add VPN</strong>. Look at the <strong>VPN provider</strong> and <strong>VPN type</strong> options. Then <strong>Cancel</strong>; don't save anything.</li>
+        <li>Open <strong>Event Viewer → Applications and Services Logs → Microsoft → Windows → WLAN-AutoConfig → Operational</strong>. Find the events from when you rejoined your Wi-Fi.</li>
+        <li>In your <strong>Microsoft 365 Business Premium trial</strong>, open the Intune admin centre: <strong>Devices → Manage devices → Configuration → Create → New policy → Windows 10 and later → Templates → Wi-Fi</strong>. Switch <strong>Wi-Fi type</strong> between Basic and Enterprise and read the fields. Don't assign it.</li>
+        <li>Write three sentences: "My order for a remote user who says the VPN doesn't work, and what I'd put in the ticket."</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://support.microsoft.com/en-gb/help/4000462">Microsoft Support – Analyze the wireless network report</a></li>
+        <li><a href="https://support.microsoft.com/en-us/help/10741">Microsoft Support – Fix Wi-Fi connection issues in Windows</a></li>
+        <li><a href="https://support.microsoft.com/help/4562575">Microsoft Support – Faster and more secure Wi-Fi in Windows</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wlan">Microsoft Learn – netsh wlan</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ping">Microsoft Learn – ping (-f and -l for path MTU)</a></li>
+        <li><a href="https://techcommunity.microsoft.com/blog/coreinfrastructureandsecurityblog/mtu-size-matters/1025286">Microsoft Tech Community – MTU size matters</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/networking/ncsi/ncsi-overview">Microsoft Learn – Network Connectivity Status Indicator (captive portal detection)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/networking/technologies/nps/nps-top">Microsoft Learn – Network Policy Server (RADIUS)</a></li>
+        <li><a href="https://support.apple.com/102766">Apple Support – Recommended settings for Wi-Fi routers and access points</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-configuration/templates/configure-wifi">Microsoft Learn – Add and use Wi-Fi settings in Intune</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-configuration/templates/ref-wifi-settings-windows">Microsoft Learn – Wi-Fi settings for Windows devices in Intune</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/mem/intune/troubleshoot-wi-fi-profiles">Microsoft Learn – Troubleshoot Wi-Fi profiles in Intune</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-configuration/templates/configure-vpn">Microsoft Learn – Create VPN profiles in Intune</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-configuration/templates/ref-vpn-settings-windows">Microsoft Learn – Windows VPN settings in Intune</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/vpn/vpn-routing">Microsoft Learn – VPN routing decisions (split and force tunnel)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/vpn/vpn-connection-type">Microsoft Learn – VPN connection types</a></li>
+        <li><a href="https://support.microsoft.com/en-gb/help/20510/windows-10-connect-to-vpn">Microsoft Support – Connect to a VPN in Windows</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-access/troubleshoot-always-on-vpn">Microsoft Learn – Troubleshoot Always On VPN</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/troubleshoot-remote-access-vpn-and-aovpn-guidance">Microsoft Learn – Remote Access (VPN and AOVPN) troubleshooting guidance</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-access/how-to-aovpn-conditional-access">Microsoft Learn – Conditional access for VPN connectivity using Microsoft Entra ID</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/get-started/removed-deprecated-features-windows-server-2025">Microsoft Learn – Removed and deprecated features in Windows Server (PPTP, L2TP, DirectAccess)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpngateways">Microsoft Learn – What is Azure VPN Gateway? (site-to-site and point-to-site)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/archive/blogs/rrasblog/remote-access-design-guidelines-part-4-ip-routing-and-dns">Microsoft Learn (archive) – Remote access design guidelines: IP routing and DNS</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/maximum-tolerance-for-computer-clock-synchronization">Microsoft Learn – Maximum tolerance for computer clock synchronization</a></li>
+        <li><a href="https://support.microsoft.com/en-us/help/4026213">Microsoft Support – Set time, date and time zone settings in Windows</a></li>
+        <li><a href="https://www.ncsc.gov.uk/collection/device-security-guidance/infrastructure/virtual-private-networks">NCSC – Device security guidance: Virtual private networks</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-27-dhcp-vlans.html">← Day 27: DHCP and VLANs</a>
+      <a href="day-29-apple-devices.html">Day 29: Apple devices →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
