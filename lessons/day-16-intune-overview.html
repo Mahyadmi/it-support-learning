@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 16: Intune overview and device enrolment · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-16-intune-overview">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 4 · Day 16</p>
+      <h1>Intune overview and device enrolment</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Intune</span><span class="badge">Enrolment</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>Microsoft Intune</strong> is Microsoft's cloud service for managing laptops, phones and tablets. It runs entirely in the cloud, with no servers in the office. It uses <strong>Entra ID</strong> for sign-in and groups (Days 6 and 7). Think of it as the cloud version of Group Policy plus software deployment, but for Windows, Mac, iPhone and Android.</p>
+      <p>Before Intune can manage a device, the device must <strong>enrol</strong>. How it enrols depends on the platform and on who owns it: <strong>corporate</strong> (company bought it) or <strong>personal</strong> (BYOD). As support, you'll mostly check that a device enrolled, that it's checking in, and why enrolment failed.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: from new device to managed device</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="How a device becomes managed by Intune: the user has a licence and automatic enrolment is on, enrolment restrictions are checked, the device enrols, an Intune record is created, the device checks in for policies, and it is then ready for compliance, settings, apps and wipe">
+<defs><marker id="a16" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Licence and set-up ready</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">User has Intune + Entra ID P1.</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">Automatic enrolment is on.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a16)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Restrictions checked</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Platform, OS version, personal</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">or corporate, device limit.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a16)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">The device enrols</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Windows: Entra join or Settings.</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">iPhone: ADE or Company Portal.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a16)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">An Intune record appears</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Devices → All devices: owner,</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">primary user, last check-in.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a16)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">The device checks in</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Often at first, then about</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">every 8 hours. Or press Sync.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a16)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Managed and protected</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Ready for compliance, settings,</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">apps and wipe (Days 17–20).</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>Microsoft Intune admin centre</strong> (intune.microsoft.com). Everything in this lesson lives here:
+          <ul>
+            <li><strong>Devices → All devices</strong>: find a device, see its details, press <strong>Sync</strong>.</li>
+            <li><strong>Devices → Device onboarding → Enrollment</strong>: platform tabs (Windows, Apple, Android), <strong>Automatic Enrollment</strong>, <strong>Device platform restriction</strong>, device limit restrictions and <strong>Corporate device identifiers</strong>.</li>
+            <li><strong>Devices → Monitor → Enrollment failures</strong>: why an enrolment was refused.</li>
+            <li><strong>Troubleshooting + support</strong>: search for one user and see their devices, assignments and enrolment failures.</li>
+            <li><strong>Tenant administration → Roles → All roles</strong>: who can do what in Intune.</li>
+          </ul>
+        </li>
+        <li><strong>Microsoft Entra admin centre</strong> (entra.microsoft.com) → <strong>Entra ID → Devices → Device settings</strong>: who may join devices, and the maximum devices per user.</li>
+        <li><strong>On the PC</strong>: <strong>Settings → Accounts → Access work or school</strong>. On phones: the <strong>Company Portal</strong> app.</li>
+      </ul>
+      <h3>Roles you'll meet</h3>
+      <table>
+        <tr><th>Role</th><th>What it lets you do</th></tr>
+        <tr><td>Help Desk Operator (Intune)</td><td>Remote tasks on users and devices, such as Sync. Can assign apps or policies. Typical support role.</td></tr>
+        <tr><td>Read Only Operator (Intune)</td><td>View users, devices, enrolment, configuration and apps. No changes.</td></tr>
+        <tr><td>Policy and Profile Manager (Intune)</td><td>Compliance policies, configuration profiles, Apple and Android Enterprise enrolment profiles, corporate device identifiers.</td></tr>
+        <tr><td>Intune Administrator (Entra role)</td><td>Full read/write across Intune. The only role that can create or edit enrolment restrictions. Shows as <em>Intune Service Administrator</em> in PowerShell and Graph.</td></tr>
+        <tr><td>Global Administrator (Entra role)</td><td>Microsoft's article lists it for setting up Windows automatic enrolment. Don't use it for daily Intune work.</td></tr>
+      </table>
+      <p class="small">Microsoft says not to use Intune Administrator for routine work either. Use the smallest built-in Intune role that does the job.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. What Intune is: MDM and MAM</h2>
+      <p>Intune is a <strong>cloud endpoint management</strong> service. It manages Windows, macOS, iOS/iPadOS, Android and Linux devices, plus tvOS and visionOS. Intune doesn't store user accounts. It relies on <strong>Entra ID</strong> for sign-in, MFA and groups. Policies and apps are assigned to Entra groups.</p>
+      <p>Intune can manage in two ways:</p>
+      <table>
+        <tr><th></th><th>MDM (mobile device management)</th><th>MAM (mobile application management)</th></tr>
+        <tr><td><strong>Manages</strong></td><td>The whole device: settings, security, apps</td><td>Only work apps and the data inside them</td></tr>
+        <tr><td><strong>Enrolled?</strong></td><td>Yes</td><td>Not needed</td></tr>
+        <tr><td><strong>Typical use</strong></td><td>Company laptops and phones</td><td>Personal phones (BYOD)</td></tr>
+        <tr><td><strong>If lost</strong></td><td>Wipe the device</td><td>Wipe only the company data</td></tr>
+      </table>
+      <p>The two can run together. A company phone can be enrolled (MDM) and also have app protection policies (MAM) on Outlook. Day 18 covers apps.</p>
+      <h3>Intune vs Group Policy</h3>
+      <p>Group Policy (Days 14–15) only reaches <strong>domain-joined</strong> PCs that can see a domain controller. Intune reaches any enrolled device with internet access, at home or in the office, and also phones. That's why many firms are moving laptops to <strong>Entra joined + Intune</strong>.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Licences</h2>
+      <ul>
+        <li>Microsoft's rule: an Intune licence is needed for <strong>any user or device that benefits</strong> from Intune.</li>
+        <li><strong>Microsoft 365 Business Premium</strong> includes Intune and <strong>Entra ID P1</strong>. Business plans are for up to 300 users. <strong>Microsoft 365 E3 and E5</strong> include Intune too.</li>
+        <li><strong>Automatic enrolment</strong> for Windows is an Entra ID P1 (or P2) feature. Business Premium covers it.</li>
+        <li><strong>Device-only licences</strong> exist for kiosks and shared devices with no user. These devices can't use Conditional Access or app protection policies.</li>
+        <li>Admins don't need an Intune licence to use the admin centre, if <strong>unlicensed admin access</strong> is on. It's on by default for tenants created after July 2021.</li>
+      </ul>
+      <p class="small">No licence, no enrolment. On Windows, the user sees "This account is not allowed on this phone." Check licences first (Day 2).</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Corporate vs personal (BYOD)</h2>
+      <p>Every enrolled device has an <strong>ownership</strong> of <strong>Corporate</strong> or <strong>Personal</strong>. It changes what IT can see and which policies you'd apply.</p>
+      <h3>What IT can and can't see</h3>
+      <table>
+        <tr><th>Item</th><th>Personal</th><th>Corporate</th></tr>
+        <tr><td>Model, serial number, OS, device name, owner</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Phone number</td><td>Last 4 digits</td><td>Full number</td></tr>
+        <tr><td>Apps</td><td>Managed (work) apps only</td><td>All installed apps</td></tr>
+        <tr><td>Location</td><td>No</td><td>Only if lost (managed lost mode on iPhone/iPad)</td></tr>
+        <tr><td>Email, texts, call and browsing history, photos, passwords, contacts, calendar</td><td><strong>Never</strong></td><td><strong>Never</strong></td></tr>
+      </table>
+      <p>This table is useful when a user is worried about putting Company Portal on their own phone. Microsoft publishes it as a help page you can send them (see Sources).</p>
+      <h3>How a device becomes "Corporate"</h3>
+      <ul>
+        <li>Automatically, through company enrolment methods: <strong>Windows Autopilot</strong> (Day 19), <strong>Apple Automated Device Enrollment</strong>, Android Enterprise <strong>fully managed, dedicated or corporate-owned work profile</strong>, co-management or Group Policy enrolment, provisioning packages, and the device enrollment manager account.</li>
+        <li>By uploading <strong>corporate device identifiers</strong> (serial numbers or IMEIs) before enrolment: <strong>Devices → Device onboarding → Enrollment → Corporate device identifiers → Add</strong>.</li>
+        <li>By hand, after enrolment: <strong>Devices → All devices</strong> → select the device → <strong>Properties</strong> → <strong>Device ownership</strong> → <strong>Corporate</strong>. On iPhone and Android, the user gets a Company Portal notification.</li>
+      </ul>
+      <p>Anything else that enrols is marked <strong>Personal</strong>.</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Enrolling Windows devices</h2>
+      <table>
+        <tr><th>Method</th><th>Owner</th><th>Notes</th></tr>
+        <tr><td><strong>Entra join + automatic enrolment</strong></td><td>Corporate</td><td>During Windows setup, or later from Settings. Needs Entra ID P1.</td></tr>
+        <tr><td><strong>Windows Autopilot</strong></td><td>Corporate</td><td>New laptops straight from the supplier. Day 19.</td></tr>
+        <tr><td><strong>Add work account</strong> (Settings)</td><td>Personal</td><td>Registers the PC with Entra. Enrols too if the user is in the MDM user scope.</td></tr>
+        <tr><td><strong>Company Portal app</strong></td><td>Personal</td><td>User installs Company Portal, signs in and selects <strong>Connect</strong>.</td></tr>
+        <tr><td><strong>Group Policy</strong></td><td>Corporate</td><td>For Entra hybrid joined PCs (Day 6) that already exist in AD.</td></tr>
+        <tr><td><strong>Co-management</strong></td><td>Corporate</td><td>PCs already managed by Configuration Manager.</td></tr>
+      </table>
+      <h3>Step 1: switch on automatic enrolment</h3>
+      <ol class="steps">
+        <li>Intune admin centre → <strong>Devices</strong> → <strong>Device onboarding</strong> → <strong>Enrollment</strong>.</li>
+        <li><strong>Windows</strong> tab → <strong>Automatic Enrollment</strong>.</li>
+        <li>Set <strong>MDM user scope</strong>: <strong>All</strong>, <strong>Some</strong> (pick a group, good for a pilot) or <strong>None</strong> (turned off).</li>
+        <li>Leave the <strong>MDM terms of use URL</strong>, <strong>MDM discovery URL</strong> and <strong>MDM compliance URL</strong> as default.</li>
+        <li>Microsoft recommends <strong>WIP user scope</strong> = <strong>None</strong>. If a user is in both scopes, a personal PC won't enrol for device management.</li>
+        <li><strong>Save</strong>.</li>
+      </ol>
+      <p class="small">Also check Entra: <strong>Entra ID → Devices → Device settings → Users may join devices to Microsoft Entra ID</strong> (default <strong>All</strong>). If it's <strong>None</strong> or a group the user isn't in, they can't join the PC at all.</p>
+      <h3>Step 2: the user joins a company PC</h3>
+      <p>On a new PC, the user signs in with their work account during Windows setup and chooses the organisation option. On a PC already set up:</p>
+      <ol class="steps">
+        <li><strong>Settings → Accounts → Access work or school → Connect</strong>.</li>
+        <li>Under the email box, select the <strong>Join this device to…</strong> link (Microsoft's help page still says "Azure Active Directory"; the newer name is Microsoft Entra ID). Typing an email in the box instead only <em>registers</em> the PC as personal.</li>
+        <li>Sign in with the work account and MFA, check the organisation name, select <strong>Join</strong>, then <strong>Done</strong>.</li>
+        <li>Check: <strong>Access work or school</strong> shows "Connected to <em>Company</em> Entra ID". <code>dsregcmd /status</code> shows <code>AzureAdJoined : YES</code> (Day 6).</li>
+      </ol>
+      <p>Watch out for <strong>Enroll only in device management</strong> in the same screen. It enrols in Intune but doesn't register the device in Entra ID, which breaks Conditional Access later.</p>
+      <h3>Company Portal enrolment (personal PCs)</h3>
+      <ol class="steps">
+        <li>Install <strong>Company Portal</strong> from the Microsoft Store and sign in.</li>
+        <li>On <strong>Home</strong>, select <strong>Next</strong> → <strong>Connect</strong>, sign in again.</li>
+        <li>On <strong>Setting up your device</strong>, select <strong>Go</strong>, then <strong>Next</strong> and <strong>Done</strong>.</li>
+      </ol>
+      <h3>Co-management, briefly</h3>
+      <p>Bigger firms may already use <strong>Configuration Manager</strong> (SCCM) on-premises. <strong>Co-management</strong> lets a Windows PC be managed by both at once. Workloads such as compliance, Windows Update, device configuration and apps move to Intune one by one. The PC must be Entra joined or Entra hybrid joined. If a PC is co-managed, ask which tool owns a setting before you change anything.</p>
+      <p class="small">Windows 10 reached end of support on 14 October 2025. Intune still allows it, but new devices should be Windows 11. Intune supports Windows 11 Home, Pro, Education and Enterprise, but not every setting works on every edition. Business PCs are normally Pro or higher.</p>
+    </section>
+
+    <section class="card">
+      <h2>5. Enrolling iPhones and iPads</h2>
+      <h3>First: the Apple MDM push certificate</h3>
+      <p>Intune can't manage <strong>any</strong> Apple device without it. It lets Intune wake up iPhones, iPads and Macs.</p>
+      <ol class="steps">
+        <li><strong>Devices → Device onboarding → Enrollment → Apple</strong> tab → <strong>Apple MDM Push Certificate</strong>.</li>
+        <li>Select <strong>I agree</strong>, then <strong>Download your CSR</strong>.</li>
+        <li>Select <strong>Create your MDM push Certificate</strong>. This opens Apple's portal. Sign in with a <strong>company</strong> Apple account (a shared IT mailbox, not someone's personal one). Upload the CSR and download the <code>.pem</code> file.</li>
+        <li>Back in Intune, enter the same Apple ID, upload the <code>.pem</code>, and select <strong>Upload</strong>.</li>
+      </ol>
+      <ul>
+        <li>It lasts <strong>365 days</strong>. Renew it every year, with the <strong>same Apple account</strong>, using <strong>Renew</strong> on the existing certificate in Apple's portal.</li>
+        <li>If it expires, there's a <strong>30-day grace period</strong> to renew it. Put the date in the team calendar.</li>
+      </ul>
+      <h3>The enrolment options</h3>
+      <table>
+        <tr><th>Method</th><th>Owner</th><th>How</th></tr>
+        <tr><td><strong>Automated Device Enrollment (ADE)</strong></td><td>Corporate</td><td>Bought through Apple Business (which replaced Apple Business Manager in 2026). Supervised. Enrols during setup. Day 29.</td></tr>
+        <tr><td><strong>Device enrolment with Company Portal</strong></td><td>Personal</td><td>User installs Company Portal from the App Store and signs in.</td></tr>
+        <tr><td><strong>Web-based device enrolment</strong></td><td>Personal</td><td>Same idea, but on the Company Portal website. No app needed.</td></tr>
+        <tr><td><strong>Account-driven user enrolment</strong></td><td>Personal</td><td>User goes to <strong>Settings → General → VPN &amp; Device Management</strong> and signs in. Work data lives in a separate work partition.</td></tr>
+      </table>
+      <p>For ADE, Intune also needs an <strong>enrollment program token</strong> (<code>.p7m</code> file) from Apple Business: <strong>Apple</strong> tab → <strong>Enrollment program tokens</strong>. It's renewed yearly too. Intune currently supports iOS/iPadOS 18 and later for enrolment with a user.</p>
+    </section>
+
+    <section class="card">
+      <h2>6. Enrolling Android devices</h2>
+      <p>Android uses <strong>Android Enterprise</strong>. First, an admin connects the Intune tenant to a <strong>Managed Google Play</strong> account, once. Then pick the right profile:</p>
+      <table>
+        <tr><th>Profile</th><th>For</th></tr>
+        <tr><td><strong>Personally owned work profile</strong></td><td>BYOD. User installs Company Portal from Google Play. Work apps sit in a separate work profile.</td></tr>
+        <tr><td><strong>Corporate-owned work profile</strong></td><td>Company phone, one user, personal use allowed.</td></tr>
+        <tr><td><strong>Fully managed</strong></td><td>Company phone, one user, work only.</td></tr>
+        <tr><td><strong>Dedicated</strong></td><td>No user: kiosks, scanners, shared tablets.</td></tr>
+      </table>
+      <ul>
+        <li>Corporate profiles need a <strong>factory reset</strong> first, then enrol with a <strong>QR code</strong>, <strong>NFC</strong>, a <strong>token</strong>, <strong>Google Zero Touch</strong> or <strong>Samsung Knox Mobile Enrollment</strong>.</li>
+        <li>The old <strong>device administrator</strong> method is deprecated. Don't use it for new phones. Microsoft suggests blocking it with a platform restriction.</li>
+        <li>Android 10 or later is needed for management with a user.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>7. Enrolment restrictions and device limits</h2>
+      <p>Restrictions decide which devices are allowed to enrol. There are two kinds. Each has a <strong>Default</strong> policy that applies to everyone, and you can add higher-priority policies for groups (up to 25 of each). Only an <strong>Intune Administrator</strong> can create or edit them.</p>
+      <h3>Device platform restrictions</h3>
+      <ol class="steps">
+        <li><strong>Devices → Device onboarding → Enrollment</strong> → <strong>Device platform restriction</strong>.</li>
+        <li>Pick the platform tab, for example <strong>Windows restrictions</strong>, and select <strong>Create restriction</strong> (or open <em>Default</em> → <strong>Properties</strong> → <strong>Edit</strong>).</li>
+        <li>On <strong>Platform settings</strong>: <strong>MDM</strong> Allow or Block, <strong>Allow min/max range</strong> for OS versions, and whether <strong>Personally-owned</strong> devices may enrol.</li>
+        <li>Assign to groups, then <strong>Create</strong>. Drag policies in the list to change priority.</li>
+      </ol>
+      <p>Be careful with <strong>Personally-owned → Block</strong> on Windows. It blocks Company Portal and "Add work account" enrolment, as you'd expect. But it <strong>also blocks Entra join</strong> during setup or from Settings, unless the PC is registered in Autopilot or added as a corporate device identifier. Group Policy, co-management, provisioning packages and the device enrollment manager account still work. Changes only affect <strong>new</strong> enrolments.</p>
+      <h3>Device limit restrictions</h3>
+      <ol class="steps">
+        <li><strong>Devices → Device onboarding → Enrollment</strong>, pick a platform tab → <strong>Device limit restriction</strong> → <strong>Create restriction</strong>.</li>
+        <li>Choose the <strong>Device limit</strong> (1 to 15 devices per user), assign to groups, and <strong>Create</strong>.</li>
+      </ol>
+      <p>There's a second, separate limit in Entra: <strong>Maximum number of devices</strong> in <strong>Device settings</strong> (default <strong>50</strong>). Whichever is lower stops the user first. Autopilot and Entra join from Windows Settings don't count towards the Intune limit, but they do count towards the Entra one.</p>
+      <p class="small">Microsoft is clear: restrictions are not a security feature. A determined attacker can fake device details. Use compliance and Conditional Access (Day 17) for security.</p>
+    </section>
+
+    <section class="card">
+      <h2>8. Checking a device and syncing it</h2>
+      <h3>Find the device</h3>
+      <ol class="steps">
+        <li><strong>Devices → All devices</strong>. Search by device name, user or serial number.</li>
+        <li>Select it. The <strong>Overview</strong> shows owner, compliance and the action buttons (Sync, Restart, Retire, Wipe).</li>
+        <li><strong>Device details</strong> tab: <em>Serial number</em>, <em>Last check-in</em>, <em>Enrolled date</em>, <em>Enrolled by</em>, OS version, <em>Encrypted</em>, <em>Supervised</em>.</li>
+        <li><strong>Properties</strong>: change <strong>Device ownership</strong>.</li>
+      </ol>
+      <p>The first question on any ticket: <strong>when did it last check in?</strong> If it's days ago, nothing else you change will reach it.</p>
+      <h3>How often devices check in</h3>
+      <table>
+        <tr><th>Platform</th><th>Just enrolled</th><th>Afterwards</th></tr>
+        <tr><td>Windows, Android</td><td>Every 3 min for 15 min, then every 15 min for 2 hours</td><td>About every 8 hours</td></tr>
+        <tr><td>iOS/iPadOS</td><td>Every 15 min for 1 hour</td><td>About every 8 hours</td></tr>
+      </table>
+      <p>When you assign or change a policy, Intune also nudges online devices. That can take from seconds to a few hours.</p>
+      <h3>Force a sync</h3>
+      <ul>
+        <li><strong>Admin:</strong> <strong>Devices → All devices</strong> → device → <strong>Sync</strong> → <strong>Yes</strong>. Help Desk Operator can do this.</li>
+        <li><strong>User, Windows:</strong> <strong>Settings → Accounts → Access work or school</strong> → the work account → <strong>Info</strong> → <strong>Sync</strong>. Or right-click the Company Portal icon → <strong>Sync this device</strong>.</li>
+        <li><strong>User, phone:</strong> Company Portal → <strong>Settings</strong> → <strong>Sync</strong>.</li>
+      </ul>
+      <p class="small">Hardware and software inventory only refreshes every seven days, so the disk size or app list can be out of date even when check-in is recent.</p>
+    </section>
+
+    <section class="card">
+      <h2>9. Common enrolment errors</h2>
+      <table>
+        <tr><th>What the user sees</th><th>Usual cause and fix</th></tr>
+        <tr><td>"This account is not allowed on this phone."</td><td>No Intune licence. Assign one, then try again.</td></tr>
+        <tr><td>"Your organization does not support this version of Windows. (0x80180014)"</td><td>Windows <strong>MDM</strong> is set to Block in the platform restriction. Set it to Allow, or check the user's OS version is in range.</td></tr>
+        <tr><td>"Couldn't add your device. You have added the maximum number of devices…"</td><td>Device limit reached. Delete old devices for that user in Intune and Entra, or raise the limit.</td></tr>
+        <tr><td>"The device is already enrolled." (8018000a)</td><td>Another user already connected the PC. Sign in as them and remove the work account, then enrol as the right user.</td></tr>
+        <tr><td>"Looks like the MDM Terms of Use endpoint is not correctly configured."</td><td>Missing licence, or the MDM URLs in Entra were changed. Restore the default MDM URLs.</td></tr>
+        <tr><td>Hybrid PCs don't enrol. Event 76 shows 0x8018002b.</td><td>The user's UPN ends in a non-routable suffix like <code>.local</code>, or MDM user scope is None.</td></tr>
+      </table>
+      <p>For any failure, check <strong>Devices → Monitor → Enrollment failures</strong> (all users or one user). A blocked device shows the reason, such as "Enrollment restriction not met".</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "My new laptop joined, but nothing installed"</h3>
+      <p><strong>Symptom:</strong> A user joined a new Windows 11 laptop from Settings. They can sign in with their work account, but there's no Company Portal and no apps. The laptop shows in Entra ID but not in <strong>Devices → All devices</strong> in Intune.<br>
+      <strong>Cause:</strong> Automatic enrolment's <strong>MDM user scope</strong> is <strong>Some</strong>, and the user isn't in the pilot group. The PC joined Entra but never enrolled in Intune.<br>
+      <strong>Fix:</strong> Check the scope under <strong>Devices → Device onboarding → Enrollment → Windows → Automatic Enrollment</strong>. Ask the Intune admin to add the user to the scoped group. Then on the laptop, open <strong>Access work or school</strong>, select the account → <strong>Info</strong> → <strong>Sync</strong>, or sign out and in. Confirm the device appears in Intune.</p>
+      <h3>Ticket 2: "Company Portal says I can't add any more devices"</h3>
+      <p><strong>Symptom:</strong> A manager tries to enrol a new iPhone. Company Portal says they've added the maximum number of devices.<br>
+      <strong>Cause:</strong> Old phones and a previous laptop are still listed against the user. They've hit the device limit.<br>
+      <strong>Fix:</strong> In <strong>Devices → All devices</strong>, filter by the user. Confirm with them which devices are gone. Retire or delete the old records (check with your team first). Also clear them from Entra ID if needed. Then ask the user to enrol again.</p>
+      <h3>Ticket 3: "No iPhones are checking in"</h3>
+      <p><strong>Symptom:</strong> New iPhones fail to enrol. Existing iPhones and iPads stop getting changes. Windows devices are fine.<br>
+      <strong>Cause:</strong> The <strong>Apple MDM push certificate</strong> has expired. The person who renewed it last year has left.<br>
+      <strong>Fix:</strong> Escalate as high priority. The Intune admin opens <strong>Apple MDM Push Certificate</strong>, downloads a new CSR, and <strong>renews</strong> the existing certificate in Apple's portal with the <strong>same Apple account</strong>. Do it within the 30-day grace period. Suggest a shared mailbox for the Apple account and a calendar reminder.</p>
+      <h3>Ticket 4: "Company Portal won't let me set up my own PC"</h3>
+      <p><strong>Symptom:</strong> A contractor tries to enrol their own Windows PC with Company Portal. It fails. <strong>Devices → Monitor → Enrollment failures</strong> for that user shows "Enrollment restriction not met".<br>
+      <strong>Cause:</strong> The platform restriction blocks <strong>personally owned</strong> Windows devices. This is by design.<br>
+      <strong>Fix:</strong> Don't change the restriction to make it work. Explain the policy, and check with the manager whether the contractor should get a company laptop or use web access instead. Note the decision in the ticket.</p>
+      <h3>Ticket 5: "The PC is already enrolled"</h3>
+      <p><strong>Symptom:</strong> A shared office PC is handed to a new starter. Enrolment fails with 8018000a, "The device is already enrolled".<br>
+      <strong>Cause:</strong> The previous user's work account is still connected under <strong>Access work or school</strong>.<br>
+      <strong>Fix:</strong> Sign in as the previous user (or ask 2nd line), select the account → <strong>Disconnect</strong>. Then enrol as the new user. For company laptops, a fresh reset or Autopilot (Day 19) is cleaner.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Forgetting the licence.</strong> Check the user has Intune (and Entra ID P1 for automatic enrolment) before anything else.</li>
+        <li><strong>Typing an email in "Access work or school" on a company PC.</strong> That registers it as personal. Use the <strong>Join this device</strong> link, or Autopilot.</li>
+        <li><strong>Letting the Apple push certificate expire.</strong> It's yearly. Renew with the same Apple account, never a personal one.</li>
+        <li><strong>Using device administrator for new Android phones.</strong> It's deprecated. Use Android Enterprise.</li>
+        <li><strong>Treating restrictions as security.</strong> They only stop honest mistakes. Security comes from compliance and Conditional Access.</li>
+        <li><strong>Ignoring stale devices.</strong> Old records fill the device limit and confuse reports. Tidy them as part of leavers (Day 10).</li>
+        <li><strong>Tip:</strong> always read <strong>Last check-in</strong> first. If it's old, the device is off, offline or broken, not ignoring your policy.</li>
+        <li><strong>Tip:</strong> use <strong>Troubleshooting + support</strong> for one user. It shows their devices, assignments and enrolment failures on one page.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Intune</dt><dd>Microsoft's cloud service for managing devices and apps.</dd>
+        <dt>MDM</dt><dd>Mobile device management. Intune manages the whole enrolled device.</dd>
+        <dt>MAM</dt><dd>Mobile application management. Intune protects work apps and data only, often without enrolment.</dd>
+        <dt>Enrolment</dt><dd>Registering a device with Intune so it can receive policies and apps.</dd>
+        <dt>Automatic enrolment</dt><dd>Windows PCs enrol in Intune when users join them to Entra ID. Set by MDM user scope. Needs Entra ID P1.</dd>
+        <dt>MDM user scope</dt><dd>Which users' devices auto-enrol: All, Some or None.</dd>
+        <dt>Company Portal</dt><dd>The Intune app users install to enrol, sync, check access and get apps.</dd>
+        <dt>Corporate / Personal</dt><dd>Device ownership. Changes what IT can see and which policies apply.</dd>
+        <dt>Corporate device identifiers</dt><dd>Serial numbers or IMEIs uploaded so matching devices enrol as corporate.</dd>
+        <dt>Apple MDM push certificate</dt><dd>Lets Intune manage Apple devices. Valid 365 days. Renew with the same Apple account.</dd>
+        <dt>ADE</dt><dd>Apple Automated Device Enrollment. Company iPhones, iPads and Macs enrol during setup, supervised.</dd>
+        <dt>Android Enterprise</dt><dd>Google's management framework: work profile, fully managed and dedicated devices.</dd>
+        <dt>Enrolment restriction</dt><dd>A rule on which devices may enrol (platform, OS version, ownership) and how many per user.</dd>
+        <dt>Co-management</dt><dd>A Windows PC managed by Configuration Manager and Intune at the same time.</dd>
+        <dt>Check-in / Sync</dt><dd>The device contacting Intune to get new policies and report status.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"In nearly ten years of IT support at a manufacturer, I've set up a lot of PCs and phones by hand, so I understand why companies are moving to Intune. I'm new to Intune myself, so I've been learning it in a Microsoft 365 Business Premium trial tenant. I've enrolled a Windows 11 test machine by joining it to Entra ID, and checked it in Devices, All devices. If a device won't enrol, I'd check the licence, the MDM user scope and the enrolment restrictions, then look at the Enrollment failures report."</blockquote>
+      <p class="small">Only say "I've enrolled a Windows 11 test machine" once you've done today's hands-on task.</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"What's the difference between MDM and MAM?"</h3>
+      <p>MDM manages the whole device after it's enrolled: settings, security, apps, and a full wipe if it's lost. MAM only protects the work apps and the data in them, so it suits personal phones. If someone leaves, you can remove company data without touching their photos.</p>
+      <h3>"A user's laptop is in Entra ID but not in Intune. What would you check?"</h3>
+      <p>First, the user's licence. Then the MDM user scope under Automatic Enrollment, to see if they're included. Then how the device joined: registered instead of joined, or "Enroll only in device management". I'd check Enrollment failures for that user and try a sync from Access work or school.</p>
+      <h3>"How would you stop people enrolling personal Windows PCs?"</h3>
+      <p>With a device platform restriction that blocks personally owned Windows devices. I'd test it first, because it also blocks plain Entra join unless the PC is in Autopilot or listed as a corporate device. I'd also explain that restrictions aren't a security control on their own. Conditional Access with compliance does that job.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. Which setting decides whether Windows PCs enrol in Intune when users join them to Entra ID?</p>
+        <button class="opt">Maximum number of devices</button><button class="opt" data-right>MDM user scope under Automatic Enrollment</button><button class="opt">The Apple MDM push certificate</button>
+        <div class="why">MDM user scope (All, Some or None) controls automatic enrolment. It's under Devices → Device onboarding → Enrollment → Windows → Automatic Enrollment.</div>
+      </div>
+      <div class="q">
+        <p>2. The Apple MDM push certificate is about to expire. What do you do?</p>
+        <button class="opt">Create a new certificate with your own Apple ID</button><button class="opt" data-right>Renew it with the same Apple account that created it</button><button class="opt">Nothing, Intune renews it automatically</button>
+        <div class="why">It lasts 365 days and Microsoft says to renew it with the same Apple account that created it. Intune doesn't renew it for you.</div>
+      </div>
+      <div class="q">
+        <p>3. On a personal enrolled phone, what can IT see?</p>
+        <button class="opt">Text messages and photos</button><button class="opt">Browsing history</button><button class="opt" data-right>Model, OS version and managed work apps</button>
+        <div class="why">IT can see device details and managed apps. Intune never shows email, texts, call or browsing history, or photos.</div>
+      </div>
+      <div class="q">
+        <p>4. Which Android option suits a staff member's own phone?</p>
+        <button class="opt">Fully managed</button><button class="opt" data-right>Personally owned work profile</button><button class="opt">Device administrator</button>
+        <div class="why">The personally owned work profile keeps work apps separate from personal ones. Fully managed is for company phones; device administrator is deprecated.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <ol class="steps">
+        <li>Use your <strong>Microsoft 365 Business Premium trial</strong>. It includes Intune and Entra ID P1. Create a test user with a Business Premium licence (Day 2).</li>
+        <li>In the Intune admin centre, open <strong>Devices → Device onboarding → Enrollment → Windows → Automatic Enrollment</strong>. Set <strong>MDM user scope</strong> to <strong>All</strong> (it's a trial) and <strong>Save</strong>.</li>
+        <li>In the Entra admin centre, open <strong>Entra ID → Devices → Device settings</strong>. Note who may join devices and the maximum number of devices.</li>
+        <li>Download the free <strong>Windows 11 Enterprise evaluation</strong> and install it in a <strong>VirtualBox</strong> VM. Take a snapshot when the desktop first appears.</li>
+        <li>In the VM: <strong>Settings → Accounts → Access work or school → Connect</strong> → the <strong>Join this device</strong> link. Sign in as the test user.</li>
+        <li>Run <code>dsregcmd /status</code> and find <code>AzureAdJoined</code>. Then open <strong>Access work or school</strong> → the account → <strong>Info</strong> and press <strong>Sync</strong>.</li>
+        <li>In Intune, find the VM in <strong>Devices → All devices</strong>. Note its <strong>Ownership</strong>, <strong>Last check-in</strong> and <strong>Enrolled by</strong>. Press <strong>Sync</strong> from the admin centre too.</li>
+        <li>Open <strong>Device platform restriction → Windows restrictions</strong> and read the Default policy. Don't change it.</li>
+        <li>Optional, careful: install <strong>Company Portal</strong> on your own phone and read the screens, but stop before enrolling unless you're happy to. If you do enrol it, find it in <strong>Devices → All devices</strong>, check it shows as <strong>Personal</strong>, then <strong>Retire</strong> it from the admin centre when done.</li>
+        <li>Write two sentences: "How a Windows PC gets into Intune, and three things I'd check if it didn't."</li>
+      </ol>
+      <p class="small">Revert the VM to the snapshot to repeat the lab, and delete the old device records in Intune and Entra so you don't hit a device limit.</p>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/intune/fundamentals/what-is-intune">Microsoft Learn – What is Microsoft Intune?</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/intune-service/fundamentals/licenses">Microsoft Learn – Microsoft Intune licensing</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/overview">Microsoft Learn – Role-based access control with Intune</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/intune-service/fundamentals/role-based-access-control-reference">Microsoft Learn – Intune built-in roles reference</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-enrollment/windows/guide">Microsoft Learn – Windows enrolment guide</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-enrollment/windows/enable-automatic-mdm">Microsoft Learn – Set up automatic enrolment for Windows</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/user-help/enrollment/enroll-windows">Microsoft Learn – Enrol a Windows device with Company Portal</a></li>
+        <li><a href="https://support.microsoft.com/en-US/accounts-billing/work-school/join-your-work-device-to-your-work-or-school-network">Microsoft Support – Join your work device to your work or school network</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/configmgr/comanage/overview">Microsoft Learn – What is co-management?</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-enrollment/apple/guide-ios-ipados">Microsoft Learn – iOS/iPadOS enrolment guide</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-enrollment/apple/create-mdm-push-certificate">Microsoft Learn – Get an Apple MDM push certificate</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-enrollment/apple/setup-apple-token">Microsoft Learn – Set up an ADE enrolment program token</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-enrollment/android/guide">Microsoft Learn – Android enrolment guide</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-enrollment/restrictions">Microsoft Learn – Enrolment restrictions</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-enrollment/create-platform-restrictions">Microsoft Learn – Create device platform restrictions</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-enrollment/create-device-limit-restrictions">Microsoft Learn – Create device limit restrictions</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-enrollment/limits-intune-entra">Microsoft Learn – Intune and Entra device limits</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/entra/identity/devices/manage-device-identities">Microsoft Learn – Manage device identities in Entra</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-enrollment/add-corporate-identifiers">Microsoft Learn – Identify devices as corporate-owned</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/user-help/enrollment/data-visibility">Microsoft Learn – What can my organisation see when I enrol?</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-management/inventory-and-status/device-details">Microsoft Learn – See device details in Intune</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-management/actions/sync">Microsoft Learn – Sync devices with Intune</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/user-help/device-actions/sync-device-windows">Microsoft Learn – Sync an enrolled Windows device</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-configuration/troubleshoot-device-profiles">Microsoft Learn – Policy refresh intervals and common questions</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/device-enrollment/monitor-reports">Microsoft Learn – Enrolment reports</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/mem/intune/device-enrollment/troubleshoot-windows-enrollment-errors">Microsoft Learn – Troubleshoot Windows enrolment errors</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/intune/fundamentals/ref-supported-platforms">Microsoft Learn – Supported operating systems</a></li>
+        <li><a href="https://learn.microsoft.com/microsoft-365/admin/security-and-compliance/m365bp-security-faq">Microsoft Learn – Business Premium security FAQ</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-15-gpo-troubleshooting.html">← Day 15: Troubleshooting Group Policy</a>
+      <a href="day-17-compliance-config.html">Day 17: Compliance and configuration profiles →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
