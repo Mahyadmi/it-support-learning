@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 26: DNS troubleshooting step by step · IT Support Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-26-dns-troubleshooting">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">IT Support <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 6 · Day 26</p>
+      <h1>DNS troubleshooting step by step</h1>
+      <div class="meta"><span class="badge">24 min read</span><span class="badge">Networking</span><span class="badge">DNS tools</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>DNS</strong> turns a name (<code>intranet.contoso.local</code>, <code>outlook.office.com</code>) into an IP address. When it breaks, users say "the internet is down" or "the server has gone", even though the network is fine. "It's always DNS" is a joke because it's so often true.</p>
+      <p>Work in the same order every time: <strong>check the PC's settings</strong> (<code>ipconfig /all</code>), <strong>check you can reach the DNS server</strong>, <strong>ask DNS directly</strong> (<code>nslookup</code> or <code>Resolve-DnsName</code>), <strong>check the cache and hosts file</strong>, then <strong>test the service itself</strong> (<code>Test-NetConnection</code>). Each step tells you which half of the problem to look at next.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: the DNS troubleshooting ladder</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="The DNS troubleshooting ladder: check the PC's IP and DNS settings with ipconfig all, ping the DNS server, ask DNS directly with nslookup or Resolve-DnsName, check the local cache and hosts file, test the service port with Test-NetConnection, then fix it or escalate with evidence">
+<defs><marker id="a26" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="43" r="15" fill="#2457d6"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Check the PC's settings</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">ipconfig /all: IP, gateway,</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">DNS servers, DNS suffix.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#a26)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="143" r="15" fill="#2457d6"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Reach the DNS server</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Ping its IP address. No reply?</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">It's a network problem first.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#a26)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="243" r="15" fill="#2457d6"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Ask DNS directly</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">nslookup or Resolve-DnsName.</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">Right IP? Wrong? No answer?</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#a26)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="343" r="15" fill="#2457d6"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Check cache and hosts</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">ipconfig /displaydns, then</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">/flushdns. Look in hosts file.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#a26)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e8eefc" stroke="#2457d6"/>
+<circle cx="38" cy="443" r="15" fill="#2457d6"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Test the service itself</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Test-NetConnection -Port 443.</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">Name fine but port shut? Not DNS.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#a26)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Fix it, or escalate</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Paste the command output into</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">the ticket, so 2nd line can act.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Where you do the work</h2>
+      <ul>
+        <li><strong>Command Prompt</strong> on the user's PC: <code>ipconfig</code>, <code>ping</code>, <code>nslookup</code>. Most of these work as a normal user. Use <strong>Run as administrator</strong> when you change things (editing the hosts file, resetting the network stack).</li>
+        <li><strong>PowerShell</strong> on the user's PC: <code>Resolve-DnsName</code>, <code>Test-NetConnection</code>, <code>Get-DnsClientCache</code>, <code>Clear-DnsClientCache</code>, <code>Get-DnsClientServerAddress</code>. Same jobs, but the output is easier to read and copy into a ticket.</li>
+        <li><strong>DNS Manager</strong> (<code>dnsmgmt.msc</code>) on a Windows DNS server, usually a domain controller. This is where internal records live. As 1st line you normally look, not change.</li>
+        <li><strong>The public DNS host</strong> for the company's internet domain (a registrar, Azure DNS, Cloudflare or similar). Records for email and Microsoft 365 live here. Changes are 2nd/3rd line work.</li>
+      </ul>
+      <h3>Who can change what</h3>
+      <table>
+        <tr><th>Task</th><th>Who usually does it</th></tr>
+        <tr><td>Run the checks below, flush a PC's cache, fix a PC's DNS settings</td><td>1st line (local admin rights for some fixes)</td></tr>
+        <tr><td>Add or change internal records in DNS Manager</td><td>2nd line or server team (members of <strong>DnsAdmins</strong> or Domain Admins)</td></tr>
+        <tr><td>Change public records (MX, TXT, CNAME for Microsoft 365)</td><td>Whoever holds the registrar or DNS host login, under change control</td></tr>
+      </table>
+      <p class="small">Day 13 covered why domain-joined PCs must use the domain controllers for DNS. Today is the general method you can use on any name problem.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. How Windows looks up a name</h2>
+      <p>When an app asks for a name, the <strong>DNS Client</strong> service in Windows works through this order:</p>
+      <ol class="steps">
+        <li><strong>Local cache.</strong> Answers from earlier lookups are kept for their <strong>TTL</strong> (time to live). Entries from the <strong>hosts file</strong> are loaded into this cache too.</li>
+        <li><strong>Hosts file.</strong> <code>C:\Windows\System32\drivers\etc\hosts</code>. A matching line here wins. No query ever reaches the DNS server.</li>
+        <li><strong>DNS server.</strong> The PC asks the DNS servers listed on its network adapter, in order. If the server doesn't know the answer, it asks other servers on the PC's behalf (recursion) and passes the answer back.</li>
+      </ol>
+      <p>Two things that catch people out:</p>
+      <ul>
+        <li><strong>Bad answers get cached too.</strong> If a lookup said "this name doesn't exist", Windows remembers that for a while. The record can be fixed on the server and the PC still fails until the cache expires or you flush it.</li>
+        <li><strong>Short names need a suffix.</strong> If a user types <code>intranet</code>, Windows adds the <strong>DNS suffix</strong> (for example <code>contoso.local</code>) and asks for <code>intranet.contoso.local</code>. A missing or wrong suffix means short names fail while full names (FQDNs) work.</li>
+      </ul>
+      <h3>Which tool asks which way?</h3>
+      <table>
+        <tr><th>Tool</th><th>Uses cache and hosts file?</th><th>Good for</th></tr>
+        <tr><td><code>ping name</code></td><td>Yes, like a normal app</td><td>"What IP does this PC think the name is?"</td></tr>
+        <tr><td><code>nslookup name</code></td><td>No. Goes straight to the DNS server (the first one listed)</td><td>"What does the DNS server say?"</td></tr>
+        <tr><td><code>Resolve-DnsName name</code></td><td>Yes by default. <code>-NoHostsFile</code> skips the hosts file</td><td>Clear output, record types, choosing a server</td></tr>
+        <tr><td><code>Test-NetConnection name -Port 443</code></td><td>Yes</td><td>"Does the name resolve, and is the service answering?"</td></tr>
+      </table>
+      <p class="small">So if <code>nslookup</code> gives the right answer but <code>ping</code> or the browser uses a different IP, look at the cache and the hosts file on the PC.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. The step-by-step method</h2>
+      <p>Use the same order every time. Write down the result of each step in the ticket.</p>
+      <ol class="steps">
+        <li><strong>Scope it.</strong> One user or everyone? One site or all sites? Internal names only, or the internet too? If everyone is affected, stop and tell 2nd line now: it's probably the DNS server, not the PC.</li>
+        <li><strong>Check the settings:</strong> <code>ipconfig /all</code>. Look for a valid <strong>IPv4 Address</strong> (not 169.254.x.x, see Day 27), a <strong>Default Gateway</strong>, the <strong>DNS Servers</strong> and the <strong>Connection-specific DNS Suffix</strong>. A domain PC should list the company DNS servers, not a home router or a public resolver. PowerShell version: <code>Get-DnsClientServerAddress</code>.</li>
+        <li><strong>Reach the DNS server:</strong> <code>ping 10.0.0.10</code> (the DNS server's IP). If there's no reply, the problem is the network path, not DNS. Note: some servers block ping, so try step 3 as well before deciding.</li>
+        <li><strong>Ask DNS directly:</strong> <code>nslookup intranet.contoso.local</code>, or <code>Resolve-DnsName intranet.contoso.local</code>. Also try an internet name, such as <code>nslookup www.microsoft.com</code>. Compare: do internal names fail but internet names work, or the other way round?</li>
+        <li><strong>Try the full name with a trailing dot:</strong> <code>nslookup intranet.contoso.local.</code> The dot tells Windows "this is the full name, don't add suffixes". If the FQDN works but the short name doesn't, it's the DNS suffix.</li>
+        <li><strong>Ask another server:</strong> <code>Resolve-DnsName intranet.contoso.local -Server 10.0.0.11</code>. If one DNS server answers and the other doesn't, the servers are out of step. Escalate with both outputs.</li>
+        <li><strong>Check the cache:</strong> <code>ipconfig /displaydns</code> (or <code>Get-DnsClientCache</code>). Look for the failing name. An old IP, or "Name does not exist", means a stale entry. Clear it with <code>ipconfig /flushdns</code> (or <code>Clear-DnsClientCache</code>) and test again.</li>
+        <li><strong>Check the hosts file:</strong> <code>type C:\Windows\System32\drivers\etc\hosts</code>. Any line that isn't a comment (<code>#</code>) overrides DNS for that name.</li>
+        <li><strong>Test the service:</strong> <code>Test-NetConnection intranet.contoso.local -Port 443</code>. <code>TcpTestSucceeded : True</code> means the name resolved and the port answered: the problem is in the app, not DNS. For common services you can use <code>-CommonTCPPort RDP</code> (or <code>SMB</code>, <code>HTTP</code>, <code>WINRM</code>).</li>
+        <li><strong>Re-register if needed:</strong> if <em>other</em> people can't find <em>this</em> PC by name, run <code>ipconfig /registerdns</code> as administrator. It asks the PC to register its own name in DNS again.</li>
+      </ol>
+      <h3>What the output is telling you</h3>
+      <table>
+        <tr><th>You see</th><th>It probably means</th></tr>
+        <tr><td><code>DNS request timed out</code></td><td>The PC can't reach the DNS server, or the server isn't answering. Check the network path and that UDP/TCP port 53 isn't blocked.</td></tr>
+        <tr><td><code>Non-existent domain</code></td><td>The server answered: that name doesn't exist there. Typo, missing record, or asking the wrong (public) server for an internal name.</td></tr>
+        <tr><td>Short name fails, FQDN works</td><td>Missing or wrong DNS suffix on the PC.</td></tr>
+        <tr><td><code>nslookup</code> right, browser wrong</td><td>Stale cache, a hosts file entry, or a proxy. Flush, check hosts, check proxy settings.</td></tr>
+        <tr><td>DNS servers are 8.8.8.8 or the home router on a domain PC</td><td>Wrong settings (static IP, wrong DHCP scope, or off the VPN). Internal names will fail.</td></tr>
+        <tr><td>Right IP, <code>TcpTestSucceeded : False</code></td><td>Not DNS. A firewall, the service is down, or the wrong port.</td></tr>
+      </table>
+      <p class="small">At the top of nslookup output you may see "Server: UnKnown". That only means the DNS server has no reverse (PTR) record for itself. It isn't the fault.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Record types and TTL</h2>
+      <p>DNS holds different <strong>record types</strong>. Ask for a type with <code>Resolve-DnsName contoso.com -Type MX</code>, or in nslookup with <code>nslookup -type=mx contoso.com</code>.</p>
+      <table>
+        <tr><th>Type</th><th>What it does</th><th>Where you'll meet it</th></tr>
+        <tr><td><strong>A</strong></td><td>Name → IPv4 address</td><td>Servers, printers, intranet sites</td></tr>
+        <tr><td><strong>AAAA</strong></td><td>Name → IPv6 address</td><td>Many internet services</td></tr>
+        <tr><td><strong>CNAME</strong></td><td>An alias: one name points to another name</td><td><code>autodiscover</code> for Microsoft 365, web apps</td></tr>
+        <tr><td><strong>MX</strong></td><td>Which server receives email for the domain</td><td>Exchange Online mail flow (Day 3)</td></tr>
+        <tr><td><strong>TXT</strong></td><td>Free text: SPF, DMARC, domain verification</td><td>Adding a domain to Microsoft 365, email security</td></tr>
+        <tr><td><strong>SRV</strong></td><td>Where a service lives (host and port)</td><td>PCs finding domain controllers (Day 13)</td></tr>
+        <tr><td><strong>PTR</strong></td><td>Reverse: IP address → name</td><td>"Who is 10.0.0.25?" Logs and some security checks</td></tr>
+        <tr><td><strong>NS</strong> / <strong>SOA</strong></td><td>Which servers are in charge of a zone, and its settings</td><td>Moving a domain to a new DNS host</td></tr>
+      </table>
+      <h3>TTL: why changes "take a while"</h3>
+      <p>Every record has a <strong>TTL</strong> in seconds. It says how long other servers and PCs may keep a copy before asking again. On a Windows DNS server, the default minimum TTL for a zone is <strong>3,600 seconds (one hour)</strong>. Public records are often set to an hour too, sometimes more.</p>
+      <ul>
+        <li>After a record changes, some people see the new answer and some see the old one until their copy expires. That's normal, not a fault.</li>
+        <li>Flushing the PC's cache only clears the PC. It doesn't clear the copy held by the DNS server or the internet provider.</li>
+        <li>Planning a move (new web host, new mail provider)? Lower the TTL a day or two before, make the change, then put it back.</li>
+        <li><code>Resolve-DnsName</code> shows the remaining TTL in its output. Run it twice and watch it count down.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>4. The hosts file</h2>
+      <p>The hosts file is a plain text list of <code>IP-address name</code> lines, such as <code>192.168.1.10 intranet.contoso.local</code>. Windows checks it before DNS. It's handy for a quick test, and dangerous when forgotten.</p>
+      <h3>Check and clean it</h3>
+      <ol class="steps">
+        <li>Open <strong>Notepad</strong> with <strong>Run as administrator</strong> (you can't save the file otherwise).</li>
+        <li><strong>File → Open</strong>, go to <code>C:\Windows\System32\drivers\etc</code>, change the filter to <strong>All files</strong> and open <strong>hosts</strong>.</li>
+        <li>Lines starting with <code>#</code> are comments. Every other line overrides DNS for that name.</li>
+        <li>Before you change anything, save a copy and note the line in the ticket. Then delete the bad line (or add <code>#</code> in front), save, and run <code>ipconfig /flushdns</code>.</li>
+      </ol>
+      <ul>
+        <li>Old test entries are the usual cause: someone pointed a name at a test server months ago and forgot.</li>
+        <li>Malware sometimes edits the hosts file to send users to fake sites, or to block security updates. Entries for banks, Microsoft sign-in or antivirus sites are a red flag. Treat it as a security incident and follow your process.</li>
+        <li>Don't "fix" DNS problems by adding hosts entries on users' PCs. It hides the real fault and breaks later when the IP changes.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>5. Split DNS and VPN</h2>
+      <p><strong>Split DNS</strong> (also called split-brain DNS) means the same name gives a different answer depending on where you ask. For example, <code>portal.contoso.com</code> gives a private <code>10.x</code> address from the internal DNS servers, and a public address from internet DNS.</p>
+      <ul>
+        <li><strong>In the office</strong>, the PC uses internal DNS, so it gets the internal answer.</li>
+        <li><strong>At home without VPN</strong>, it uses the home router or the internet provider's DNS, so it gets the public answer, or none at all for names like <code>server01.contoso.local</code>.</li>
+        <li><strong>On VPN</strong>, the VPN should hand the PC the internal DNS servers, or send only company names to them using rules called the <strong>Name Resolution Policy Table (NRPT)</strong>. If that part is wrong, the VPN "connects" but internal names fail. Day 28 covers this.</li>
+      </ul>
+      <h3>How to test split DNS</h3>
+      <ol class="steps">
+        <li>Ask the internal server: <code>Resolve-DnsName portal.contoso.com -Server 10.0.0.10</code>.</li>
+        <li>Ask a public resolver (if your network allows it): <code>Resolve-DnsName portal.contoso.com -Server 1.1.1.1</code>.</li>
+        <li>Compare the IPs. Different is expected for split DNS. What matters is which one the user's PC is getting, and whether that's right for where they are.</li>
+        <li>On a VPN-connected PC, run <code>Get-DnsClientNrptPolicy</code>. If NRPT rules exist, they show which domains go to which DNS servers.</li>
+      </ol>
+      <p class="small">A classic split-DNS ticket: a new public record was added, but nobody added the same name to the internal zone. Office users get "Non-existent domain" while home users are fine. The fix is on the internal DNS server, so escalate.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tickets</h2>
+      <h3>Ticket 1: "The internet is down, but Teams still works"</h3>
+      <p><strong>Symptom:</strong> One user can't open any websites. Teams calls already in progress carry on.<br>
+      <strong>Cause:</strong> <code>ipconfig /all</code> shows a single DNS server, <code>192.168.1.1</code>. The user's laptop had a static setting left over from working at home, so in the office it was asking an address that doesn't exist on this network.<br>
+      <strong>Fix:</strong> Adapter properties → <strong>Internet Protocol Version 4</strong> → set DNS back to <strong>Obtain DNS server address automatically</strong>. Run <code>ipconfig /renew</code> and <code>ipconfig /flushdns</code>, then <code>nslookup www.microsoft.com</code> to confirm. Note in the ticket why it happened.</p>
+      <h3>Ticket 2: "\\fileserver doesn't work, but \\fileserver.contoso.local does"</h3>
+      <p><strong>Symptom:</strong> Short names fail on one PC. Full names work.<br>
+      <strong>Cause:</strong> The <strong>Connection-specific DNS Suffix</strong> is blank in <code>ipconfig /all</code>. The PC was moved to a guest network port and back, and picked up the wrong settings.<br>
+      <strong>Fix:</strong> Check the PC is on the right network and gets its address from the company DHCP scope (which hands out the suffix). <code>ipconfig /release</code>, then <code>ipconfig /renew</code>. Confirm the suffix appears. If several PCs show it, escalate: the DHCP scope option may be missing.</p>
+      <h3>Ticket 3: "The new HR site still opens the old page"</h3>
+      <p><strong>Symptom:</strong> The HR portal moved to a new server this morning. Most people see the new site. Two users still get the old one.<br>
+      <strong>Cause:</strong> <code>ipconfig /displaydns</code> on their PCs shows the old IP still cached, with a long TTL left. On one PC the hosts file also has an old test entry for the site.<br>
+      <strong>Fix:</strong> Remove the hosts file line (as admin, after saving a copy), then <code>ipconfig /flushdns</code>. Confirm with <code>Resolve-DnsName hr.contoso.local</code> and <code>ping</code> that both show the new IP. Suggest to the server team that next time they lower the TTL before a move.</p>
+      <h3>Ticket 4: "Nobody at the Leeds site can open anything internal"</h3>
+      <p><strong>Symptom:</strong> Twenty calls in ten minutes. Internet sites work, internal names fail with <code>DNS request timed out</code>.<br>
+      <strong>Cause:</strong> The Leeds PCs use one local DNS server, and that server has stopped answering.<br>
+      <strong>Fix:</strong> Don't flush caches PC by PC. Log one major incident ticket, link the others to it, and escalate straight away with your evidence: <code>ipconfig /all</code> from one PC, a timed-out <code>nslookup</code>, and a working <code>Resolve-DnsName ... -Server</code> against a DNS server at another site. That proves the PC side is fine.</p>
+      <h3>Ticket 5: "The finance app says it can't connect, but the server name resolves"</h3>
+      <p><strong>Symptom:</strong> <code>nslookup finance01</code> returns the right IP. The app still fails.<br>
+      <strong>Cause:</strong> <code>Test-NetConnection finance01 -Port 1433</code> shows <code>TcpTestSucceeded : False</code>. DNS is fine; the database port is blocked or the service is down.<br>
+      <strong>Fix:</strong> Put both outputs in the ticket and pass it to the server or network team. Say clearly "DNS resolves correctly, TCP 1433 doesn't answer". That saves them repeating your checks.</p>
+    </section>
+
+    <section class="card">
+      <h2>Common mistakes and troubleshooting tips</h2>
+      <ul>
+        <li><strong>Flushing DNS and closing the ticket.</strong> If it worked, find out <em>why</em> it was stale. Otherwise it comes back.</li>
+        <li><strong>Trusting nslookup alone.</strong> It skips the cache and hosts file, and only asks the first DNS server. Use <code>ping</code> or <code>Resolve-DnsName</code> to see what apps actually get.</li>
+        <li><strong>Calling everything "DNS".</strong> If the name resolves to the right IP, DNS has done its job. Move on to the port, firewall or app.</li>
+        <li><strong>Putting a public DNS server on a domain PC</strong> "to make the internet faster". Internal names and domain sign-in break.</li>
+        <li><strong>Forgetting TTL.</strong> A changed record isn't seen everywhere at once. Flushing one PC doesn't flush the DNS server.</li>
+        <li><strong>Leaving hosts file entries behind</strong> after testing. Always remove them and note it in the ticket.</li>
+        <li><strong>Fixing PCs one by one in an outage.</strong> If many users are hit, the fault is central. Escalate early.</li>
+        <li><strong>Tip:</strong> add a trailing dot (<code>name.contoso.local.</code>) to test a full name without suffixes.</li>
+        <li><strong>Tip:</strong> <code>Resolve-DnsName name -Server x.x.x.x</code> lets you ask each DNS server in turn. Great for spotting one bad server.</li>
+        <li><strong>Tip:</strong> copy the text output of your commands into the ticket. Screenshots can't be searched.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>DNS</dt><dd>Domain Name System. Turns names into IP addresses (and back).</dd>
+        <dt>FQDN</dt><dd>Fully qualified domain name, the full name such as <code>server01.contoso.local</code>.</dd>
+        <dt>DNS suffix</dt><dd>The domain Windows adds to short names, such as <code>contoso.local</code>.</dd>
+        <dt>Resolver cache</dt><dd>The PC's memory of recent lookups, including "doesn't exist" answers.</dd>
+        <dt>TTL</dt><dd>Time to live. How many seconds a DNS answer may be kept before asking again.</dd>
+        <dt>Hosts file</dt><dd>A local text file that overrides DNS for the names listed in it.</dd>
+        <dt>A / AAAA record</dt><dd>Name to IPv4 / IPv6 address.</dd>
+        <dt>CNAME</dt><dd>An alias from one name to another name.</dd>
+        <dt>MX record</dt><dd>Says which server receives email for a domain.</dd>
+        <dt>PTR record</dt><dd>Reverse lookup: IP address to name.</dd>
+        <dt>SRV record</dt><dd>Points to a service's host and port, such as domain controllers.</dd>
+        <dt>Split DNS</dt><dd>The same name gives different answers inside and outside the network.</dd>
+        <dt>NRPT</dt><dd>Name Resolution Policy Table. Rules that send certain domains to certain DNS servers, often used with VPNs.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"In nearly ten years of IT support, a lot of 'the network is down' calls have turned out to be name resolution. I work through it in a fixed order: ipconfig /all to check the DNS servers and suffix, ping the DNS server, ask DNS directly with nslookup, then check the cache and hosts file. I've been practising the PowerShell side too, like Resolve-DnsName with -Server and Test-NetConnection with a port, because they show whether it's really DNS or the service behind it. And I always put the output in the ticket, so the next person doesn't start from zero."</blockquote>
+      <p class="small">Only mention the PowerShell commands once you've run them yourself in today's hands-on.</p>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <h3>"A user can browse the internet but can't reach an internal server by name. What do you check?"</h3>
+      <p>I'd run ipconfig /all to see which DNS servers the PC uses. If it's a home router or public DNS, internal names won't resolve, so that's likely the cause, for example a static setting or being off the VPN. If the DNS servers are right, I'd nslookup the server by its full name, check the suffix, then check the cache and hosts file. If the name resolves but the app still fails, I'd test the port with Test-NetConnection.</p>
+      <h3>"What's TTL, and why does it matter?"</h3>
+      <p>Time to live is how long, in seconds, a DNS answer can be cached. It's why a changed record doesn't reach everyone at once. Flushing a PC's cache only clears that PC. For planned changes, you lower the TTL beforehand so the switch-over is quicker.</p>
+      <h3>"nslookup gives the right IP, but ping uses a different one. Why?"</h3>
+      <p>nslookup asks the DNS server directly and ignores the local cache and hosts file. Ping uses the normal Windows resolver, which checks the cache and hosts file first. So I'd look for a hosts file entry or a stale cache entry, then flush the cache.</p>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. <code>nslookup server01</code> fails, but <code>nslookup server01.contoso.local.</code> works. What's the likely cause?</p>
+        <button class="opt">The DNS server is down</button><button class="opt" data-right>The PC's DNS suffix is missing or wrong</button><button class="opt">The server's firewall blocks ping</button>
+        <div class="why">The full name works, so the DNS server and the record are fine. Short names depend on the DNS suffix being added. Check the Connection-specific DNS Suffix in ipconfig /all.</div>
+      </div>
+      <div class="q">
+        <p>2. A website moved to a new IP. One user still reaches the old one, and their hosts file is clean. What's the quickest client-side fix?</p>
+        <button class="opt">ipconfig /registerdns</button><button class="opt">Restart the DNS server</button><button class="opt" data-right>ipconfig /flushdns</button>
+        <div class="why">The old answer is still in the PC's cache until its TTL runs out. /flushdns clears it. /registerdns registers the PC's own name, which doesn't help here.</div>
+      </div>
+      <div class="q">
+        <p>3. Which tool ignores the hosts file and the local cache?</p>
+        <button class="opt" data-right>nslookup</button><button class="opt">ping</button><button class="opt">The web browser</button>
+        <div class="why">nslookup sends the query straight to the DNS server. Ping and apps use the Windows resolver, which checks the cache (including hosts file entries) first.</div>
+      </div>
+      <div class="q">
+        <p>4. <code>Test-NetConnection app01 -Port 443</code> shows the right IP and <code>TcpTestSucceeded : False</code>. What does that tell you?</p>
+        <button class="opt">DNS is broken</button><button class="opt" data-right>DNS works; the port isn't answering</button><button class="opt">The hosts file is wrong</button>
+        <div class="why">The name resolved to the right address, so DNS did its job. The service, a firewall or the port is the problem. Escalate with that evidence.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (30 min)</h2>
+      <ol class="steps">
+        <li>On your own Windows PC, open Command Prompt and run <code>ipconfig /all</code>. Write down your IPv4 address, gateway, DNS servers and DNS suffix.</li>
+        <li>Run <code>nslookup www.microsoft.com</code>, then <code>nslookup -type=mx microsoft.com</code> and <code>nslookup -type=txt microsoft.com</code>. Find the SPF line in the TXT results.</li>
+        <li>Open PowerShell. Run <code>Resolve-DnsName www.microsoft.com</code>. Notice the CNAME chain and the TTL column. Run it again and see the TTL drop.</li>
+        <li>Ask a specific server: <code>Resolve-DnsName www.bbc.co.uk -Server 1.1.1.1</code>. Compare with your router's answer.</li>
+        <li>Run <code>ipconfig /displaydns</code>, find an entry, then <code>ipconfig /flushdns</code> and check it's gone.</li>
+        <li>As administrator, add <code>127.0.0.1 test.example.com</code> to your hosts file. Compare <code>ping test.example.com</code> with <code>nslookup test.example.com</code>. Explain the difference. <strong>Then remove the line.</strong></li>
+        <li>Run <code>Test-NetConnection www.microsoft.com -Port 443</code> and <code>Test-NetConnection www.microsoft.com -Port 8080</code>. Read <code>TcpTestSucceeded</code> for each.</li>
+        <li>If you built the Windows Server lab on Day 13, open <strong>DNS Manager</strong> and find the A and SRV records for your domain controller.</li>
+        <li>Write three sentences: "My DNS troubleshooting order, and how I'd tell a DNS fault from a port or app fault."</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/networking/dns/troubleshoot/troubleshoot-dns-client">Microsoft Learn – Troubleshooting DNS clients</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/troubleshoot-dns-client-resolution-issues">Microsoft Learn – Troubleshoot DNS client name resolution issues</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/networking/dns/queries-lookups">Microsoft Learn – DNS queries and lookups in Windows (cache, hosts file, TTL)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig">Microsoft Learn – ipconfig</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/dnsclient/resolve-dnsname?view=windowsserver2025-ps">Microsoft Learn – Resolve-DnsName</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection?view=windowsserver2025-ps">Microsoft Learn – Test-NetConnection</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/best-practices-for-dns-client-settings">Microsoft Learn – Recommendations for DNS client settings</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/dns/dns-zones-records">Microsoft Learn – Overview of DNS zones and records</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-25-powershell-m365.html">← Day 25: PowerShell for Microsoft 365</a>
+      <a href="day-27-dhcp-vlans.html">Day 27: DHCP and VLANs →</a>
+    </nav>
+  </main>
+  <footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
