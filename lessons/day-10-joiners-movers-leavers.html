@@ -129,7 +129,7 @@
       <h2>3. Movers: change of role</h2>
       <ol class="steps">
         <li><strong>Get the request from HR or the new manager.</strong> Note the date the move takes effect. Some people need a short overlap to hand work over.</li>
-        <li><strong>Update the attributes.</strong> Job title, department and manager. For a synced user, change them in AD (ADUC → user → <strong>Properties → Organization</strong> tab), then wait for the sync (Day 6). Dynamic groups update themselves (Day 7).</li>
+        <li><strong>Update the attributes.</strong> Job title, department and manager. For a synced user, change them in AD (ADUC → user → <strong>Properties → Organization</strong> tab), then wait for the sync (Day 6). <a href="day-07-entra-users-groups.html#dynamic-groups">Dynamic groups in Entra ID</a> update themselves (Day 7).</li>
         <li><strong>Remove old access.</strong> On the user in Entra ID, open <strong>Groups</strong> to list every group. Remove the <strong>assigned</strong> groups the new role doesn't need: old team's Team, SharePoint site, shared mailbox, file-share groups in AD. Agree it with both managers.</li>
         <li><strong>Add new access</strong> from the new role's standard list.</li>
         <li><strong>Check licences.</strong> If the licence comes from a department-based dynamic group, a department change can move them to a different licence, or remove it. Check before the change goes in.</li>

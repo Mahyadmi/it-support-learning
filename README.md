@@ -2,7 +2,7 @@
 
 A six-week, one-lesson-a-day study site for UK IT support roles, built to read comfortably on a phone.
 
-**Live site:** https://mahyadmi.github.io/it-support-learning/
+**Live site:** https://mahyad.uk/it-support-learning/
 
 Topics, in order of how often UK IT support adverts ask for them:
 

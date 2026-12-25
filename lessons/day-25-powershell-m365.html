@@ -153,7 +153,7 @@ Get-MgUser -All</code></pre>
       <pre><code>Update-MgUser -UserId tom.reed@contoso.co.uk -Department "Sales" -JobTitle "Sales Executive" -WhatIf
 Update-MgUser -UserId tom.reed@contoso.co.uk -Department "Sales" -JobTitle "Sales Executive"
 Update-MgUser -UserId tom.reed@contoso.co.uk -UsageLocation GB</code></pre>
-      <p class="small">Department drives dynamic groups (Day 7), so a typo here can move someone's access. Usage location is a two-letter country code: <strong>GB</strong> for the UK, not "UK". <strong>Synced users</strong> (Day 6) can't be changed this way: edit them in AD (Day 24) and wait for sync.</p>
+      <p class="small">Department drives <a href="day-07-entra-users-groups.html#dynamic-groups">dynamic groups</a> (Day 7), so a typo here can move someone's access. Usage location is a two-letter country code: <strong>GB</strong> for the UK, not "UK". <strong>Synced users</strong> (Day 6) can't be changed this way: edit them in AD (Day 24) and wait for sync.</p>
       <h3>Block sign-in and sign them out everywhere</h3>
       <pre><code>Update-MgUser -UserId tom.reed@contoso.co.uk -AccountEnabled:$false
 Revoke-MgUserSignInSession -UserId tom.reed@contoso.co.uk</code></pre>

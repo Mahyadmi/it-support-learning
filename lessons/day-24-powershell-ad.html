@@ -216,7 +216,7 @@ Import-Csv C:\Temp\starters.csv | ForEach-Object {
         <li>Run it with <strong>-WhatIf</strong> first. Read every line it prints: names, OUs, UPNs.</li>
         <li>Remove <code style="overflow-wrap:anywhere">-WhatIf</code> and run it again.</li>
         <li>Check the results: <code style="overflow-wrap:anywhere">Get-ADUser -Filter 'Department -eq "Finance"' -Properties Department, Created | Sort-Object Created</code></li>
-        <li>Add group memberships (section 4). Licences come from Entra groups after sync (Day 7).</li>
+        <li>Add group memberships (section 4). Licences come from <a href="day-07-entra-users-groups.html#group-licensing">Entra groups</a> after sync (Day 7).</li>
       </ol>
       <p class="small">The <code style="overflow-wrap:anywhere">@params</code> trick is called <strong>splatting</strong>: one parameter per line, easier to read and check. <code style="overflow-wrap:anywhere">SamAccountName</code> should be 20 characters or fewer. A new account with no valid password stays <strong>disabled</strong>, even if you said <code style="overflow-wrap:anywhere">Enabled = $true</code>. If one row fails (for example, the name already exists), PowerShell shows a red error for that row and carries on with the next.</p>
     </section>

@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Day 7: Entra ID users, groups and dynamic groups · IT Support Learning</title>
+  <title>Entra ID groups explained: security, M365 and dynamic groups</title>
   <link rel="stylesheet" href="../assets/style.css">
-<meta name="description" content="Learn how Microsoft Entra dynamic groups use user attributes to manage membership. Compare group types and troubleshoot missing licences.">
+<meta name="description" content="Microsoft Entra groups explained: security vs Microsoft 365 groups, assigned vs dynamic membership, rule examples, licensing and common support fixes.">
 <link rel="canonical" href="https://mahyad.uk/it-support-learning/lessons/day-07-entra-users-groups.html">
-<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Entra ID users, groups and dynamic groups", "url": "https://mahyad.uk/it-support-learning/lessons/day-07-entra-users-groups.html", "description": "Learn how Microsoft Entra dynamic groups use user attributes to manage membership. Compare group types and troubleshoot missing licences.", "inLanguage": "en-GB", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "IT Support Learning", "url": "https://mahyad.uk/it-support-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "IT Support Learning", "item": "https://mahyad.uk/it-support-learning/"}, {"@type": "ListItem", "position": 3, "name": "Entra ID users, groups and dynamic groups", "item": "https://mahyad.uk/it-support-learning/lessons/day-07-entra-users-groups.html"}]}]</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Entra ID groups and users: security, Microsoft 365 and dynamic groups", "url": "https://mahyad.uk/it-support-learning/lessons/day-07-entra-users-groups.html", "description": "Microsoft Entra groups explained: security vs Microsoft 365 groups, assigned vs dynamic membership, rule examples, licensing and common support fixes.", "inLanguage": "en-GB", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "IT Support Learning", "url": "https://mahyad.uk/it-support-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "IT Support Learning", "item": "https://mahyad.uk/it-support-learning/"}, {"@type": "ListItem", "position": 3, "name": "Entra ID groups and users: security, Microsoft 365 and dynamic groups", "item": "https://mahyad.uk/it-support-learning/lessons/day-07-entra-users-groups.html"}]}]</script>
 </head>
 <body data-slug="day-07-entra-users-groups">
   <header class="topbar">
@@ -20,14 +20,24 @@
   <main class="wrap">
     <section class="lesson-head">
       <p class="kicker">Week 2 · Day 7</p>
-      <h1>Entra ID users, groups and dynamic groups</h1>
+      <h1>Entra ID groups and users: security, Microsoft 365 and dynamic groups</h1>
       <div class="meta"><span class="badge">22 min read</span><span class="badge">Entra ID</span><span class="badge">Groups + licensing</span></div>
     </section>
 
     <section class="card tldr">
       <h2>In one minute</h2>
-      <p>In <strong>Microsoft Entra ID</strong>, every person is a <strong>user</strong> (a <strong>member</strong> from your company, or a <strong>guest</strong> from outside). You almost never give access to one user at a time. You put users in <strong>groups</strong>, then give the group the licence, app, Team or SharePoint site.</p>
-      <p>A group's members are either <strong>assigned</strong> (you add them by hand) or <strong>dynamic</strong> (a rule adds them, such as <code>user.department -eq "Sales"</code>). Dynamic groups need <strong>Entra ID P1</strong>. You can't add people to them by hand: fix the user's details and the rule does the rest. Membership can take minutes or hours to update.</p>
+      <p>A <strong>Microsoft Entra group</strong> is a list of users or devices that you give access to in one go, instead of one person at a time. There are two main types. <strong>Security groups</strong> control access to apps, files, licences and policies. <strong>Microsoft 365 groups</strong> are for teamwork: a shared mailbox, calendar and SharePoint site.</p>
+      <p>Members are either <strong>assigned</strong> (you add them by hand) or <strong>dynamic</strong> (a rule adds them, such as <code>user.department -eq "Sales"</code>). Dynamic groups need <strong>Entra ID P1</strong>. You can't add people to them by hand: fix the user's details and the rule does the rest. Membership can take minutes or hours to update.</p>
+    </section>
+
+    <section class="card">
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#group-types">Entra group types: security vs Microsoft 365</a></li>
+        <li><a href="#dynamic-groups">Dynamic groups: rule examples and setup</a></li>
+        <li><a href="#group-licensing">Group-based licensing</a></li>
+        <li><a href="#tickets">Real support tickets</a></li>
+      </ul>
     </section>
 
     <section class="card diagram">
@@ -121,13 +131,22 @@
     </section>
 
     <section class="card">
-      <h2>2. Groups: the two types</h2>
+      <h2 id="group-types">2. Entra group types: security vs Microsoft 365</h2>
       <table>
         <tr><th>Type</th><th>Used for</th><th>Notes</th></tr>
-        <tr><td><strong>Security group</strong></td><td>Access to apps, SharePoint, licences, Intune policies, Conditional Access</td><td>Members can be users, devices or other groups (nesting allowed)</td></tr>
+        <tr><td><strong>Security group</strong></td><td>Access to apps, SharePoint, licences, Intune policies, Conditional Access</td><td>Members can be users, devices, service principals (app identities) or other groups. See the note on nesting below</td></tr>
         <tr><td><strong>Microsoft 365 group</strong></td><td>Collaboration: a shared mailbox, calendar, SharePoint site, and the Team behind it</td><td>Users only, including guests. Can't contain other groups</td></tr>
       </table>
       <p>Two more you'll hear about: <strong>distribution lists</strong> (email only) and <strong>mail-enabled security groups</strong> (email plus access). Both are managed in the Exchange admin centre or Microsoft 365 admin centre.</p>
+      <p><strong>Careful with nesting.</strong> If you put one security group inside another, Microsoft says only members of the <strong>parent</strong> group get its access to resources and apps. Add people to the group that holds the access, and don't rely on nesting.</p>
+      <h3>Assigned or dynamic membership?</h3>
+      <table>
+        <tr><th></th><th>Assigned</th><th>Dynamic</th></tr>
+        <tr><td><strong>Who adds members</strong></td><td>You or a group owner, by hand</td><td>A rule, automatically</td></tr>
+        <tr><td><strong>Licence</strong></td><td>None extra</td><td>Entra ID P1 for each user in the group</td></tr>
+        <tr><td><strong>Best for</strong></td><td>Small teams, projects, exceptions</td><td>Departments, locations, all staff</td></tr>
+        <tr><td><strong>Main risk</strong></td><td>Nobody removes movers</td><td>Wrong user details, wrong access</td></tr>
+      </table>
       <h3>Create an assigned group</h3>
       <ol class="steps">
         <li><strong>Entra ID → Groups → All groups → New group</strong>.</li>
@@ -144,7 +163,7 @@
     </section>
 
     <section class="card">
-      <h2>3. Dynamic groups</h2>
+      <h2 id="dynamic-groups">3. Dynamic groups in Entra ID</h2>
       <p>A <strong>dynamic group</strong> fills itself using a <strong>rule</strong> based on user or device properties. When someone matches, they're added. When they stop matching, they're removed. This is why good HR data matters.</p>
       <ul>
         <li><strong>Licence:</strong> Entra ID P1 (in Business Premium and E3) for <strong>each user</strong> who is in one or more dynamic groups. Devices in device groups need no licence.</li>
@@ -169,7 +188,7 @@
         <li>Sign in as at least a <strong>Groups Administrator</strong>. Go to <strong>Entra ID → Groups → All groups → New group</strong>.</li>
         <li>Choose the <strong>Group type</strong>, a name and description.</li>
         <li><strong>Membership type</strong>: <strong>Dynamic User</strong> (or Dynamic Device).</li>
-        <li>Select <strong>Add dynamic query</strong>. In the rule builder, pick a <strong>Property</strong>, an <strong>Operator</strong> and a <strong>Value</strong>. Use <strong>Add expression</strong> for more lines (up to five; more than five needs the text box).</li>
+        <li>Select <strong>Add dynamic query</strong>. In the rule builder, pick a <strong>Property</strong>, an <strong>Operator</strong> and a <strong>Value</strong>. Use <strong>Add expression</strong> for more lines (up to five). Device rules, and rules with more than five expressions, must be typed in the <strong>rule syntax</strong> text box.</li>
         <li><strong>Save</strong>, then <strong>Create</strong>.</li>
       </ol>
       <h3>Test the rule before you trust it</h3>
@@ -185,7 +204,7 @@
     </section>
 
     <section class="card">
-      <h2>4. Group-based licensing</h2>
+      <h2 id="group-licensing">4. Group-based licensing</h2>
       <p>Instead of licensing each user, you licence a <strong>group</strong>. Anyone added gets the licence. Anyone removed loses it. Paired with a dynamic group, new starters are licensed automatically.</p>
       <ol class="steps">
         <li>Microsoft 365 admin centre, as at least a <strong>License Administrator</strong>: <strong>Billing → Licenses</strong>.</li>
@@ -201,7 +220,7 @@
     </section>
 
     <section class="card">
-      <h2>Real tickets</h2>
+      <h2 id="tickets">Real tickets</h2>
       <h3>Ticket 1: "Our new sales rep has no Teams or Outlook"</h3>
       <p><strong>Symptom:</strong> The account was created yesterday. The user can sign in but has no apps. Licences are given by a dynamic group called <em>DYN-Sales-Licence</em>.<br>
       <strong>Cause:</strong> The <strong>Department</strong> field is blank, or typed as "Sales Team" instead of "Sales". The rule never matched.<br>
