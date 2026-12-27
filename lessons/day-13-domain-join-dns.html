@@ -368,7 +368,7 @@ net start w32time</pre>
       <h2>Quick quiz</h2>
       <div class="q">
         <p>1. Which DNS servers should a domain-joined PC be set to use?</p>
-        <button class="opt">The router, with 8.8.8.8 as the alternate</button><button class="opt" data-right>The domain controllers (or internal DNS servers hosting the AD zones)</button><button class="opt">Any public DNS server, as long as it's fast</button>
+        <button class="opt">The router, with 8.8.8.8 as the alternate</button><button class="opt">Any public DNS server, as long as it's fast</button><button class="opt" data-right>The domain controllers (or internal DNS servers hosting the AD zones)</button>
         <div class="why">Only internal DNS servers know the domain's SRV records. Public or ISP DNS can't find the DCs, so Microsoft says not to configure it on domain members. The DCs forward internet lookups.</div>
       </div>
       <div class="q">
@@ -383,7 +383,7 @@ net start w32time</pre>
       </div>
       <div class="q">
         <p>4. By default, how many computers can an ordinary domain user join to the domain?</p>
-        <button class="opt">None</button><button class="opt" data-right>10</button><button class="opt">Unlimited</button>
+        <button class="opt" data-right>10</button><button class="opt">Unlimited</button><button class="opt">None</button>
         <div class="why">ms-DS-MachineAccountQuota defaults to 10. Users with Create Computer Objects on an OU aren't limited by it, which is why build teams get delegated rights.</div>
       </div>
     </section>

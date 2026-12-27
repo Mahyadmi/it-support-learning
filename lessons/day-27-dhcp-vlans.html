@@ -299,22 +299,22 @@
       <h2>Quick quiz</h2>
       <div class="q">
         <p>1. What's the correct order of DHCP messages?</p>
-        <button class="opt">Request, Offer, Discover, Acknowledge</button><button class="opt" data-right>Discover, Offer, Request, Acknowledge</button><button class="opt">Discover, Request, Offer, Acknowledge</button>
+        <button class="opt">Discover, Request, Offer, Acknowledge</button><button class="opt">Request, Offer, Discover, Acknowledge</button><button class="opt" data-right>Discover, Offer, Request, Acknowledge</button>
         <div class="why">DORA: the client Discovers, the server Offers, the client Requests that offer, and the server Acknowledges.</div>
       </div>
       <div class="q">
         <p>2. A PC shows 169.254.10.20. What does that tell you?</p>
-        <button class="opt">DHCP gave it a guest address</button><button class="opt">DNS isn't working</button><button class="opt" data-right>No DHCP server answered</button>
+        <button class="opt">DHCP gave it a guest address</button><button class="opt" data-right>No DHCP server answered</button><button class="opt">DNS isn't working</button>
         <div class="why">169.254.x.x is APIPA. Windows uses it only when it gets no reply from DHCP at all.</div>
       </div>
       <div class="q">
         <p>3. A new VLAN was created and its scope exists, but no device gets an address. What's the most likely missing piece?</p>
-        <button class="opt" data-right>The DHCP relay (IP helper) on the new VLAN's interface</button><button class="opt">A reservation for each device</button><button class="opt">A longer lease time</button>
+        <button class="opt">A longer lease time</button><button class="opt">A reservation for each device</button><button class="opt" data-right>The DHCP relay (IP helper) on the new VLAN's interface</button>
         <div class="why">DHCP Discovers are broadcasts and don't cross routers. Without a relay on that VLAN, they never reach the server.</div>
       </div>
       <div class="q">
         <p>4. What does a voice VLAN allow?</p>
-        <button class="opt">Phones to work without power</button><button class="opt" data-right>A phone and a PC on one port, on separate VLANs</button><button class="opt">Calls to skip DHCP</button>
+        <button class="opt" data-right>A phone and a PC on one port, on separate VLANs</button><button class="opt">Calls to skip DHCP</button><button class="opt">Phones to work without power</button>
         <div class="why">The PC's traffic stays on the untagged data VLAN; the phone tags its traffic into the voice VLAN, which gets its own scope and priority.</div>
       </div>
     </section>

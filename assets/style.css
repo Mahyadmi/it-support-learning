@@ -132,3 +132,15 @@ pre { background: #0f141d; color: #e6eaf2; padding: 12px; border-radius: 10px; o
 .donebar { text-align: center; }
 footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 0; }
 .week summary .badge { align-self: center; }
+
+/* Keep long code and tables inside the screen */
+td code, li code, p code { overflow-wrap: anywhere; }
+.card { overflow-wrap: break-word; }
+.card table { display: block; overflow-x: auto; }
+.mistakes { border-left: 4px solid #c43b3b; }
+
+/* Mixed quiz page */
+.review-link { display: none; margin-top: 8px !important; font-weight: 400 !important; }
+.q.answered .review-link { display: block; }
+.check { display: flex; gap: 10px; align-items: center; margin: 12px 0 0; font-weight: 600; }
+.check input { width: 20px; height: 20px; flex: 0 0 20px; }

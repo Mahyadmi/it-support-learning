@@ -232,7 +232,7 @@ Get-MailboxPermission -Identity sales@contoso.co.uk</pre>
       <h2>Quick quiz</h2>
       <div class="q">
         <p>1. A user has Full Access to sales@ but can't send from it. What's missing?</p>
-        <button class="opt">A licence on sales@</button><button class="opt" data-right>Send As (or Send on Behalf)</button><button class="opt">Global Admin rights</button>
+        <button class="opt">Global Admin rights</button><button class="opt">A licence on sales@</button><button class="opt" data-right>Send As (or Send on Behalf)</button>
         <div class="why">Full Access lets you read the mailbox. Sending needs Send As or Send on Behalf.</div>
       </div>
       <div class="q">
@@ -242,12 +242,12 @@ Get-MailboxPermission -Identity sales@contoso.co.uk</pre>
       </div>
       <div class="q">
         <p>3. A leaver's mailbox is 30 GB with no hold or archive. What's the right order?</p>
-        <button class="opt">Remove the licence, then convert to shared</button><button class="opt" data-right>Convert to shared, then remove the licence</button><button class="opt">Delete the user, then restore the mailbox</button>
+        <button class="opt">Delete the user, then restore the mailbox</button><button class="opt" data-right>Convert to shared, then remove the licence</button><button class="opt">Remove the licence, then convert to shared</button>
         <div class="why">Convert first. Under 50 GB with no hold or archive, it can then run without a licence.</div>
       </div>
       <div class="q">
         <p>4. Marketing wants one address that sends every member their own copy. No shared files needed. Which do you create?</p>
-        <button class="opt" data-right>A distribution list</button><button class="opt">A shared mailbox</button><button class="opt">A security group (not mail-enabled)</button>
+        <button class="opt" data-right>A distribution list</button><button class="opt">A security group (not mail-enabled)</button><button class="opt">A shared mailbox</button>
         <div class="why">A distribution list sends a copy to each member. A plain security group can't receive email.</div>
       </div>
     </section>

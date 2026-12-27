@@ -291,17 +291,17 @@
       <h2>Quick quiz</h2>
       <div class="q">
         <p>1. A user gets Authenticator prompts they didn't start. What does it most likely mean?</p>
-        <button class="opt">The Authenticator app needs updating</button><button class="opt" data-right>Someone has their password and is trying to sign in</button><button class="opt">Security defaults have been turned off</button>
+        <button class="opt">The Authenticator app needs updating</button><button class="opt">Security defaults have been turned off</button><button class="opt" data-right>Someone has their password and is trying to sign in</button>
         <div class="why">MFA prompts only appear after the right password. Unexpected prompts mean the password is known. Deny them, reset the password and revoke sessions.</div>
       </div>
       <div class="q">
         <p>2. You reset a compromised user's password. What else must you do straight away?</p>
-        <button class="opt">Nothing, the reset logs the attacker out everywhere</button><button class="opt">Delete the mailbox</button><button class="opt" data-right>Revoke sessions, check MFA methods and look for inbox rules and forwarding</button>
+        <button class="opt" data-right>Revoke sessions, check MFA methods and look for inbox rules and forwarding</button><button class="opt">Delete the mailbox</button><button class="opt">Nothing, the reset logs the attacker out everywhere</button>
         <div class="why">Existing sessions, attacker-added MFA methods and hidden inbox rules can survive a password reset.</div>
       </div>
       <div class="q">
         <p>3. Which MFA method is phishing-resistant?</p>
-        <button class="opt">A code sent by text message</button><button class="opt">An Authenticator push notification</button><button class="opt" data-right>A passkey (FIDO2)</button>
+        <button class="opt" data-right>A passkey (FIDO2)</button><button class="opt">A code sent by text message</button><button class="opt">An Authenticator push notification</button>
         <div class="why">A passkey is tied to the real site, so it won't work on a fake login page. Codes and prompts can be relayed by an attacker.</div>
       </div>
       <div class="q">

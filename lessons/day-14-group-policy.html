@@ -353,17 +353,17 @@
       </div>
       <div class="q">
         <p>2. An OU has Block Inheritance turned on. A GPO linked to the domain is set to Enforced. Does it apply to that OU?</p>
-        <button class="opt" data-right>Yes, Enforced beats Block Inheritance</button><button class="opt">No, Block Inheritance stops it</button><button class="opt">Only to computers, not users</button>
+        <button class="opt">Only to computers, not users</button><button class="opt">No, Block Inheritance stops it</button><button class="opt" data-right>Yes, Enforced beats Block Inheritance</button>
         <div class="why">Enforced is a property of the link and takes priority over Block Inheritance, which is a property of the OU.</div>
       </div>
       <div class="q">
         <p>3. A GPO with only drive maps (user settings) is linked to an OU that holds only computers. What happens?</p>
-        <button class="opt">Every user who signs in to those PCs gets the drives</button><button class="opt">The PCs restart to apply it</button><button class="opt" data-right>Nothing, unless loopback processing is on</button>
+        <button class="opt" data-right>Nothing, unless loopback processing is on</button><button class="opt">Every user who signs in to those PCs gets the drives</button><button class="opt">The PCs restart to apply it</button>
         <div class="why">User settings apply to user objects in the linked OU. Without loopback, a user GPO on a computer OU has no effect.</div>
       </div>
       <div class="q">
         <p>4. How often does a domain-joined Windows 11 PC refresh Group Policy in the background, by default?</p>
-        <button class="opt">Every 5 minutes</button><button class="opt" data-right>Every 90 minutes, plus a random 0–30 minutes</button><button class="opt">Only at restart</button>
+        <button class="opt">Only at restart</button><button class="opt" data-right>Every 90 minutes, plus a random 0–30 minutes</button><button class="opt">Every 5 minutes</button>
         <div class="why">Clients and member servers refresh every 90 minutes with a random offset of up to 30. Domain controllers refresh every 5 minutes.</div>
       </div>
     </section>

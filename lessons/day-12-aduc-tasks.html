@@ -319,12 +319,12 @@
       <h2>Quick quiz</h2>
       <div class="q">
         <p>1. Where is the best place to search for event 4740?</p>
-        <button class="opt">The user's own PC only</button><button class="opt" data-right>The Security log on the PDC emulator</button><button class="opt">The Application log on any server</button>
+        <button class="opt">The user's own PC only</button><button class="opt">The Application log on any server</button><button class="opt" data-right>The Security log on the PDC emulator</button>
         <div class="why">Lockouts are processed by the PDC emulator, and 4740 is in the Security log. Caller Computer Name shows the source.</div>
       </div>
       <div class="q">
         <p>2. In AGDLP, which group gets the permission on the folder?</p>
-        <button class="opt">The global group</button><button class="opt" data-right>The domain local group</button><button class="opt">The user account directly</button>
+        <button class="opt" data-right>The domain local group</button><button class="opt">The global group</button><button class="opt">The user account directly</button>
         <div class="why">Users go into global (role) groups, which go into domain local (resource) groups. The permission goes on the domain local group.</div>
       </div>
       <div class="q">
@@ -334,7 +334,7 @@
       </div>
       <div class="q">
         <p>4. You added a user to a security group. Their access hasn't changed. What's the most likely fix?</p>
-        <button class="opt" data-right>Ask them to sign out and back in</button><button class="opt">Reset their password</button><button class="opt">Delete and recreate the group</button>
+        <button class="opt">Reset their password</button><button class="opt" data-right>Ask them to sign out and back in</button><button class="opt">Delete and recreate the group</button>
         <div class="why">Group membership is added to the user's logon token at sign-in. A new sign-in picks up the new group.</div>
       </div>
     </section>

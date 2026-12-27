@@ -298,22 +298,22 @@
       <h2>Quick quiz</h2>
       <div class="q">
         <p>1. A user is synced from AD. Where do you change their department?</p>
-        <button class="opt">Microsoft 365 admin centre</button><button class="opt">Entra admin centre</button><button class="opt" data-right>Active Directory, then let it sync</button>
+        <button class="opt">Entra admin centre</button><button class="opt">Microsoft 365 admin centre</button><button class="opt" data-right>Active Directory, then let it sync</button>
         <div class="why">AD is the source of authority for synced users. Cloud edits are blocked or get overwritten at the next sync.</div>
       </div>
       <div class="q">
         <p>2. How often does Entra Connect Sync run by default?</p>
-        <button class="opt">Every 2 minutes</button><button class="opt" data-right>Every 30 minutes</button><button class="opt">Once a day</button>
+        <button class="opt">Every 2 minutes</button><button class="opt">Once a day</button><button class="opt" data-right>Every 30 minutes</button>
         <div class="why">The default cycle is 30 minutes. Password hashes sync more often, about every 2 minutes. Cloud Sync runs every 2 minutes.</div>
       </div>
       <div class="q">
         <p>3. <code>dsregcmd /status</code> shows AzureAdJoined YES and DomainJoined YES. What is the PC?</p>
-        <button class="opt">Entra registered</button><button class="opt">Entra joined only</button><button class="opt" data-right>Hybrid joined</button>
+        <button class="opt">Entra registered</button><button class="opt" data-right>Hybrid joined</button><button class="opt">Entra joined only</button>
         <div class="why">Joined to AD and to Entra ID at the same time is hybrid joined.</div>
       </div>
       <div class="q">
         <p>4. Which sign-in method still works for Microsoft 365 if every on-site server is down?</p>
-        <button class="opt" data-right>Password hash sync</button><button class="opt">Pass-through authentication</button><button class="opt">Federation with AD FS</button>
+        <button class="opt" data-right>Password hash sync</button><button class="opt">Federation with AD FS</button><button class="opt">Pass-through authentication</button>
         <div class="why">With PHS, Entra ID checks the password in the cloud. PTA and AD FS need on-site servers to answer.</div>
       </div>
     </section>

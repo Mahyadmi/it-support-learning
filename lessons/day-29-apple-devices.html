@@ -332,17 +332,17 @@
       </div>
       <div class="q">
         <p>2. How long is the Apple MDM push certificate valid for?</p>
-        <button class="opt">30 days</button><button class="opt" data-right>365 days</button><button class="opt">It never expires</button>
+        <button class="opt" data-right>365 days</button><button class="opt">30 days</button><button class="opt">It never expires</button>
         <div class="why">It lasts 365 days and must be renewed every year with the same Apple Account. There's a 30-day grace period after expiry.</div>
       </div>
       <div class="q">
         <p>3. A new company iPhone went straight to the home screen without enrolling. What's the likely cause?</p>
-        <button class="opt">The user's licence has expired</button><button class="opt">Wi-Fi was too slow</button><button class="opt" data-right>It wasn't assigned to Intune in Apple Business before setup</button>
+        <button class="opt" data-right>It wasn't assigned to Intune in Apple Business before setup</button><button class="opt">Wi-Fi was too slow</button><button class="opt">The user's licence has expired</button>
         <div class="why">ADE only runs during first setup. Assign the device to the Intune service, sync the token, then erase and set it up again.</div>
       </div>
       <div class="q">
         <p>4. What should you do before wiping a supervised iPhone that might have Activation Lock on?</p>
-        <button class="opt" data-right>Copy the Activation Lock bypass code from Intune</button><button class="opt">Download a new ADE token</button><button class="opt">Release it from Apple Business</button>
+        <button class="opt">Download a new ADE token</button><button class="opt" data-right>Copy the Activation Lock bypass code from Intune</button><button class="opt">Release it from Apple Business</button>
         <div class="why">The bypass code is on the device's Hardware page in Intune and is removed after a wipe. Downloading a token or releasing the device would make things worse.</div>
       </div>
     </section>

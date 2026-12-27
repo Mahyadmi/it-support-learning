@@ -280,22 +280,22 @@
       <h2>Quick quiz</h2>
       <div class="q">
         <p>1. <code>nslookup server01</code> fails, but <code>nslookup server01.contoso.local.</code> works. What's the likely cause?</p>
-        <button class="opt">The DNS server is down</button><button class="opt" data-right>The PC's DNS suffix is missing or wrong</button><button class="opt">The server's firewall blocks ping</button>
+        <button class="opt">The server's firewall blocks ping</button><button class="opt">The DNS server is down</button><button class="opt" data-right>The PC's DNS suffix is missing or wrong</button>
         <div class="why">The full name works, so the DNS server and the record are fine. Short names depend on the DNS suffix being added. Check the Connection-specific DNS Suffix in ipconfig /all.</div>
       </div>
       <div class="q">
         <p>2. A website moved to a new IP. One user still reaches the old one, and their hosts file is clean. What's the quickest client-side fix?</p>
-        <button class="opt">ipconfig /registerdns</button><button class="opt">Restart the DNS server</button><button class="opt" data-right>ipconfig /flushdns</button>
+        <button class="opt" data-right>ipconfig /flushdns</button><button class="opt">Restart the DNS server</button><button class="opt">ipconfig /registerdns</button>
         <div class="why">The old answer is still in the PC's cache until its TTL runs out. /flushdns clears it. /registerdns registers the PC's own name, which doesn't help here.</div>
       </div>
       <div class="q">
         <p>3. Which tool ignores the hosts file and the local cache?</p>
-        <button class="opt" data-right>nslookup</button><button class="opt">ping</button><button class="opt">The web browser</button>
+        <button class="opt">ping</button><button class="opt" data-right>nslookup</button><button class="opt">The web browser</button>
         <div class="why">nslookup sends the query straight to the DNS server. Ping and apps use the Windows resolver, which checks the cache (including hosts file entries) first.</div>
       </div>
       <div class="q">
         <p>4. <code>Test-NetConnection app01 -Port 443</code> shows the right IP and <code>TcpTestSucceeded : False</code>. What does that tell you?</p>
-        <button class="opt">DNS is broken</button><button class="opt" data-right>DNS works; the port isn't answering</button><button class="opt">The hosts file is wrong</button>
+        <button class="opt" data-right>DNS works; the port isn't answering</button><button class="opt">The hosts file is wrong</button><button class="opt">DNS is broken</button>
         <div class="why">The name resolved to the right address, so DNS did its job. The service, a firewall or the port is the problem. Escalate with that evidence.</div>
       </div>
     </section>

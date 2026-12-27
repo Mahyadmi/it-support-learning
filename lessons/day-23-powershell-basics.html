@@ -391,22 +391,22 @@ Restart-Computer -ComputerName LEEDS-LT-042 -Confirm  # a remote PC, asks first<
       <h2>Quick quiz</h2>
       <div class="q">
         <p>1. You want to see every property a service object has. What do you run?</p>
-        <button class="opt">Get-Help Get-Service</button><button class="opt" data-right>Get-Service | Get-Member</button><button class="opt">Get-Command Get-Service</button>
+        <button class="opt" data-right>Get-Service | Get-Member</button><button class="opt">Get-Help Get-Service</button><button class="opt">Get-Command Get-Service</button>
         <div class="why">Get-Member shows the type and all properties and methods of the objects in the pipeline. Get-Help explains the cmdlet; Get-Command only finds it.</div>
       </div>
       <div class="q">
         <p>2. A colleague exports a list with <code>Get-Process | Format-Table | Export-Csv</code>. The CSV is gibberish. Why?</p>
-        <button class="opt">Export-Csv only works in PowerShell 5.1</button><button class="opt">They needed -NoTypeInformation</button><button class="opt" data-right>Format-Table turns objects into display data; use Select-Object instead</button>
+        <button class="opt">They needed -NoTypeInformation</button><button class="opt" data-right>Format-Table turns objects into display data; use Select-Object instead</button><button class="opt">Export-Csv only works in PowerShell 5.1</button>
         <div class="why">Format-* cmdlets produce formatting instructions for the screen, not data. Pick properties with Select-Object, then export.</div>
       </div>
       <div class="q">
         <p>3. <code>Restart-Service Spooler -WhatIf</code> runs. What happens to the spooler?</p>
-        <button class="opt" data-right>Nothing. PowerShell only says what it would do</button><button class="opt">It restarts, and PowerShell logs it</button><button class="opt">It asks "Are you sure?" first</button>
+        <button class="opt">It asks "Are you sure?" first</button><button class="opt" data-right>Nothing. PowerShell only says what it would do</button><button class="opt">It restarts, and PowerShell logs it</button>
         <div class="why">-WhatIf is a dry run. -Confirm is the one that asks before each change.</div>
       </div>
       <div class="q">
         <p>4. <code>Get-ExecutionPolicy -List</code> shows MachinePolicy = AllSigned. What does that mean?</p>
-        <button class="opt">You can change it with -Scope CurrentUser</button><button class="opt" data-right>Group Policy sets it, and it overrides your own settings</button><button class="opt">Scripts are fully blocked</button>
+        <button class="opt" data-right>Group Policy sets it, and it overrides your own settings</button><button class="opt">Scripts are fully blocked</button><button class="opt">You can change it with -Scope CurrentUser</button>
         <div class="why">MachinePolicy and UserPolicy come from Group Policy and take priority over Process, CurrentUser and LocalMachine. AllSigned still lets signed scripts run.</div>
       </div>
     </section>

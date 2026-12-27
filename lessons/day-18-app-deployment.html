@@ -364,22 +364,22 @@
       <h2>Quick quiz</h2>
       <div class="q">
         <p>1. A Win32 app installs fine, but Intune shows Failed and keeps reinstalling it. What's the most likely cause?</p>
-        <button class="opt">The user isn't licensed</button><button class="opt" data-right>The detection rule doesn't match the installed app</button><button class="opt">The Company Portal isn't installed</button>
+        <button class="opt">The Company Portal isn't installed</button><button class="opt" data-right>The detection rule doesn't match the installed app</button><button class="opt">The user isn't licensed</button>
         <div class="why">If the detection rule can't find the app, Intune thinks the install failed (for example 0x87D1041C) and offers it again. Fix the rule.</div>
       </div>
       <div class="q">
         <p>2. Which tool turns an installer folder into a .intunewin file?</p>
-        <button class="opt">The Office Deployment Tool</button><button class="opt">Get-WindowsAutopilotInfo</button><button class="opt" data-right>The Microsoft Win32 Content Prep Tool</button>
+        <button class="opt" data-right>The Microsoft Win32 Content Prep Tool</button><button class="opt">Get-WindowsAutopilotInfo</button><button class="opt">The Office Deployment Tool</button>
         <div class="why">IntuneWinAppUtil.exe (the Content Prep Tool) packs the setup folder into a .intunewin file for a Win32 app.</div>
       </div>
       <div class="q">
         <p>3. Where are the Intune Management Extension logs on a Windows PC?</p>
-        <button class="opt" data-right>C:\<wbr>ProgramData\<wbr>Microsoft\<wbr>Intune<wbr>Management<wbr>Extension\<wbr>Logs</button><button class="opt">C:\Windows\Logs\Intune</button><button class="opt">C:\Users\Public\Intune</button>
+        <button class="opt">C:\Windows\Logs\Intune</button><button class="opt">C:\Users\Public\Intune</button><button class="opt" data-right>C:\<wbr>ProgramData\<wbr>Microsoft\<wbr>Intune<wbr>Management<wbr>Extension\<wbr>Logs</button>
         <div class="why">The IME writes its logs, such as IntuneManagementExtension.log and AppWorkload.log, to that ProgramData folder.</div>
       </div>
       <div class="q">
         <p>4. You assign a Microsoft Store app as Available to a device group. Users can't see it. Why?</p>
-        <button class="opt">Store apps can't be Available</button><button class="opt" data-right>Available assignments need user groups, except for Win32 apps</button><button class="opt">The device needs a restart first</button>
+        <button class="opt">The device needs a restart first</button><button class="opt" data-right>Available assignments need user groups, except for Win32 apps</button><button class="opt">Store apps can't be Available</button>
         <div class="why">For almost all app types, Available only works with user groups. Win32 apps and Android Enterprise corporate-owned devices are the exceptions.</div>
       </div>
     </section>

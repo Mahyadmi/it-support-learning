@@ -333,22 +333,22 @@
       <h2>Quick quiz</h2>
       <div class="q">
         <p>1. You want users to have 3 days to fix a problem before being blocked. What do you change?</p>
-        <button class="opt">The compliance status validity period</button><button class="opt" data-right>The schedule of "Mark device non-compliant" to 3 days</button><button class="opt">The device limit restriction</button>
+        <button class="opt">The device limit restriction</button><button class="opt">The compliance status validity period</button><button class="opt" data-right>The schedule of "Mark device non-compliant" to 3 days</button>
         <div class="why">Moving the Mark device non-compliant action from 0 to 3 days creates a grace period. The device shows "In grace period" meanwhile.</div>
       </div>
       <div class="q">
         <p>2. BitLocker has finished encrypting, but "Require BitLocker" still fails. Most likely fix?</p>
-        <button class="opt">Delete the compliance policy</button><button class="opt">Turn off Secure Boot</button><button class="opt" data-right>Restart the PC, then check access</button>
+        <button class="opt">Delete the compliance policy</button><button class="opt" data-right>Restart the PC, then check access</button><button class="opt">Turn off Secure Boot</button>
         <div class="why">Require BitLocker is measured at boot time, so the PC needs a restart before it reports compliant.</div>
       </div>
       <div class="q">
         <p>3. Which Conditional Access grant control uses Intune compliance?</p>
-        <button class="opt">Require multifactor authentication</button><button class="opt" data-right>Require device to be marked as compliant</button><button class="opt">Block access</button>
+        <button class="opt">Block access</button><button class="opt">Require multifactor authentication</button><button class="opt" data-right>Require device to be marked as compliant</button>
         <div class="why">"Require device to be marked as compliant" lets in only devices that Intune reports as compliant.</div>
       </div>
       <div class="q">
         <p>4. A profile's report shows "Pending" for a device. What does it mean?</p>
-        <button class="opt" data-right>The device hasn't checked in since the profile was assigned</button><button class="opt">The setting conflicts with another policy</button><button class="opt">The device's OS can't use the profile</button>
+        <button class="opt" data-right>The device hasn't checked in since the profile was assigned</button><button class="opt">The device's OS can't use the profile</button><button class="opt">The setting conflicts with another policy</button>
         <div class="why">Pending means waiting for a check-in. Sync the device. Conflict and Not applicable are different statuses.</div>
       </div>
     </section>

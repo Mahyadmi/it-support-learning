@@ -291,22 +291,22 @@
       <h2>Quick quiz</h2>
       <div class="q">
         <p>1. A new PC is in the default Computers folder and isn't getting a GPO linked to the Laptops OU. Why?</p>
-        <button class="opt">The GPO needs 24 hours to apply</button><button class="opt" data-right>Computers is a container, so OU-linked GPOs don't reach it</button><button class="opt">The PC needs a Domain Admin to sign in first</button>
+        <button class="opt">The GPO needs 24 hours to apply</button><button class="opt">The PC needs a Domain Admin to sign in first</button><button class="opt" data-right>Computers is a container, so OU-linked GPOs don't reach it</button>
         <div class="why">Built-in containers like Users and Computers can't have GPOs linked. Move the PC into the right OU and refresh policy.</div>
       </div>
       <div class="q">
         <p>2. Which FSMO role processes account lockouts?</p>
-        <button class="opt">Schema master</button><button class="opt">RID master</button><button class="opt" data-right>PDC emulator</button>
+        <button class="opt">Schema master</button><button class="opt" data-right>PDC emulator</button><button class="opt">RID master</button>
         <div class="why">The PDC emulator gets urgent password changes and processes lockouts. It's where you search for lockout events.</div>
       </div>
       <div class="q">
         <p>3. What is Microsoft's security boundary in Active Directory?</p>
-        <button class="opt" data-right>The forest</button><button class="opt">The OU</button><button class="opt">The domain controller</button>
+        <button class="opt">The OU</button><button class="opt" data-right>The forest</button><button class="opt">The domain controller</button>
         <div class="why">Domains in a forest trust each other automatically and share one schema. The forest is the security boundary.</div>
       </div>
       <div class="q">
         <p>4. A user was deleted and recreated with the same name. Why can't they open their old folders?</p>
-        <button class="opt">The password is different</button><button class="opt" data-right>The new account has a new SID</button><button class="opt">The OU was renamed</button>
+        <button class="opt" data-right>The new account has a new SID</button><button class="opt">The password is different</button><button class="opt">The OU was renamed</button>
         <div class="why">Permissions are tied to the SID, not the name. A recreated account gets a new SID. Restore deleted accounts instead.</div>
       </div>
     </section>

@@ -340,17 +340,17 @@ Get-ADUser -Filter 'Enabled -eq $true -and LastLogonDate -lt $cutoff' -Propertie
       <h2>Quick quiz</h2>
       <div class="q">
         <p>1. <code style="overflow-wrap:anywhere">Get-ADUser jsmith</code> doesn't show the user's department. Why?</p>
-        <button class="opt">The department field is empty</button><button class="opt" data-right>Department isn't in the default set; add -Properties Department</button><button class="opt">You need Domain Admins to read it</button>
+        <button class="opt">You need Domain Admins to read it</button><button class="opt">The department field is empty</button><button class="opt" data-right>Department isn't in the default set; add -Properties Department</button>
         <div class="why">Get-ADUser returns only a small default set of properties. Ask for others by name with -Properties.</div>
       </div>
       <div class="q">
         <p>2. What does <code style="overflow-wrap:anywhere">-WhatIf</code> do on <code style="overflow-wrap:anywhere">Disable-ADAccount</code>?</p>
-        <button class="opt">Disables the account and logs it</button><button class="opt">Asks "Are you sure?" for each account</button><button class="opt" data-right>Shows what would be disabled, and changes nothing</button>
+        <button class="opt" data-right>Shows what would be disabled, and changes nothing</button><button class="opt">Asks "Are you sure?" for each account</button><button class="opt">Disables the account and logs it</button>
         <div class="why">-WhatIf is a dry run. -Confirm is the one that asks before each change.</div>
       </div>
       <div class="q">
         <p>3. Which command resets a password without knowing the old one?</p>
-        <button class="opt" data-right>Set-ADAccountPassword -Identity jsmith -Reset -NewPassword $pw</button><button class="opt">Unlock-ADAccount -Identity jsmith -NewPassword $pw</button><button class="opt">Set-ADUser -Identity jsmith -Password $pw</button>
+        <button class="opt">Unlock-ADAccount -Identity jsmith -NewPassword $pw</button><button class="opt">Set-ADUser -Identity jsmith -Password $pw</button><button class="opt" data-right>Set-ADAccountPassword -Identity jsmith -Reset -NewPassword $pw</button>
         <div class="why">-Reset is the admin reset. $pw should be a SecureString, for example from Read-Host -AsSecureString.</div>
       </div>
       <div class="q">

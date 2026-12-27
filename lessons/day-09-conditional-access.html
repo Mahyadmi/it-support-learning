@@ -394,12 +394,12 @@
       </div>
       <div class="q">
         <p>3. A user is blocked. Where do you see which policy did it?</p>
-        <button class="opt">Microsoft 365 admin centre → Billing</button><button class="opt">The user's Authentication methods page</button><button class="opt" data-right>Sign-in logs → the sign-in → Conditional Access tab</button>
+        <button class="opt" data-right>Sign-in logs → the sign-in → Conditional Access tab</button><button class="opt">Microsoft 365 admin centre → Billing</button><button class="opt">The user's Authentication methods page</button>
         <div class="why">The Conditional Access tab of the sign-in event lists each policy and its result: Success, Failure, Not Applied or Disabled.</div>
       </div>
       <div class="q">
         <p>4. What should every blocking policy exclude?</p>
-        <button class="opt">All guests</button><button class="opt" data-right>The emergency access (break-glass) accounts</button><button class="opt">Everyone in IT</button>
+        <button class="opt">All guests</button><button class="opt">Everyone in IT</button><button class="opt" data-right>The emergency access (break-glass) accounts</button>
         <div class="why">Emergency access accounts are your way back in if a policy locks out every admin. Exclude them (ideally as a group) from policies that block or restrict.</div>
       </div>
     </section>

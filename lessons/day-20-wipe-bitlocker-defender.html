@@ -330,22 +330,22 @@
       <h2>Quick quiz</h2>
       <div class="q">
         <p>1. A leaver's personal phone is enrolled in Intune. Which action do you use?</p>
-        <button class="opt">Wipe</button><button class="opt" data-right>Retire</button><button class="opt">Autopilot reset</button>
+        <button class="opt" data-right>Retire</button><button class="opt">Wipe</button><button class="opt">Autopilot reset</button>
         <div class="why">Retire removes company apps, data and profiles and unenrols the device, but leaves personal data alone. Wipe would erase everything.</div>
       </div>
       <div class="q">
         <p>2. Where does Intune's silent BitLocker policy store recovery keys?</p>
-        <button class="opt">On a USB stick given to the user</button><button class="opt">In the user's OneDrive</button><button class="opt" data-right>In Microsoft Entra ID</button>
+        <button class="opt">In the user's OneDrive</button><button class="opt">On a USB stick given to the user</button><button class="opt" data-right>In Microsoft Entra ID</button>
         <div class="why">With silent enablement, keys are backed up to Entra ID automatically. You see them in Intune (device → Recovery keys) or Entra.</div>
       </div>
       <div class="q">
         <p>3. A Windows laptop is lost. Why can't you use Remote lock?</p>
-        <button class="opt">It needs Defender for Endpoint Plan 2</button><button class="opt" data-right>Intune's Remote lock doesn't support Windows</button><button class="opt">The laptop must be hybrid joined</button>
+        <button class="opt">The laptop must be hybrid joined</button><button class="opt" data-right>Intune's Remote lock doesn't support Windows</button><button class="opt">It needs Defender for Endpoint Plan 2</button>
         <div class="why">Remote lock works on iOS/iPadOS, macOS and Android, not Windows. For a lost Windows laptop, secure the account and wipe it.</div>
       </div>
       <div class="q">
         <p>4. What does Isolate device do in the Defender portal?</p>
-        <button class="opt">Wipes the device</button><button class="opt">Turns off BitLocker</button><button class="opt" data-right>Cuts it off the network but keeps its connection to Defender</button>
+        <button class="opt">Turns off BitLocker</button><button class="opt">Wipes the device</button><button class="opt" data-right>Cuts it off the network but keeps its connection to Defender</button>
         <div class="why">Isolation stops a compromised PC spreading or talking to an attacker, while the security team can still investigate. Release from isolation undoes it.</div>
       </div>
     </section>

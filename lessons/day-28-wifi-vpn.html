@@ -306,17 +306,17 @@
       <h2>Quick quiz</h2>
       <div class="q">
         <p>1. A user in a hotel gets VPN error 809. What's the most likely cause?</p>
-        <button class="opt">Their password has expired</button><button class="opt" data-right>Something on the local network is blocking the VPN (or a captive portal is waiting)</button><button class="opt">The VPN profile has the wrong DNS suffix</button>
+        <button class="opt">Their password has expired</button><button class="opt">The VPN profile has the wrong DNS suffix</button><button class="opt" data-right>Something on the local network is blocking the VPN (or a captive portal is waiting)</button>
         <div class="why">809 means the VPN server didn't respond. A firewall, NAT or router is blocking the VPN's UDP ports, or the hotel portal hasn't been completed. Test on a phone hotspot.</div>
       </div>
       <div class="q">
         <p>2. A home user's router uses 192.168.1.0/24. The office finance server is 192.168.1.20. What happens on VPN?</p>
-        <button class="opt">It works, because the VPN always wins</button><button class="opt">The VPN refuses to connect</button><button class="opt" data-right>Traffic to 192.168.1.20 stays on the home network and never reaches the office</button>
+        <button class="opt">The VPN refuses to connect</button><button class="opt" data-right>Traffic to 192.168.1.20 stays on the home network and never reaches the office</button><button class="opt">It works, because the VPN always wins</button>
         <div class="why">The laptop treats addresses in its local range as local, so those packets go to the home network, not the tunnel. Prove it with a phone hotspot.</div>
       </div>
       <div class="q">
         <p>3. An Intune Wi-Fi profile using EAP-TLS reaches a laptop, but it can't connect. What should you check?</p>
-        <button class="opt">That the SSID is hidden</button><button class="opt" data-right>That the certificate and trusted root profiles are assigned to the same groups as the Wi-Fi profile</button><button class="opt">That the Wi-Fi password is correct</button>
+        <button class="opt" data-right>That the certificate and trusted root profiles are assigned to the same groups as the Wi-Fi profile</button><button class="opt">That the SSID is hidden</button><button class="opt">That the Wi-Fi password is correct</button>
         <div class="why">EAP-TLS needs a client certificate and the trusted root. Microsoft says to assign all three profiles to the same groups. There's no shared password with EAP-TLS.</div>
       </div>
       <div class="q">

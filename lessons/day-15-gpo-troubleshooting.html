@@ -325,17 +325,17 @@
       <h2>Quick quiz</h2>
       <div class="q">
         <p>1. Which command shows the GPOs that applied and the ones that were filtered out?</p>
-        <button class="opt">gpupdate /force</button><button class="opt" data-right>gpresult /r</button><button class="opt">ipconfig /all</button>
+        <button class="opt">ipconfig /all</button><button class="opt">gpupdate /force</button><button class="opt" data-right>gpresult /r</button>
         <div class="why">gpresult /r gives the RSoP summary, including applied GPOs, filtered-out GPOs with the reason, and the DC used. gpupdate only refreshes.</div>
       </div>
       <div class="q">
         <p>2. gpresult lists a GPO as "Filtering: Denied (Security)". What does that mean?</p>
-        <button class="opt">The GPO file is corrupt</button><button class="opt">The PC is on a slow link</button><button class="opt" data-right>Security filtering doesn't allow this user or PC</button>
+        <button class="opt" data-right>Security filtering doesn't allow this user or PC</button><button class="opt">The GPO file is corrupt</button><button class="opt">The PC is on a slow link</button>
         <div class="why">The user or computer isn't in a group with Apply group policy. Add them to the right group, then sign out or restart so the new membership counts.</div>
       </div>
       <div class="q">
         <p>3. Where is the detailed Group Policy Operational log?</p>
-        <button class="opt">Windows Logs → Security</button><button class="opt" data-right>Applications and Services Logs → Microsoft → Windows → GroupPolicy → Operational</button><button class="opt">C:\Windows\System32\GroupPolicy</button>
+        <button class="opt">C:\Windows\System32\GroupPolicy</button><button class="opt">Windows Logs → Security</button><button class="opt" data-right>Applications and Services Logs → Microsoft → Windows → GroupPolicy → Operational</button>
         <div class="why">The Operational log records each refresh step by step, including events 5312 (GPOs that apply) and 5313 (GPOs filtered out).</div>
       </div>
       <div class="q">

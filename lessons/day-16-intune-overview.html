@@ -371,22 +371,22 @@
       <h2>Quick quiz</h2>
       <div class="q">
         <p>1. Which setting decides whether Windows PCs enrol in Intune when users join them to Entra ID?</p>
-        <button class="opt">Maximum number of devices</button><button class="opt" data-right>MDM user scope under Automatic Enrollment</button><button class="opt">The Apple MDM push certificate</button>
+        <button class="opt" data-right>MDM user scope under Automatic Enrollment</button><button class="opt">The Apple MDM push certificate</button><button class="opt">Maximum number of devices</button>
         <div class="why">MDM user scope (All, Some or None) controls automatic enrolment. It's under Devices → Device onboarding → Enrollment → Windows → Automatic Enrollment.</div>
       </div>
       <div class="q">
         <p>2. The Apple MDM push certificate is about to expire. What do you do?</p>
-        <button class="opt">Create a new certificate with your own Apple ID</button><button class="opt" data-right>Renew it with the same Apple account that created it</button><button class="opt">Nothing, Intune renews it automatically</button>
+        <button class="opt">Create a new certificate with your own Apple ID</button><button class="opt">Nothing, Intune renews it automatically</button><button class="opt" data-right>Renew it with the same Apple account that created it</button>
         <div class="why">It lasts 365 days and Microsoft says to renew it with the same Apple account that created it. Intune doesn't renew it for you.</div>
       </div>
       <div class="q">
         <p>3. On a personal enrolled phone, what can IT see?</p>
-        <button class="opt">Text messages and photos</button><button class="opt">Browsing history</button><button class="opt" data-right>Model, OS version and managed work apps</button>
+        <button class="opt">Browsing history</button><button class="opt" data-right>Model, OS version and managed work apps</button><button class="opt">Text messages and photos</button>
         <div class="why">IT can see device details and managed apps. Intune never shows email, texts, call or browsing history, or photos.</div>
       </div>
       <div class="q">
         <p>4. Which Android option suits a staff member's own phone?</p>
-        <button class="opt">Fully managed</button><button class="opt" data-right>Personally owned work profile</button><button class="opt">Device administrator</button>
+        <button class="opt" data-right>Personally owned work profile</button><button class="opt">Fully managed</button><button class="opt">Device administrator</button>
         <div class="why">The personally owned work profile keeps work apps separate from personal ones. Fully managed is for company phones; device administrator is deprecated.</div>
       </div>
     </section>
