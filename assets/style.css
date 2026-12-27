@@ -144,3 +144,6 @@ td code, li code, p code { overflow-wrap: anywhere; }
 .q.answered .review-link { display: block; }
 .check { display: flex; gap: 10px; align-items: center; margin: 12px 0 0; font-weight: 600; }
 .check input { width: 20px; height: 20px; flex: 0 0 20px; }
+
+/* Code readability */
+pre code { background: none; padding: 0; color: inherit; font-size: inherit; }

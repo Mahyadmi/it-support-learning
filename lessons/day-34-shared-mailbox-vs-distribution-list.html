@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Shared mailbox or distribution list: which should you use? · Mahyad Mirzabagheri</title>
+<meta name="description" content="Shared mailbox vs distribution list vs Microsoft 365 group: when to use each, licence and size limits, permissions, and answers to common user requests.">
+<link rel="canonical" href="https://mahyad.uk/it-support-learning/lessons/day-34-shared-mailbox-vs-distribution-list.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Shared mailbox or distribution list: which should you use?">
+<meta property="og:description" content="Shared mailbox vs distribution list vs Microsoft 365 group: when to use each, licence and size limits, permissions, and answers to common user requests.">
+<meta property="og:url" content="https://mahyad.uk/it-support-learning/lessons/day-34-shared-mailbox-vs-distribution-list.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Shared mailbox or distribution list: which should you use?", "url": "https://mahyad.uk/it-support-learning/lessons/day-34-shared-mailbox-vs-distribution-list.html", "description": "Shared mailbox vs distribution list vs Microsoft 365 group: when to use each, licence and size limits, permissions, and answers to common user requests.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "IT Support Learning", "url": "https://mahyad.uk/it-support-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "IT Support Learning", "item": "https://mahyad.uk/it-support-learning/"}, {"@type": "ListItem", "position": 3, "name": "Shared mailbox or distribution list: which should you use?", "item": "https://mahyad.uk/it-support-learning/lessons/day-34-shared-mailbox-vs-distribution-list.html"}]}]</script>
+</head>
+<body data-slug="day-34-shared-mailbox-vs-distribution-list">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">IT Support <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 7 · Day 34</p><h1>Shared mailbox or distribution list: which should you use?</h1><div class="meta"><span class="badge">12 min read</span><span class="badge">Exchange Online</span><span class="badge">Common request</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Use a <strong>shared mailbox</strong> when a team must read and answer the same emails, such as enquiries@. Use a <strong>distribution list</strong> when you only want to send one message to many people, such as all-staff@. Use a <strong>Microsoft 365 group</strong> when the team also needs files, a calendar or Teams.</p></section>
+<section class="card diagram"><h2>The picture: work in this order</h2><svg viewBox="0 0 360 454" role="img" aria-label="Do people need to reply: as the shared address?; Yes, as one team: Use a shared mailbox.; No, only send to many: Use a distribution list.; Need files or Teams too: Use a Microsoft 365 group.; Check the limits: People, size, outside users.; Get approval, then test: Send in, reply out, record it."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Do people need to reply</text><text x="62" y="52" font-size="14" fill="#3a4357">as the shared address?</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Yes, as one team</text><text x="62" y="128" font-size="14" fill="#3a4357">Use a shared mailbox.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">No, only send to many</text><text x="62" y="204" font-size="14" fill="#3a4357">Use a distribution list.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Need files or Teams too</text><text x="62" y="280" font-size="14" fill="#3a4357">Use a Microsoft 365 group.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Check the limits</text><text x="62" y="356" font-size="14" fill="#3a4357">People, size, outside users.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Get approval, then test</text><text x="62" y="432" font-size="14" fill="#3a4357">Send in, reply out, record it.</text></svg></section>
+<section class="card">
+<h2>The difference in one table</h2>
+<table><thead><tr><th>Question</th><th>Shared mailbox</th><th>Distribution list</th><th>Microsoft 365 group</th></tr></thead><tbody><tr><td>Where does the email go?</td><td>One mailbox that the team opens</td><td>A copy to each person's inbox</td><td>A group inbox, and to followers' inboxes</td></tr><tr><td>Can you see what a colleague replied?</td><td>Yes, if sent items are kept in the shared mailbox</td><td>No</td><td>Yes, if they reply to the group</td></tr><tr><td>Shared calendar?</td><td>Yes</td><td>No</td><td>Yes</td></tr><tr><td>Shared files?</td><td>No</td><td>No</td><td>Yes, in SharePoint</td></tr><tr><td>Needs its own licence?</td><td>Not up to 50 GB</td><td>No</td><td>No</td></tr><tr><td>Good example</td><td>enquiries@, invoices@</td><td>all-staff@, fire-wardens@</td><td>marketing project team</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>Limits you should know</h2>
+<ul>
+<li>A shared mailbox holds up to <strong>50 GB</strong> without a licence. For 100 GB it needs Exchange Online Plan 2.</li>
+<li>Each person who opens it needs their <strong>own licensed mailbox</strong>.</li>
+<li>Microsoft gives a maximum of <strong>25 users</strong> for one shared mailbox. With more than that, connections can fail. Consider a group.</li>
+<li>People <strong>outside the company</strong> cannot be given access to a shared mailbox.</li>
+<li>You cannot stop members from <strong>deleting</strong> messages in it.</li>
+<li>Nobody should sign in to it directly. Keep <strong>sign-in blocked</strong> and let people open it from their own account.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>Shared mailbox permissions</h2>
+<table><thead><tr><th>Permission</th><th>What it allows</th></tr></thead><tbody><tr><td>Full Access (Read and manage)</td><td>Open the mailbox and manage its messages, but not send from it</td></tr><tr><td>Send As</td><td>Send so that it appears to come from enquiries@</td></tr><tr><td>Send on Behalf</td><td>Send so that it shows "Sam on behalf of enquiries@"</td></tr></tbody></table>
+<p>Most teams need both <strong>Full Access</strong> and <strong>Send As</strong>. Changes can take up to an hour or so to work, so tell the user before they call back.</p>
+<p>In PowerShell, with the Exchange Online module connected:</p>
+<pre><code>New-Mailbox -Shared -Name "Enquiries" -PrimarySmtpAddress enquiries@contoso.com
+Add-MailboxPermission enquiries@contoso.com -User sam@contoso.com -AccessRights FullAccess
+Add-RecipientPermission enquiries@contoso.com -Trustee sam@contoso.com -AccessRights SendAs
+Set-Mailbox enquiries@contoso.com -MessageCopyForSentAsEnabled $true</code></pre>
+<p>The last line keeps a copy of sent messages in the shared mailbox, so the whole team can see the reply.</p>
+</section>
+
+<section class="card">
+<h2>What would you choose?</h2>
+<table><thead><tr><th>Request</th><th>Choice</th><th>Why</th></tr></thead><tbody><tr><td>"Four of us answer invoices@"</td><td>Shared mailbox</td><td>One history, and replies from one address</td></tr><tr><td>"I need to email all 80 drivers"</td><td>Distribution list</td><td>One-way messages, no shared history</td></tr><tr><td>"Our project needs email, files and a planner"</td><td>Microsoft 365 group or Team</td><td>More than email</td></tr><tr><td>"Sam also wants samuel@"</td><td>Alias</td><td>One person, a second address</td></tr><tr><td>"Forward info@ to my Gmail"</td><td>None of these</td><td>Sending company email outside is a security risk. Ask first</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>Example ticket</h2>
+<p><strong>"Customers get two different answers from sales@."</strong> It is a distribution list with five members. Each person gets a copy, and nobody can see who has replied.</p>
+<p><strong>Fix:</strong> get approval, create a shared mailbox, and move the address. An address can belong to only one object, so remove it from the list first. Give the five people Full Access and Send As, turn on the sent copy, and test with an outside account.</p>
+<p>Tell the team that old emails stay in their own inboxes. They do not move to the new mailbox by themselves.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Giving Full Access only.</strong> The user can read everything, but the reply fails or goes from their own address.</li><li><strong>Sharing one password for the team.</strong> You cannot tell who did what, and MFA becomes a problem.</li><li><strong>Leaving old members on it.</strong> Check access when someone moves or leaves.</li><li><strong>Letting everyone send to all-staff@.</strong> Limit who can use large lists.</li><li><strong>Creating it without an owner.</strong> Record who approves access.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Shared mailbox</dt><dd>A mailbox that several people open from their own accounts.</dd><dt>Distribution list</dt><dd>An address that sends a copy to each member. Also called a distribution group.</dd><dt>Microsoft 365 group</dt><dd>One membership for a shared inbox, calendar, files and more.</dd><dt>Alias</dt><dd>An extra address for an existing mailbox.</dd><dt>Automapping</dt><dd>A feature that makes the shared mailbox appear in classic Outlook by itself after Full Access is given.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I'd ask what they need to do with the emails. If a team has to read and answer them together, I'd suggest a shared mailbox with Full Access and Send As. If they only want to send news to many people, a distribution list is enough. If they need files and a calendar as well, I'd suggest a Microsoft 365 group."</blockquote></section>
+<section class="card"><h2>Likely interview questions</h2><h3>"Does a shared mailbox need a licence?"</h3><p>Not for the mailbox itself up to 50 GB. The people who open it need their own licences. It needs one if it must grow beyond 50 GB or use features such as litigation hold.</p><h3>"A user can open the shared mailbox but can't send from it. Why?"</h3><p>They probably have Full Access without Send As. I'd check who approved it, add the permission, allow time for it to work and send a test.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. Four people must answer invoices@ and see each other's replies. What do you create?</p><button class="opt" data-right>A shared mailbox</button><button class="opt">A distribution list</button><button class="opt">An alias</button><div class="why">One mailbox gives them one shared history.</div></div>
+<div class="q"><p>2. Which permission lets a user send as enquiries@?</p><button class="opt">Owner of the PC</button><button class="opt" data-right>Send As</button><button class="opt">Full Access</button><div class="why">Full Access opens the mailbox but does not allow sending from it.</div></div>
+<div class="q"><p>3. How large can a shared mailbox be without a licence?</p><button class="opt">500 GB</button><button class="opt">5 GB</button><button class="opt" data-right>50 GB</button><div class="why">Beyond 50 GB it needs a licence.</div></div>
+<div class="q"><p>4. What is best for a message to all 80 drivers?</p><button class="opt" data-right>A distribution list</button><button class="opt">A shared password</button><button class="opt">A shared mailbox</button><div class="why">It is one-way, so no shared history is needed.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on at home (20 min)</h2><ol class="steps"><li>Choose the right option for these: a reception desk address, a fire warden alert list, a wedding planning team at a small company.</li><li>Write a short reply to a user who asked for "a group email", with the two questions you would ask.</li><li>If you have a test tenant, create a shared mailbox, give yourself access and send a test reply.</li><li>Explain Full Access and Send As aloud, without looking at the table.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/microsoft-365/admin/email/about-shared-mailboxes">Microsoft Learn – About shared mailboxes</a></li><li><a href="https://learn.microsoft.com/en-us/microsoft-365/admin/email/create-a-shared-mailbox">Microsoft Learn – Create a shared mailbox</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-33-cant-sign-in-microsoft-365.html">← Day 33: User can't sign in to Microsoft 365</a><a href="day-35-it-support-interview-questions.html">Day 35: IT support interview questions and answers →</a></nav>
+</main>
+<footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

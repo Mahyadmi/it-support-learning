@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>User can&#x27;t sign in to Microsoft 365: what to check · Mahyad Mirzabagheri</title>
+<meta name="description" content="A user can&#x27;t sign in to Microsoft 365? Use the error code and Entra sign-in log to find out if it&#x27;s the password, MFA, a lockout or Conditional Access.">
+<link rel="canonical" href="https://mahyad.uk/it-support-learning/lessons/day-33-cant-sign-in-microsoft-365.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="User can&#x27;t sign in to Microsoft 365: what to check">
+<meta property="og:description" content="A user can&#x27;t sign in to Microsoft 365? Use the error code and Entra sign-in log to find out if it&#x27;s the password, MFA, a lockout or Conditional Access.">
+<meta property="og:url" content="https://mahyad.uk/it-support-learning/lessons/day-33-cant-sign-in-microsoft-365.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "User can't sign in to Microsoft 365: what to check", "url": "https://mahyad.uk/it-support-learning/lessons/day-33-cant-sign-in-microsoft-365.html", "description": "A user can't sign in to Microsoft 365? Use the error code and Entra sign-in log to find out if it's the password, MFA, a lockout or Conditional Access.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "IT Support Learning", "url": "https://mahyad.uk/it-support-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "IT Support Learning", "item": "https://mahyad.uk/it-support-learning/"}, {"@type": "ListItem", "position": 3, "name": "User can't sign in to Microsoft 365: what to check", "item": "https://mahyad.uk/it-support-learning/lessons/day-33-cant-sign-in-microsoft-365.html"}]}]</script>
+</head>
+<body data-slug="day-33-cant-sign-in-microsoft-365">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">IT Support <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 7 · Day 33</p><h1>User can't sign in to Microsoft 365: what to check</h1><div class="meta"><span class="badge">14 min read</span><span class="badge">Entra ID</span><span class="badge">Common ticket</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Do not start with a password reset. Get the <strong>exact error message or code</strong>, check the user in Entra ID, and open the <strong>sign-in log</strong>. It shows whether the password, MFA or a Conditional Access rule stopped them. Then fix only that part.</p></section>
+<section class="card diagram"><h2>The picture: work in this order</h2><svg viewBox="0 0 360 454" role="img" aria-label="Check who is calling: Follow your identity check.; Get the exact error: Code, time, app and device.; Check for an outage: Service health in admin centre.; Check the account: Exists, enabled, right name?; Read the sign-in log: Failure reason and policy name.; Fix, test, record: User signs in while you wait."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Check who is calling</text><text x="62" y="52" font-size="14" fill="#3a4357">Follow your identity check.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Get the exact error</text><text x="62" y="128" font-size="14" fill="#3a4357">Code, time, app and device.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Check for an outage</text><text x="62" y="204" font-size="14" fill="#3a4357">Service health in admin centre.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Check the account</text><text x="62" y="280" font-size="14" fill="#3a4357">Exists, enabled, right name?</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Read the sign-in log</text><text x="62" y="356" font-size="14" fill="#3a4357">Failure reason and policy name.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Fix, test, record</text><text x="62" y="432" font-size="14" fill="#3a4357">User signs in while you wait.</text></svg></section>
+<section class="card">
+<h2>Ask these questions first</h2>
+<ul>
+<li>What exactly does the screen say? Ask for a screenshot or the code that starts with <strong>AADSTS</strong>. They should not send a password.</li>
+<li>Which user name did they type? <code>sam@contoso.com</code> and <code>sam@contoso.co.uk</code> can be different accounts.</li>
+<li>Does it fail everywhere, or on one app or device? Try a private browser window.</li>
+<li>When did it last work? Did they change their password, phone or location?</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>Microsoft 365 sign-in error codes</h2>
+<p>You can see the code on the user's screen or in the sign-in log. These are the ones a service desk meets often.</p>
+<table><thead><tr><th>Code</th><th>Meaning</th><th>What to do</th></tr></thead><tbody><tr><td>50126</td><td>Wrong user name or password</td><td>Check the spelling and Caps Lock, then reset if needed</td></tr><tr><td>50034</td><td>Account not found in this directory</td><td>Check the full sign-in name</td></tr><tr><td>50053</td><td>Locked after too many tries, or blocked because of a risky IP address</td><td>Read the failure reason to see which one, and find what keeps trying</td></tr><tr><td>50055</td><td>Password has expired</td><td>Help the user set a new one</td></tr><tr><td>50057</td><td>Account is disabled</td><td>Do not enable it. Ask the manager or HR why first</td></tr><tr><td>50074 or 50076</td><td>MFA is needed</td><td>Help the user complete it, or register a new method</td></tr><tr><td>50105</td><td>User is not assigned to the app</td><td>Get approval, then add the right group</td></tr><tr><td>53000</td><td>Device is not compliant</td><td>Check the device in Intune</td></tr><tr><td>53003</td><td>Blocked by Conditional Access</td><td>Find the policy name and escalate if needed</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>How to read the Entra sign-in log</h2>
+<ol class="steps">
+<li>Open the <strong>Microsoft Entra admin centre</strong> and go to <strong>Entra ID, Monitoring and health, Sign-in logs</strong>. Reports Reader is the smallest role that can see them.</li>
+<li>Filter by the user and the time. New entries can take a few minutes to appear.</li>
+<li>Open the failed entry and read <strong>Failure reason</strong> and <strong>Additional details</strong>.</li>
+<li>Open the <strong>Authentication details</strong> tab to see whether the password or MFA step failed.</li>
+<li>Open the <strong>Conditional Access</strong> tab and look for a policy with the result <strong>Failure</strong>.</li>
+<li>Compare it with a successful entry. A different device, app or country is often the answer.</li>
+</ol>
+<p class="small"><strong>Note:</strong> Menu names in the admin centre change from time to time. If you can't find the page, use the search box at the top.</p>
+</section>
+
+<section class="card">
+<h2>Fix the right thing</h2>
+<table><thead><tr><th>Cause</th><th>Safe fix</th></tr></thead><tbody><tr><td>Forgotten password</td><td>Check identity, set a temporary password, and make the user change it</td></tr><tr><td>New phone, no authenticator</td><td>Check identity, then ask an authorised admin to require MFA registration again or give a Temporary Access Pass</td></tr><tr><td>Locked account</td><td>Find the old phone, PC or app that still uses the old password</td></tr><tr><td>Conditional Access block</td><td>Fix the device or location. Do not switch the policy off</td></tr><tr><td>Signs in, but an app is missing</td><td>This is a licence problem. See <a href="day-02-m365-users-licences.html">Day 2</a></td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>Example ticket</h2>
+<p><strong>"My password doesn't work on my new phone."</strong> The laptop is fine. The log shows the phone's sign-in failed with 53000, and the password step passed.</p>
+<p><strong>Cause:</strong> the phone is not enrolled or does not meet the company's rules. A password reset would change nothing.</p>
+<p><strong>Fix:</strong> help the user enrol the phone in Intune, wait for it to show as compliant, and try again. <a href="day-09-conditional-access.html">Day 9</a> explains these rules.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Resetting the password for every problem.</strong> It wastes time and signs the user out of other devices.</li><li><strong>Skipping the identity check because the caller is in a hurry.</strong> Attackers use urgency on purpose.</li><li><strong>Enabling a disabled account without asking.</strong> The person may have left.</li><li><strong>Excluding the user from Conditional Access.</strong> It is rarely undone, and it leaves a gap.</li><li><strong>Telling a user to approve an MFA prompt they did not start.</strong> Someone may have their password.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Entra ID</dt><dd>Microsoft's cloud directory, previously called Azure AD.</dd><dt>Sign-in log</dt><dd>The record of each sign-in, with the result and reason.</dd><dt>AADSTS code</dt><dd>The error number that Microsoft shows when sign-in fails.</dd><dt>Conditional Access</dt><dd>Rules that allow, block or ask for more proof at sign-in.</dd><dt>Compliant device</dt><dd>A device that meets the company's Intune rules.</dd><dt>Temporary Access Pass</dt><dd>A time-limited code that lets a user sign in and register a new method.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I'd check who I'm speaking to, get the exact error and look at the sign-in log. It tells me whether the password, MFA or Conditional Access failed. If the password was accepted and the device was blocked, resetting the password won't help, so I'd fix the device instead. Then I'd stay with the user until they're in."</blockquote></section>
+<section class="card"><h2>Likely interview questions</h2><h3>"A user can sign in on a laptop but not on a phone. What do you do?"</h3><p>The account works, so I'd compare the two entries in the sign-in log. If the phone shows a Conditional Access failure, I'd check whether it's enrolled and compliant.</p><h3>"A user has a new phone and can't do MFA. How do you help?"</h3><p>I'd check their identity by our process first, because this is a common trick. Then an authorised admin can issue a Temporary Access Pass or reset their MFA registration, and I'd test the new method with them.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. The log shows error 53003. What does it mean?</p><button class="opt">The mailbox is full</button><button class="opt">The password was wrong</button><button class="opt" data-right>Blocked by Conditional Access</button><div class="why">Open the Conditional Access tab to find the policy.</div></div>
+<div class="q"><p>2. The sign-in log says the account is disabled. What do you do first?</p><button class="opt" data-right>Find out why before enabling it</button><button class="opt">Give the user another person's login</button><button class="opt">Enable it at once</button><div class="why">The person may have left, or security may have blocked it.</div></div>
+<div class="q"><p>3. A user is locked out again an hour after a reset. What is a likely cause?</p><button class="opt">A slow monitor</button><button class="opt" data-right>An old password saved on another device</button><button class="opt">A missing Teams licence</button><div class="why">That device keeps trying the old password.</div></div>
+<div class="q"><p>4. Which detail helps you most at the start?</p><button class="opt">The user's desk number</button><button class="opt">The colour of the laptop</button><button class="opt" data-right>The exact error code</button><div class="why">The code points to the stage that failed.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on at home (20 min)</h2><ol class="steps"><li>Sign in to your own Microsoft account and look at your recent activity page. Find the time, device and place of the last sign-in.</li><li>Cover the "What to do" column in the code table and test yourself.</li><li>If you have a Microsoft 365 test tenant, type a wrong password once and find the entry in the sign-in log.</li><li>Practise asking for an error code politely, without asking for a password.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/entra/identity/monitoring-health/howto-troubleshoot-sign-in-errors">Microsoft Learn – Troubleshoot Microsoft Entra sign-in errors</a></li><li><a href="https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes">Microsoft Learn – Microsoft Entra error codes</a></li><li><a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/troubleshoot-conditional-access">Microsoft Learn – Troubleshoot Conditional Access</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-32-169-254-ip-address.html">← Day 32: The 169.254 IP address</a><a href="day-34-shared-mailbox-vs-distribution-list.html">Day 34: Shared mailbox or distribution list →</a></nav>
+</main>
+<footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

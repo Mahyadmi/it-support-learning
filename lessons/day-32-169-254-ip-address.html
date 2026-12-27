@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>169.254 IP address: what it means and how to fix it · Mahyad Mirzabagheri</title>
+<meta name="description" content="A 169.254 IP address means Windows got no answer from DHCP. Learn what APIPA is and how to fix it, from the cable and VLAN to a full DHCP pool.">
+<link rel="canonical" href="https://mahyad.uk/it-support-learning/lessons/day-32-169-254-ip-address.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="169.254 IP address: what it means and how to fix it">
+<meta property="og:description" content="A 169.254 IP address means Windows got no answer from DHCP. Learn what APIPA is and how to fix it, from the cable and VLAN to a full DHCP pool.">
+<meta property="og:url" content="https://mahyad.uk/it-support-learning/lessons/day-32-169-254-ip-address.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "169.254 IP address: what it means and how to fix it", "url": "https://mahyad.uk/it-support-learning/lessons/day-32-169-254-ip-address.html", "description": "A 169.254 IP address means Windows got no answer from DHCP. Learn what APIPA is and how to fix it, from the cable and VLAN to a full DHCP pool.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "IT Support Learning", "url": "https://mahyad.uk/it-support-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "IT Support Learning", "item": "https://mahyad.uk/it-support-learning/"}, {"@type": "ListItem", "position": 3, "name": "169.254 IP address: what it means and how to fix it", "item": "https://mahyad.uk/it-support-learning/lessons/day-32-169-254-ip-address.html"}]}]</script>
+</head>
+<body data-slug="day-32-169-254-ip-address">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">IT Support <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 7 · Day 32</p><h1>169.254 IP address: what it means and how to fix it</h1><div class="meta"><span class="badge">12 min read</span><span class="badge">Networking</span><span class="badge">Common ticket</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>An address starting with <strong>169.254</strong> means the PC asked for an IP address and no DHCP server answered. Windows then gave itself one. The PC can't reach the internet with it. Check the connection first, then renew the address, then find out whether other PCs have the same problem.</p></section>
+<section class="card diagram"><h2>The picture: work in this order</h2><svg viewBox="0 0 360 454" role="img" aria-label="Run ipconfig /all: Look for 169.254 and DHCP Enabled.; Check the connection: Cable, dock, Wi-Fi, link light.; Renew the address: ipconfig /release, then /renew.; Ask who else has it: One PC, one area or everyone?; Test another port: Same PC, a socket that works.; Fix or escalate: Port, VLAN, DHCP server or pool."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Run ipconfig /all</text><text x="62" y="52" font-size="14" fill="#3a4357">Look for 169.254 and DHCP Enabled.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Check the connection</text><text x="62" y="128" font-size="14" fill="#3a4357">Cable, dock, Wi-Fi, link light.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Renew the address</text><text x="62" y="204" font-size="14" fill="#3a4357">ipconfig /release, then /renew.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Ask who else has it</text><text x="62" y="280" font-size="14" fill="#3a4357">One PC, one area or everyone?</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Test another port</text><text x="62" y="356" font-size="14" fill="#3a4357">Same PC, a socket that works.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Fix or escalate</text><text x="62" y="432" font-size="14" fill="#3a4357">Port, VLAN, DHCP server or pool.</text></svg></section>
+<section class="card">
+<h2>What a 169.254 address is</h2>
+<p>Windows calls it <strong>APIPA</strong>, short for Automatic Private IP Addressing. The range is 169.254.0.0 to 169.254.255.255, with the mask 255.255.0.0. The PC picks an address in that range when DHCP does not answer.</p>
+<p>It lets PCs on the same small network talk to each other, but there is no default gateway. That is why the user says "the internet is down".</p>
+<table><thead><tr><th>What you see</th><th>What it means</th></tr></thead><tbody><tr><td>169.254.x.x, DHCP Enabled: Yes</td><td>No answer from DHCP. This lesson applies.</td></tr><tr><td>169.254.x.x, DHCP Enabled: No</td><td>A fixed address was set. Windows may have found another device using it. Check for a conflict.</td></tr><tr><td>0.0.0.0 or "Media disconnected"</td><td>No link at all. Check the cable, Wi-Fi or adapter first.</td></tr><tr><td>A normal address, but no internet</td><td>DHCP worked. Look at the gateway and <a href="day-26-dns-troubleshooting.html">DNS</a> instead.</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>How to fix a 169.254 address on one PC</h2>
+<ol class="steps">
+<li>Check the simple things: cable pushed in at both ends, dock connected, Wi-Fi on, flight mode off, link light on.</li>
+<li>Open Command Prompt and ask for a new address:</li>
+</ol>
+<pre><code>ipconfig /release
+ipconfig /renew
+ipconfig /all</code></pre>
+<ol class="steps" start="3">
+<li>If it fails, disconnect and reconnect the network, or restart the PC.</li>
+<li>Check that the adapter is set to get an address automatically: <strong>Settings, Network and internet, Ethernet or Wi-Fi, IP assignment: Automatic (DHCP)</strong>.</li>
+<li>Move the same PC to a socket that works for someone else. If it gets an address there, the PC is fine and the first socket, cable or switch port is the problem.</li>
+<li>Try another device in the first socket. If that gets 169.254 too, you have your proof.</li>
+</ol>
+<p class="small"><strong>Note:</strong> Do not run <code>ipconfig /release</code> over a remote session. You will cut your own connection. Use <code>ipconfig /renew</code> alone, or talk the user through it by phone.</p>
+</section>
+
+<section class="card">
+<h2>When more than one PC has it</h2>
+<table><thead><tr><th>Who is affected</th><th>Likely cause</th><th>Who fixes it</th></tr></thead><tbody><tr><td>One PC</td><td>Cable, dock, driver or adapter setting</td><td>1st line</td></tr><tr><td>One desk or socket</td><td>Wall port, switch port or wrong VLAN</td><td>Network team</td></tr><tr><td>One floor or VLAN</td><td>DHCP relay missing or the switch is down</td><td>Network team</td></tr><tr><td>New devices only</td><td>The DHCP pool is full</td><td>Server or network team</td></tr><tr><td>Everyone</td><td>DHCP server or service is down</td><td>Escalate at once</td></tr></tbody></table>
+<p>PCs that already have an address keep it until the lease runs out. So a DHCP fault can start quietly, with only the people who have just arrived affected. <a href="day-27-dhcp-vlans.html">Day 27</a> explains leases, scopes and VLANs.</p>
+</section>
+
+<section class="card">
+<h2>Example ticket</h2>
+<p><strong>"No internet since I moved desks."</strong> <code>ipconfig /all</code> shows 169.254.33.7, and DHCP is enabled. The laptop works on Wi-Fi and at her old desk. A second laptop fails at the new desk too.</p>
+<p><strong>Cause:</strong> the new socket is on the wrong VLAN or is not connected to the switch.</p>
+<p><strong>Ticket note:</strong> "Socket 2-14 gives 169.254 on two laptops. Both work in socket 2-11. PC ruled out. Please check patching and VLAN for 2-14. User is on Wi-Fi for now."</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Typing in a fixed IP address to get the user working.</strong> It can clash with another device and it hides the real fault.</li><li><strong>Blaming the internet provider.</strong> The PC has not even got as far as the router.</li><li><strong>Changing DNS settings.</strong> Without a valid address, DNS cannot help.</li><li><strong>Restarting the DHCP server without asking.</strong> It affects everyone. Collect evidence and escalate.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>APIPA</dt><dd>Automatic Private IP Addressing: the 169.254 address Windows gives itself.</dd><dt>DHCP</dt><dd>The service that hands out IP addresses, gateway and DNS settings.</dd><dt>Lease</dt><dd>The time a device may keep its address.</dd><dt>Scope</dt><dd>The range of addresses that a DHCP server can give out.</dd><dt>DHCP relay</dt><dd>A router feature that passes DHCP requests to a server on another network.</dd><dt>VLAN</dt><dd>A separate network on the same switches.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"A 169.254 address tells me the PC didn't get an answer from DHCP. I'd check the cable or Wi-Fi, renew the address, and try the same PC in a socket that works. Then I'd find out whether others are affected. One PC is usually local. A whole area points to the switch, VLAN or DHCP server, and I'd escalate with that evidence."</blockquote></section>
+<section class="card"><h2>Likely interview questions</h2><h3>"What is APIPA?"</h3><p>It's the address Windows gives itself, in the 169.254 range, when DHCP doesn't answer. It works only on the local network and has no gateway, so there's no internet.</p><h3>"Some users have an address and new arrivals get 169.254. Why?"</h3><p>The people already connected still have a valid lease. New devices need a new address, so I'd suspect that the pool is full or that the DHCP server has just stopped.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. What does a 169.254 address on a PC set to DHCP tell you?</p><button class="opt">The website is down</button><button class="opt" data-right>No DHCP server answered</button><button class="opt">The DNS server is wrong</button><div class="why">Windows gives itself this address when DHCP does not reply.</div></div>
+<div class="q"><p>2. The PC works in another socket. What is the likely fault?</p><button class="opt">The user's password</button><button class="opt">The PC's network card</button><button class="opt" data-right>The first socket, cable or switch port</button><div class="why">The same PC works elsewhere, so the PC is ruled out.</div></div>
+<div class="q"><p>3. Which command asks DHCP for an address?</p><button class="opt" data-right>ipconfig /renew</button><button class="opt">ipconfig /flushdns</button><button class="opt">nslookup</button><div class="why">flushdns clears the DNS cache, and nslookup tests names.</div></div>
+<div class="q"><p>4. Why should you avoid ipconfig /release in a remote session?</p><button class="opt">It locks the account</button><button class="opt" data-right>It drops the connection you are using</button><button class="opt">It deletes the user's files</button><div class="why">The PC gives up its address, so your session ends.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on at home (20 min)</h2><ol class="steps"><li>Run <code>ipconfig /all</code> on your PC. Find the DHCP server, lease obtained and lease expires lines.</li><li>Disconnect from Wi-Fi, run <code>ipconfig</code> and note what changes. Then reconnect.</li><li>While sitting at the PC, run <code>ipconfig /release</code> and <code>ipconfig /renew</code>. Compare the address before and after.</li><li>Write three questions you would ask a user who says "no internet".</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://support.microsoft.com/kb/220874">Microsoft Support – Automatic TCP/IP addressing without a DHCP server</a></li><li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig">Microsoft Learn – ipconfig</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-31-outlook-keeps-asking-for-password.html">← Day 31: Outlook keeps asking for a password</a><a href="day-33-cant-sign-in-microsoft-365.html">Day 33: User can't sign in to Microsoft 365 →</a></nav>
+</main>
+<footer>IT Support Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>
