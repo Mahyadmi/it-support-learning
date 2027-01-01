@@ -27,7 +27,7 @@
     <section class="card tldr">
       <h2>In one minute</h2>
       <p>When "the policy isn't working", don't guess. <code>gpupdate /force</code> makes the PC fetch and reapply its policies now. <code>gpresult /r</code> then tells you which GPOs <strong>applied</strong>, which were <strong>filtered out</strong> and why, and which domain controller the PC used. <code>gpresult /h</code> gives the same as a detailed web page.</p>
-      <p>If that's not enough, the <strong>Group Policy event logs</strong> show what failed. Most faults are simple: wrong OU, wrong group, no contact with a domain controller (often DNS or VPN), or a setting that waits for a restart. Rarer, but serious: <strong>SYSVOL replication</strong> problems, where domain controllers hand out different versions of a GPO.</p>
+      <p>If that's not enough, the <strong>Group Policy event logs</strong> show what failed. Most faults are simple: <a href="day-11-ad-structure.html">wrong OU</a>, wrong group, no contact with a domain controller (often DNS or VPN), or a setting that waits for a restart. Rarer, but serious: <strong>SYSVOL replication</strong> problems, where domain controllers hand out different versions of a GPO.</p>
     </section>
 
     <section class="card diagram">

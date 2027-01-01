@@ -154,7 +154,7 @@ Add-RecipientPermission -Identity sales@contoso.co.uk -Trustee anna@contoso.co.u
 Set-Mailbox -Identity sales@contoso.co.uk -GrantSendOnBehalfTo @{Add="anna@contoso.co.uk"}
 Get-MailboxPermission -Identity sales@contoso.co.uk</pre>
       <h3>Automapping</h3>
-      <p>When you give someone Full Access, the mailbox appears in their Outlook <strong>automatically</strong> after they close and reopen it. This is called automapping. It only works when you give the permission to the <strong>person</strong>. If you give it to a security group, nothing appears and they must add it by hand. To stop automapping (for example for a manager with ten mailboxes), add <code>-AutoMapping $false</code>.</p>
+      <p>When you give someone Full Access, the mailbox appears in their Outlook <strong>automatically</strong> after they close and reopen it. This is called automapping. It only works when you give the permission to the <strong>person</strong>. If you give it to a <a href="day-07-entra-users-groups.html">security group</a>, nothing appears and they must add it by hand. To stop automapping (for example for a manager with ten mailboxes), add <code>-AutoMapping $false</code>.</p>
       <h3>How the user opens and sends from it</h3>
       <ul>
         <li><strong>New Outlook for Windows:</strong> restart and look under <em>Shared with me</em>. If it's not there, right-click their account name → <strong>Add shared folder or mailbox</strong> → type the address.</li>
